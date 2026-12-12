@@ -434,24 +434,28 @@ Tabla&nbsp;1: Medidas de localización
 <div id="tbl-variabilidad" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-variabilidad-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tabla&nbsp;2: Variabilidad y forma. CV = DE/media; curtosis en exceso (0 en una normal). La última columna compara la DE con la que tendría una normal con el mismo IQR: mayor a 1 indica colas pesadas o atípicos.
+Tabla&nbsp;2: Variabilidad y forma. Los streams por mes cuentan solo los meses en el chart. CV = DE/media; curtosis en exceso (0 en una normal). La última columna compara la DE con la que tendría una normal con el mismo IQR: mayor a 1 indica colas pesadas o atípicos.
 </figcaption>
 <div aria-describedby="tbl-variabilidad-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
-<col style="width: 11%">
-<col style="width: 11%">
-<col style="width: 11%">
-<col style="width: 11%">
-<col style="width: 11%">
-<col style="width: 11%">
-<col style="width: 11%">
-<col style="width: 11%">
-<col style="width: 11%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
 </colgroup>
 <thead>
 <tr class="header">
 <th>Variable</th>
+<th>Rango</th>
+<th>Varianza</th>
 <th>DE</th>
 <th>IQR</th>
 <th>MAD</th>
@@ -465,6 +469,8 @@ Tabla&nbsp;2: Variabilidad y forma. CV = DE/media; curtosis en exceso (0 en una 
 <tbody>
 <tr class="odd">
 <td>Streams por canción y año</td>
+<td>402.9 M</td>
+<td>1.4 × 10¹⁵</td>
 <td>36.9 M</td>
 <td>21.2 M</td>
 <td>5.3 M</td>
@@ -476,6 +482,8 @@ Tabla&nbsp;2: Variabilidad y forma. CV = DE/media; curtosis en exceso (0 en una 
 </tr>
 <tr class="even">
 <td>Streams por canción y mes</td>
+<td>99.8 M</td>
+<td>3.5 × 10¹³</td>
 <td>5.9 M</td>
 <td>5.0 M</td>
 <td>2.0 M</td>
@@ -487,6 +495,8 @@ Tabla&nbsp;2: Variabilidad y forma. CV = DE/media; curtosis en exceso (0 en una 
 </tr>
 <tr class="odd">
 <td>Tasa familiar y de género</td>
+<td>1,158.5</td>
+<td>57,134</td>
 <td>239.0</td>
 <td>380.9</td>
 <td>187.8</td>
@@ -498,6 +508,8 @@ Tabla&nbsp;2: Variabilidad y forma. CV = DE/media; curtosis en exceso (0 en una 
 </tr>
 <tr class="even">
 <td>Tasa sexual</td>
+<td>285.6</td>
+<td>3,314</td>
 <td>57.6</td>
 <td>74.2</td>
 <td>35.2</td>
@@ -509,6 +521,8 @@ Tabla&nbsp;2: Variabilidad y forma. CV = DE/media; curtosis en exceso (0 en una 
 </tr>
 <tr class="odd">
 <td>Tasa de víctimas mujeres de lesiones</td>
+<td>376.7</td>
+<td>4,463</td>
 <td>66.8</td>
 <td>84.5</td>
 <td>43.4</td>
@@ -520,6 +534,8 @@ Tabla&nbsp;2: Variabilidad y forma. CV = DE/media; curtosis en exceso (0 en una 
 </tr>
 <tr class="even">
 <td>Tasa de feminicidio</td>
+<td>5.99</td>
+<td>0.82</td>
 <td>0.91</td>
 <td>0.95</td>
 <td>0.48</td>
@@ -531,6 +547,8 @@ Tabla&nbsp;2: Variabilidad y forma. CV = DE/media; curtosis en exceso (0 en una 
 </tr>
 <tr class="odd">
 <td>Usuarios de internet (%)</td>
+<td>64.4</td>
+<td>183.3</td>
 <td>13.5</td>
 <td>20.8</td>
 <td>9.7</td>
@@ -542,6 +560,8 @@ Tabla&nbsp;2: Variabilidad y forma. CV = DE/media; curtosis en exceso (0 en una 
 </tr>
 <tr class="even">
 <td>Pobreza (%)</td>
+<td>64.7</td>
+<td>224.6</td>
 <td>15.0</td>
 <td>23.2</td>
 <td>11.7</td>
@@ -670,10 +690,19 @@ Figura&nbsp;3: Carpetas mensuales a nivel nacional por tipo; cada tipo tiene su 
 <div id="tbl-region" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-region-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tabla&nbsp;4: Mediana por región y parte de la variación entre estados que explica la región
+Tabla&nbsp;4: Mediana por región y parte de la variación entre estados que explica la región (η²; ω² corrige el sesgo de η², que con 32 estados y 4 regiones es grande)
 </figcaption>
 <div aria-describedby="tbl-region-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
 <thead>
 <tr class="header">
 <th>Tasa 2025</th>
@@ -682,6 +711,7 @@ Tabla&nbsp;4: Mediana por región y parte de la variación entre estados que exp
 <th>Centro norte</th>
 <th>Norte</th>
 <th>η²</th>
+<th>ω²</th>
 </tr>
 </thead>
 <tbody>
@@ -692,6 +722,7 @@ Tabla&nbsp;4: Mediana por región y parte de la variación entre estados que exp
 <td>407.7</td>
 <td><strong>652.3</strong></td>
 <td>0.22</td>
+<td>0.13</td>
 </tr>
 <tr class="even">
 <td>Sexual</td>
@@ -700,6 +731,7 @@ Tabla&nbsp;4: Mediana por región y parte de la variación entre estados que exp
 <td>119.5</td>
 <td>136.0</td>
 <td>0.11</td>
+<td>0.02</td>
 </tr>
 <tr class="odd">
 <td>Víctimas mujeres de lesiones</td>
@@ -708,6 +740,7 @@ Tabla&nbsp;4: Mediana por región y parte de la variación entre estados que exp
 <td>102.9</td>
 <td>91.4</td>
 <td>0.11</td>
+<td>0.02</td>
 </tr>
 <tr class="even">
 <td>Feminicidio</td>
@@ -716,13 +749,14 @@ Tabla&nbsp;4: Mediana por región y parte de la variación entre estados que exp
 <td>0.84</td>
 <td>1.54</td>
 <td>0.01</td>
+<td>−0.10</td>
 </tr>
 </tbody>
 </table>
 </div>
 </figure>
 </div>
-<p>El sur registra cuatro veces menos violencia familiar que el norte, pero la región explica solo el 22 % de las diferencias: dentro de cada región los estados difieren mucho más (<a href="#fig-region" class="quarto-xref">Figura&nbsp;4</a>). El mapa (<a href="#fig-mapa" class="quarto-xref">Figura&nbsp;5</a>) y la mezcla de tipos por estado (<a href="#fig-tipos" class="quarto-xref">Figura&nbsp;7</a>) muestran por qué: los valores más bajos son estados como <strong>Tlaxcala</strong> (7 carpetas por 100 mil mujeres), <strong>Yucatán</strong> (23), <strong>Chiapas</strong> (26) y <strong>Michoacán</strong> (67), que casi no clasifican denuncias como violencia familiar y las registran como lesiones. Las diferencias entre estados mezclan violencia real con prácticas de registro de cada fiscalía. En el feminicidio la región no explica nada (η² = 0.01).</p>
+<p>El sur registra cuatro veces menos violencia familiar que el norte, pero la región explica a lo más el 22 % de las diferencias, y cerca del 13 % al corregir el sesgo (ω²); en los otros tipos ω² es casi cero. Dentro de cada región los estados difieren mucho más (<a href="#fig-region" class="quarto-xref">Figura&nbsp;4</a>). El mapa (<a href="#fig-mapa" class="quarto-xref">Figura&nbsp;5</a>) y la mezcla de tipos por estado (<a href="#fig-tipos" class="quarto-xref">Figura&nbsp;7</a>) muestran dos patrones de registro entre los valores más bajos. <strong>Michoacán</strong> (67 carpetas por 100 mil mujeres) registra como lesiones lo que otros estados registran como violencia familiar: su tasa de víctimas mujeres de lesiones es ~165, casi el doble de la mediana estatal (~92). <strong>Tlaxcala</strong> (7), <strong>Yucatán</strong> (23) y <strong>Chiapas</strong> (26) registran poco en todos los tipos, no solo en violencia familiar. Las diferencias entre estados mezclan violencia real con prácticas de registro de cada fiscalía. En el feminicidio la región no explica nada (ω² &lt; 0).</p>
 <div id="fig-region" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-region-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -746,7 +780,7 @@ Figura&nbsp;5: Tasa por entidad en 2025. Se usan tasas y no conteos: un mapa de 
 </section>
 <section id="por-macrogénero" class="level3">
 <h3 class="anchored" data-anchor-id="por-macrogénero">Por macrogénero</h3>
-<p>Los streams anuales por canción, en escala logarítmica, difieren poco entre géneros: el macrogénero explica el 8.8 % de la variación (η² = 0.088). Aun así, la diferencia típica es grande: la mediana de una canción de regional mexicano o de urbano latino ronda los 10 millones de streams al año, contra 2 millones en el pop. Esos dos géneros no solo meten más canciones al chart, también las mantienen más tiempo.</p>
+<p>Los streams anuales por canción, en escala logarítmica, difieren poco entre géneros: el macrogénero explica el 8.8 % de la variación (η² = 0.088). Aun así, la diferencia típica es grande: la mediana de una canción de regional mexicano o de urbano latino ronda los 10 millones de streams al año, contra 2 millones en el pop.</p>
 </section>
 </section>
 <section id="variables-categóricas" class="level2">
@@ -754,7 +788,7 @@ Figura&nbsp;5: Tasa por entidad en 2025. Se usan tasas y no conteos: un mapa de 
 <div id="tbl-categoricas" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-categoricas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tabla&nbsp;5: Heterogeneidad de las variables categóricas
+Tabla&nbsp;5: Heterogeneidad de las variables categóricas. El macrogénero no cuenta a los artistas sin género. Las categorías efectivas (Hill 1) son cuántas categorías igual de frecuentes darían la misma entropía.
 </figcaption>
 <div aria-describedby="tbl-categoricas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -811,9 +845,9 @@ Tabla&nbsp;5: Heterogeneidad de las variables categóricas
 <td>canciones</td>
 <td>urbano latino</td>
 <td>8</td>
-<td>0.26</td>
+<td>0.25</td>
 <td>0.88</td>
-<td>6.2</td>
+<td>6.3</td>
 </tr>
 <tr class="odd">
 <td>País del artista</td>
@@ -850,7 +884,7 @@ Figura&nbsp;7: Mezcla de tipos de violencia en cada estado, 2025, ordenada por l
 </figcaption>
 </figure>
 </div>
-<p>La <a href="#fig-macrogeneros" class="quarto-xref">Figura&nbsp;6</a> muestra que el regional mexicano y el urbano latino suman más de la mitad del consumo, y que cerca de un tercio de los streams no tiene género asignado. La <a href="#fig-tipos" class="quarto-xref">Figura&nbsp;7</a> confirma que la violencia familiar es el tipo más frecuente en 25 de los 32 estados. En 6 domina la física (entre ellos Michoacán, Tlaxcala, Campeche y el Estado de México) y en Chiapas la sexual: es la otra cara del problema de clasificación descrito arriba, porque lo que un estado registra como violencia familiar otro lo registra como lesiones.</p>
+<p>La <a href="#fig-macrogeneros" class="quarto-xref">Figura&nbsp;6</a> muestra que el regional mexicano y el urbano latino suman más de la mitad del consumo, y que cerca de un tercio de los streams no tiene género asignado. La <a href="#fig-tipos" class="quarto-xref">Figura&nbsp;7</a> confirma que la violencia familiar es el tipo más frecuente en 25 de los 32 estados. En 6 domina la física (entre ellos Michoacán, Tlaxcala, Campeche y el Estado de México) y en Chiapas la sexual. En Michoacán es la otra cara del problema de registro descrito arriba; en Tlaxcala la física domina porque todos los tipos se registran poco.</p>
 
 
 </section>

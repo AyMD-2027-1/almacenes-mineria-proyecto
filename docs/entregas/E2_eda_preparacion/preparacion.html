@@ -462,7 +462,7 @@ Tabla&nbsp;1: Calidad de los datos y tratamiento por tipo de problema
 <td>16,896</td>
 <td>5.33</td>
 <td>volver nulo, no cero</td>
-<td>la fiscalía todavía no clasificaba el delito como feminicidio, no es que no hubiera (1 hasta 2018-04, 3 hasta 2019-10, 8 hasta 2017-11, 13 hasta 2016-02, 18 hasta 2017-06, 23 hasta 2017-03, 28 hasta 2016-03, 32 hasta 2016-02)</td>
+<td>la fiscalía todavía no clasificaba el delito como feminicidio, no es que no hubiera; se anulan los meses anteriores al primer registro, en cada una de las 4 modalidades. Primer registro: Aguascalientes desde 2018-04, Baja California Sur desde 2019-10, Chihuahua desde 2017-11, Hidalgo desde 2016-02, Nayarit desde 2017-06, Quintana Roo desde 2017-03, Tamaulipas desde 2016-03, Zacatecas desde 2016-02</td>
 </tr>
 <tr class="odd">
 <td>analitico_violencia.tasa mensual por entidad</td>
@@ -546,6 +546,15 @@ Tabla&nbsp;1: Calidad de los datos y tratamiento por tipo de problema
 <td>el corpus publica las respuestas de la partición de prueba por separado</td>
 </tr>
 <tr class="even">
+<td>stg_misongyny.label</td>
+<td>canción repetida en el corpus con etiquetas distintas</td>
+<td>1</td>
+<td>4,092</td>
+<td>0.02</td>
+<td>usar la del primer id en orden alfabético</td>
+<td>el corpus no dice cuál es la correcta; fijar una regla hace que el resultado no cambie entre corridas</td>
+</tr>
+<tr class="odd">
 <td>dim_cancion.es_misogina</td>
 <td>canción del chart que no está en MiSonGyny</td>
 <td>4,795</td>
@@ -554,7 +563,7 @@ Tabla&nbsp;1: Calidad de los datos y tratamiento por tipo de problema
 <td>dejar nulo</td>
 <td>solo se usa la etiqueta humana del corpus; las clasificadas suman 12% de los streams y 280 títulos iguales de otro artista no se emparejaron</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>analitico_contexto.pct_viviendas_internet</td>
 <td>solo se mide en 2020</td>
 <td>320</td>
@@ -563,7 +572,7 @@ Tabla&nbsp;1: Calidad de los datos y tratamiento por tipo de problema
 <td>interpolar entre mediciones y repetir la más cercana en los extremos</td>
 <td>cambian despacio de un año a otro y la dimensión de contexto necesita un valor por año</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>analitico_contexto.usuarios_internet</td>
 <td>solo se mide en 2015, 2016, 2017, 2018, 2020, 2021, 2022, 2023, 2024, 2025</td>
 <td>32</td>
@@ -572,7 +581,7 @@ Tabla&nbsp;1: Calidad de los datos y tratamiento por tipo de problema
 <td>interpolar entre mediciones y repetir la más cercana en los extremos</td>
 <td>cambian despacio de un año a otro y la dimensión de contexto necesita un valor por año</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>analitico_contexto.pct_usuarios_internet</td>
 <td>solo se mide en 2015, 2016, 2017, 2018, 2020, 2021, 2022, 2023, 2024, 2025</td>
 <td>32</td>
@@ -581,7 +590,7 @@ Tabla&nbsp;1: Calidad de los datos y tratamiento por tipo de problema
 <td>interpolar entre mediciones y repetir la más cercana en los extremos</td>
 <td>cambian despacio de un año a otro y la dimensión de contexto necesita un valor por año</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>analitico_contexto.pct_pobreza</td>
 <td>solo se mide en 2016, 2018, 2020, 2022</td>
 <td>224</td>
@@ -590,7 +599,7 @@ Tabla&nbsp;1: Calidad de los datos y tratamiento por tipo de problema
 <td>interpolar entre mediciones y repetir la más cercana en los extremos</td>
 <td>cambian despacio de un año a otro y la dimensión de contexto necesita un valor por año</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>analitico_contexto.indice_impunidad</td>
 <td>solo se mide en 2023</td>
 <td>230</td>
@@ -599,7 +608,7 @@ Tabla&nbsp;1: Calidad de los datos y tratamiento por tipo de problema
 <td>interpolar entre mediciones y repetir la más cercana en los extremos</td>
 <td>cambian despacio de un año a otro y la dimensión de contexto necesita un valor por año; 9 entidades sin ninguna medición quedan nulas</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>analitico_contexto.prevalencia_*</td>
 <td>la ENDIREH solo se levanta en 2016, 2021</td>
 <td>1,440</td>
@@ -608,7 +617,7 @@ Tabla&nbsp;1: Calidad de los datos y tratamiento por tipo de problema
 <td>dejar nulo fuera de los años de levantamiento</td>
 <td>es una encuesta por levantamiento y E1 la define así; P4 la compara en su año, no como serie</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>stg_naturalearth_mx.iso_3166_2</td>
 <td>fila que no es una entidad (clave MX-X01~, sin nombre)</td>
 <td>1</td>
@@ -629,7 +638,7 @@ Tabla&nbsp;1: Calidad de los datos y tratamiento por tipo de problema
 <div id="tbl-chi2" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-chi2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tabla&nbsp;2: Pruebas de independencia. Las categorías raras se agruparon para acercarse a la frecuencia esperada mínima; en las tablas de 2×2 se reporta además la prueba exacta de Fisher.
+Tabla&nbsp;2: Pruebas de independencia. La V de Cramér mide la fuerza de la asociación de 0 (ninguna) a 1 (total). Las categorías raras se agruparon para acercarse a la frecuencia esperada mínima; en las tablas de 2×2 se reporta además la prueba exacta de Fisher. En las pruebas de es_misogina, “resto” y “otros” incluyen 64 canciones sin género, 31 de ellas misóginas.
 </figcaption>
 <div aria-describedby="tbl-chi2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -713,7 +722,7 @@ Tabla&nbsp;2: Pruebas de independencia. Las categorías raras se agruparon para 
 </div>
 </figure>
 </div>
-<p>Con las 382 canciones etiquetadas, el género se asocia con fuerza a la misoginia: son misóginas 105 de 134 canciones de urbano latino (78 %) y 15 de 85 de regional mexicano (18 %), con V = 0.48 y <em>p</em> &lt; 0.001 aun después de corregir por comparaciones múltiples. Con las 42 canciones de E1 la diferencia no era significativa; el resultado cambió porque ahora hay suficientes casos, no porque cambiara la regla. El país del artista también se asocia con la misoginia (V = 0.37), pero lo explica en buena parte el macrogénero (V = 0.55), porque el regional mexicano es mexicano y el urbano latino casi todo extranjero; por eso sale del análisis y queda como atributo. El tipo de violencia por año es el caso de <em>n</em> enorme: significativo con V = 0.07, sin importancia práctica.</p>
+<p>Con las 382 canciones etiquetadas, el género se asocia con fuerza a la misoginia: son misóginas 105 de 134 canciones de urbano latino (78 %) y 15 de 85 de regional mexicano (18 %), con V = 0.48 y <em>p</em> &lt; 0.001 aun después de corregir por comparaciones múltiples. Con las 42 canciones de E1 la diferencia no era significativa; el resultado cambió porque ahora hay suficientes casos, no porque cambiara la regla. El país del artista también se asocia con la misoginia (V = 0.37), pero va casi junto con el macrogénero (V = 0.55): entre las etiquetadas, el urbano latino tiene 2 artistas mexicanos de 134 y el regional mexicano 8 extranjeros de 85. Con estos datos no se puede separar el efecto del país del del género, así que sale del análisis y queda como atributo. El tipo de violencia por año es el caso de <em>n</em> enorme: significativo con V = 0.07, sin importancia práctica. En el tipo por entidad la frecuencia esperada mínima es 0.2, pero solo el 3.9 % de las celdas queda por debajo de 5; la regla de Cochran acepta hasta el 20 %, así que la prueba es confiable.</p>
 </section>
 <section id="correlación" class="level3">
 <h3 class="anchored" data-anchor-id="correlación">Correlación</h3>
@@ -727,7 +736,7 @@ Figura&nbsp;1: Correlación de Spearman entre las variables numéricas del panel
 </figcaption>
 </figure>
 </div>
-<p>Pares redundantes (<a href="#fig-correlacion" class="quarto-xref">Figura&nbsp;1</a>): las cuatro poblaciones (ρ ≈ 1; se queda <code>poblacion_mujeres</code>, denominador de las tasas), la tasa de feminicidio y la de sus víctimas (ρ = 1.00; se queda la de carpetas) y las viviendas con internet frente a la pobreza (ρ = −0.86; se queda la pobreza, medida en más años). Las tasas de los distintos tipos de violencia <strong>no</strong> son redundantes entre sí (la más alta, sexual con familiar, ρ = 0.83): miden cosas distintas.</p>
+<p>Pares redundantes (<a href="#fig-correlacion" class="quarto-xref">Figura&nbsp;1</a>): las cuatro poblaciones (ρ ≈ 1; se queda <code>poblacion_mujeres</code>, denominador de las tasas), la tasa de feminicidio y la de sus víctimas (ρ = 1.00; se queda la de carpetas) y las viviendas con internet frente a la pobreza (ρ = −0.86; se queda la pobreza, medida en más años). Las viviendas con internet solo se miden en 2020 y los demás años repiten ese valor; con una fila por entidad en 2020, ρ = −0.83, todavía muy cerca del umbral, y PC1 resume a las dos variables. Las tasas de los distintos tipos de violencia <strong>no</strong> son redundantes entre sí (la más alta, sexual con familiar, ρ = 0.83): miden cosas distintas.</p>
 </section>
 <section id="pca" class="level3">
 <h3 class="anchored" data-anchor-id="pca">PCA</h3>
@@ -781,7 +790,7 @@ Tabla&nbsp;3: Varianza y cargas del PCA
 </div>
 </figure>
 </div>
-<p>Decidimos conservar las variables originales. Dos componentes alcanzan el objetivo de 85 %, pero con cuatro variables eso ahorra muy poco, y la segunda componente es prácticamente la población, que ya está en la dimensión. Las variables originales se interpretan directo y la dimensión de contexto del DW las necesita por separado. Lo que sí deja el PCA es la confirmación de lo que mostró la correlación: entre estados, internet y pobreza miden casi lo mismo.</p>
+<p>La <a href="#fig-pca" class="quarto-xref">Figura&nbsp;2</a> muestra el codo después de la segunda componente y que las tres variables de desarrollo cargan casi igual en PC1. Decidimos conservar las variables originales. Dos componentes alcanzan el objetivo de 85 %, pero con cuatro variables eso ahorra muy poco, y la segunda componente es prácticamente la población, que ya está en la dimensión. Las variables originales se interpretan directo y la dimensión de contexto del DW las necesita por separado. Lo que sí deja el PCA es la confirmación de lo que mostró la correlación: entre estados, internet y pobreza miden casi lo mismo.</p>
 <p>Para evitar fuga de información, el PCA y la estandarización se ajustan con todos los estados solo porque E2 no entrena modelos. La función <code>ajustar_pca()</code> recibe la tabla con la que se ajusta, de modo que en el modelado le pasaremos únicamente la partición de entrenamiento y transformaremos las demás con el mismo objeto. Lo mismo vale para la imputación del contexto, que habrá que recalcular con los años de entrenamiento si la partición es temporal.</p>
 </section>
 <section id="tabla-de-decisión-por-variable" class="level3">
@@ -978,7 +987,7 @@ Tabla&nbsp;3: Varianza y cargas del PCA
 <td>χ² + V de Cramér</td>
 <td>con macrogénero: V = 0.55, p Holm &lt; 0.001, n = 3,650; con es_misogina: V = 0.37, p Holm &lt; 0.001, p Fisher &lt; 0.001, n = 304</td>
 <td>descartar del análisis, conservar en la dimensión</td>
-<td>lo explica en buena parte el macrogénero (el regional mexicano es mexicano y el urbano latino casi todo extranjero), así que su asociación con la misoginia repite la del género; 1527 canciones no tienen país</td>
+<td>entre las etiquetadas, el urbano latino tiene 2 de 134 artistas mexicanos y el regional mexicano 8 de 85 extranjeros, así que con estos datos no se puede separar el efecto del país del del género; 1527 canciones no tienen país</td>
 </tr>
 <tr class="even">
 <td>macrogenero</td>
@@ -1111,11 +1120,20 @@ Tabla&nbsp;3: Varianza y cargas del PCA
 <td>contexto</td>
 <td>numérica</td>
 <td>correlación + PCA</td>
-<td>ρ(pct_pobreza, pct_viviendas_internet) = -0.86; PC1 explica 70%, PC1 y PC2 96%</td>
+<td>ρ(pct_pobreza, pct_viviendas_internet) = -0.86 en el panel; -0.83 con una fila por entidad en 2020; PC1 explica 70%, PC1 y PC2 96%</td>
 <td>descartar del análisis, conservar en la dimensión</td>
-<td>redundante con pct_pobreza, que se mide en más años</td>
+<td>solo se mide en 2020 y los demás años repiten ese valor; con una fila por entidad sigue muy cerca de pct_pobreza, que se mide en más años, y PC1 resume a las dos</td>
 </tr>
 <tr class="odd">
+<td>anio</td>
+<td>contexto</td>
+<td>entero</td>
+<td>ninguna (llave)</td>
+<td></td>
+<td>conservar</td>
+<td>identifica el grano de E1</td>
+</tr>
+<tr class="even">
 <td>indice_impunidad</td>
 <td>contexto</td>
 <td>numérica</td>
@@ -1124,7 +1142,7 @@ Tabla&nbsp;3: Varianza y cargas del PCA
 <td>conservar fuera del PCA</td>
 <td>el PCA no admite nulos; queda como atributo con faltante</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>poblacion_6_mas</td>
 <td>contexto</td>
 <td>numérica</td>
@@ -1133,7 +1151,7 @@ Tabla&nbsp;3: Varianza y cargas del PCA
 <td>conservar como auxiliar</td>
 <td>solo sirve para pasar los usuarios de internet a porcentaje</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>usuarios_internet</td>
 <td>contexto</td>
 <td>numérica</td>
@@ -1142,7 +1160,7 @@ Tabla&nbsp;3: Varianza y cargas del PCA
 <td>conservar</td>
 <td>es el factor de usuarios del reparto del consumo de E1</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>prevalencia_total</td>
 <td>contexto</td>
 <td>numérica (%)</td>
@@ -1151,7 +1169,7 @@ Tabla&nbsp;3: Varianza y cargas del PCA
 <td>conservar</td>
 <td>es la referencia oficial de P4 por tipo de violencia; con dos levantamientos no entra al panel anual ni al PCA</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>prevalencia_psicologica</td>
 <td>contexto</td>
 <td>numérica (%)</td>
@@ -1160,7 +1178,7 @@ Tabla&nbsp;3: Varianza y cargas del PCA
 <td>conservar</td>
 <td>es la referencia oficial de P4 por tipo de violencia; con dos levantamientos no entra al panel anual ni al PCA</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>prevalencia_fisica</td>
 <td>contexto</td>
 <td>numérica (%)</td>
@@ -1169,7 +1187,7 @@ Tabla&nbsp;3: Varianza y cargas del PCA
 <td>conservar</td>
 <td>es la referencia oficial de P4 por tipo de violencia; con dos levantamientos no entra al panel anual ni al PCA</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>prevalencia_sexual</td>
 <td>contexto</td>
 <td>numérica (%)</td>
@@ -1178,7 +1196,7 @@ Tabla&nbsp;3: Varianza y cargas del PCA
 <td>conservar</td>
 <td>es la referencia oficial de P4 por tipo de violencia; con dos levantamientos no entra al panel anual ni al PCA</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>prevalencia_economica_patrimonial</td>
 <td>contexto</td>
 <td>numérica (%)</td>
@@ -1240,7 +1258,7 @@ Tabla&nbsp;4: Estadísticos antes y después de limpiar, con la prueba de Kolmog
 </tr>
 <tr class="even">
 <td>Tasa de feminicidio por entidad y año</td>
-<td>Ceros iniciales a nulos</td>
+<td>Ceros iniciales a nulos; se pierden 24 entidad-año, los años sin ningún registro y el primer año incompleto de cada estado</td>
 <td>352 → 328</td>
 <td>1.14 → 1.18</td>
 <td>0.91 → 0.89</td>
@@ -1283,7 +1301,7 @@ Figura&nbsp;3: Hallazgos del EDA antes y después de limpiar.
 </figcaption>
 </figure>
 </div>
-<p>La preparación conserva el fenómeno que estudiamos. La entropía del macrogénero y el Gini entre artistas quedan exactamente iguales (<a href="#fig-antes-despues" class="quarto-xref">Figura&nbsp;3</a>), así que el hallazgo principal de la música no depende de la limpieza. El cambio en los streams es el esperado: más de la mitad de las filas eran meses fuera del chart, con cero streams, y al quitarlas la mediana deja de ser cero y la distribución queda algo menos sesgada, sin perder un solo stream. El único hallazgo que cambia es la desigualdad del feminicidio entre estados en 2015–2018, cuyo Gini de 2015 baja de 0.54 a 0.38. No es una señal de alerta sino una corrección, porque esos ceros venían de estados que todavía no registraban el delito, y la tendencia se mantiene. El pipeline falla si algún hallazgo cambia de dirección.</p>
+<p>La preparación conserva el fenómeno que estudiamos. La entropía del macrogénero y el Gini entre artistas quedan exactamente iguales (<a href="#fig-antes-despues" class="quarto-xref">Figura&nbsp;3</a>); es lo esperado, porque quitar meses con cero streams no cambia ninguna suma. La decisión que sí podría moverlos, dejar fuera a los artistas sin género, se mide aparte con la cobertura de género en <a href="../../entregas/E2_eda_preparacion/eda_concentracion.html">concentración</a>. El cambio en los streams es el esperado: más de la mitad de las filas eran meses fuera del chart, con cero streams, y al quitarlas la mediana deja de ser cero y la distribución queda algo menos sesgada, sin perder un solo stream. El único hallazgo que cambia es la desigualdad del feminicidio entre estados en 2015–2018, cuyo Gini de 2015 baja de 0.54 a 0.38. No es una señal de alerta sino una corrección, porque esos ceros venían de estados que todavía no registraban el delito, y la tendencia se mantiene. El pipeline falla si algún hallazgo cambia de dirección.</p>
 
 
 </section>
