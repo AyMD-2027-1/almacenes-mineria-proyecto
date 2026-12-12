@@ -29,17 +29,17 @@ varios estados no resuelven ningún caso de feminicidio.
 
 ## Variabilidad y forma
 
-| Variable | DE | IQR | MAD | CV | Asimetría | Curtosis | Media / mediana | DE / (IQR/1.349) |
-|---|---|---|---|---|---|---|---|---|
-| Streams por canción y año | 36.9 M | 21.2 M | 5.3 M | 1.83 | 3.91 | 20.97 | **3.46** | **2.34** |
-| Streams por canción y mes | 5.9 M | 5.0 M | 2.0 M | 1.30 | 3.77 | 23.87 | **1.66** | **1.60** |
-| Tasa familiar y de género | 239.0 | 380.9 | 187.8 | 0.65 | 0.51 | 0.05 | 1.05 | 0.85 |
-| Tasa sexual | 57.6 | 74.2 | 35.2 | 0.61 | 0.99 | 0.89 | 1.17 | 1.05 |
-| Tasa de víctimas mujeres de lesiones | 66.8 | 84.5 | 43.4 | 0.73 | 0.99 | 1.58 | 1.08 | 1.07 |
-| Tasa de feminicidio | 0.91 | 0.95 | 0.48 | 0.71 | 1.68 | 4.86 | 1.12 | **1.29** |
-| Usuarios de internet (%) | 13.5 | 20.8 | 9.7 | 0.19 | −0.65 | −0.34 | 0.96 | 0.88 |
-| Pobreza (%) | 15.0 | 23.2 | 11.7 | 0.38 | 0.44 | −0.58 | 1.03 | 0.87 |
-: Variabilidad y forma. CV = DE/media; curtosis en exceso (0 en una normal). La última columna compara la DE con la que tendría una normal con el mismo IQR: mayor a 1 indica colas pesadas o atípicos. {#tbl-variabilidad}
+| Variable | Rango | Varianza | DE | IQR | MAD | CV | Asimetría | Curtosis | Media / mediana | DE / (IQR/1.349) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Streams por canción y año | 402.9 M | 1.4 × 10¹⁵ | 36.9 M | 21.2 M | 5.3 M | 1.83 | 3.91 | 20.97 | **3.46** | **2.34** |
+| Streams por canción y mes | 99.8 M | 3.5 × 10¹³ | 5.9 M | 5.0 M | 2.0 M | 1.30 | 3.77 | 23.87 | **1.66** | **1.60** |
+| Tasa familiar y de género | 1,158.5 | 57,134 | 239.0 | 380.9 | 187.8 | 0.65 | 0.51 | 0.05 | 1.05 | 0.85 |
+| Tasa sexual | 285.6 | 3,314 | 57.6 | 74.2 | 35.2 | 0.61 | 0.99 | 0.89 | 1.17 | 1.05 |
+| Tasa de víctimas mujeres de lesiones | 376.7 | 4,463 | 66.8 | 84.5 | 43.4 | 0.73 | 0.99 | 1.58 | 1.08 | 1.07 |
+| Tasa de feminicidio | 5.99 | 0.82 | 0.91 | 0.95 | 0.48 | 0.71 | 1.68 | 4.86 | 1.12 | **1.29** |
+| Usuarios de internet (%) | 64.4 | 183.3 | 13.5 | 20.8 | 9.7 | 0.19 | −0.65 | −0.34 | 0.96 | 0.88 |
+| Pobreza (%) | 64.7 | 224.6 | 15.0 | 23.2 | 11.7 | 0.38 | 0.44 | −0.58 | 1.03 | 0.87 |
+: Variabilidad y forma. Los streams por mes cuentan solo los meses en el chart. CV = DE/media; curtosis en exceso (0 en una normal). La última columna compara la DE con la que tendría una normal con el mismo IQR: mayor a 1 indica colas pesadas o atípicos. {#tbl-variabilidad}
 
 Comparar la media con la mediana muestra si hay sesgo. En los streams la media es 1.7 veces la mediana por mes y 3.5
 veces por año, con asimetría cercana a 4, así que la distribución tiene una cola larga a la derecha formada por los
@@ -83,20 +83,22 @@ tipos 2024–2025 queda por debajo de 2023; puede ser una baja real o meses reci
 
 ### Por región del Banco de México (2025)
 
-| Tasa 2025 | Sur | Centro | Centro norte | Norte | η² |
-|---|---|---|---|---|---|
-| Familiar y de género | **165.5** | 449.1 | 407.7 | **652.3** | 0.22 |
-| Sexual | 71.5 | 118.0 | 119.5 | 136.0 | 0.11 |
-| Víctimas mujeres de lesiones | 62.5 | 100.0 | 102.9 | 91.4 | 0.11 |
-| Feminicidio | 1.07 | 0.87 | 0.84 | 1.54 | 0.01 |
-: Mediana por región y parte de la variación entre estados que explica la región {#tbl-region}
+| Tasa 2025 | Sur | Centro | Centro norte | Norte | η² | ω² |
+|---|---|---|---|---|---|---|
+| Familiar y de género | **165.5** | 449.1 | 407.7 | **652.3** | 0.22 | 0.13 |
+| Sexual | 71.5 | 118.0 | 119.5 | 136.0 | 0.11 | 0.02 |
+| Víctimas mujeres de lesiones | 62.5 | 100.0 | 102.9 | 91.4 | 0.11 | 0.02 |
+| Feminicidio | 1.07 | 0.87 | 0.84 | 1.54 | 0.01 | −0.10 |
+: Mediana por región y parte de la variación entre estados que explica la región (η²; ω² corrige el sesgo de η², que con 32 estados y 4 regiones es grande) {#tbl-region}
 
-El sur registra cuatro veces menos violencia familiar que el norte, pero la región explica solo el 22 % de las
-diferencias: dentro de cada región los estados difieren mucho más (@fig-region). El mapa (@fig-mapa) y la mezcla
-de tipos por estado (@fig-tipos) muestran por qué: los valores más bajos son estados como **Tlaxcala**
-(7 carpetas por 100 mil mujeres), **Yucatán** (23), **Chiapas** (26) y **Michoacán** (67), que casi no
-clasifican denuncias como violencia familiar y las registran como lesiones. Las diferencias entre estados mezclan
-violencia real con prácticas de registro de cada fiscalía. En el feminicidio la región no explica nada (η² = 0.01).
+El sur registra cuatro veces menos violencia familiar que el norte, pero la región explica a lo más el 22 % de las
+diferencias, y cerca del 13 % al corregir el sesgo (ω²); en los otros tipos ω² es casi cero. Dentro de cada región
+los estados difieren mucho más (@fig-region). El mapa (@fig-mapa) y la mezcla de tipos por estado (@fig-tipos)
+muestran dos patrones de registro entre los valores más bajos. **Michoacán** (67 carpetas por 100 mil mujeres)
+registra como lesiones lo que otros estados registran como violencia familiar: su tasa de víctimas mujeres de
+lesiones es ~165, casi el doble de la mediana estatal (~92). **Tlaxcala** (7), **Yucatán** (23) y **Chiapas** (26)
+registran poco en todos los tipos, no solo en violencia familiar. Las diferencias entre estados mezclan violencia
+real con prácticas de registro de cada fiscalía. En el feminicidio la región no explica nada (ω² < 0).
 
 ![Tasa de cada tipo por región, ordenada por mediana. La física usa solo víctimas mujeres.](img/descriptiva_tasas_region.png){#fig-region}
 
@@ -106,8 +108,7 @@ violencia real con prácticas de registro de cada fiscalía. En el feminicidio l
 
 Los streams anuales por canción, en escala logarítmica, difieren poco entre géneros: el macrogénero explica el
 8.8 % de la variación (η² = 0.088). Aun así, la diferencia típica es grande: la mediana de una canción de regional
-mexicano o de urbano latino ronda los 10 millones de streams al año, contra 2 millones en el pop. Esos dos géneros
-no solo meten más canciones al chart, también las mantienen más tiempo.
+mexicano o de urbano latino ronda los 10 millones de streams al año, contra 2 millones en el pop.
 
 ## Variables categóricas
 
@@ -116,9 +117,9 @@ no solo meten más canciones al chart, también las mantienen más tiempo.
 | Tipo de violencia (LGAMVLV) | carpetas | familiar y de género | 4 | 0.51 | 0.72 | 2.7 |
 | Subtipo de delito | carpetas | Violencia familiar | 55 | 0.11 | 0.78 | 22.6 |
 | Macrogénero | streams | regional mexicano | 8 | 0.40 | 0.72 | 4.5 |
-| Macrogénero | canciones | urbano latino | 8 | 0.26 | 0.88 | 6.2 |
+| Macrogénero | canciones | urbano latino | 8 | 0.25 | 0.88 | 6.3 |
 | País del artista | canciones | sin dato | 41 | 0.28 | 0.61 | 9.7 |
-: Heterogeneidad de las variables categóricas {#tbl-categoricas}
+: Heterogeneidad de las variables categóricas. El macrogénero no cuenta a los artistas sin género. Las categorías efectivas (Hill 1) son cuántas categorías igual de frecuentes darían la misma entropía. {#tbl-categoricas}
 
 La violencia familiar reúne la mitad de las carpetas de violencia de género, de modo que, aunque hay cuatro
 tipos, en la práctica equivalen a 2.7 tipos repartidos por igual. Sin contar a los artistas sin género, el macrogénero se reparte
@@ -134,5 +135,5 @@ el país del artista la categoría más frecuente es "sin dato": el 28 % de las 
 La @fig-macrogeneros muestra que el regional mexicano y el urbano latino suman más de la mitad del consumo, y que
 cerca de un tercio de los streams no tiene género asignado. La @fig-tipos confirma que la violencia familiar es el
 tipo más frecuente en 25 de los 32 estados. En 6 domina la física (entre ellos Michoacán, Tlaxcala, Campeche y el
-Estado de México) y en Chiapas la sexual: es la otra cara del problema de clasificación descrito arriba, porque
-lo que un estado registra como violencia familiar otro lo registra como lesiones.
+Estado de México) y en Chiapas la sexual. En Michoacán es la otra cara del problema de registro descrito arriba;
+en Tlaxcala la física domina porque todos los tipos se registran poco.

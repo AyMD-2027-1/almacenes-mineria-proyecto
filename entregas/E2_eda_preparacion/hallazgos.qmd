@@ -2,37 +2,121 @@
 title: "Hallazgos"
 ---
 
-Registramos cada hallazgo con su evidencia, su tipo, la pregunta de E0 que toca y lo que implica para la
-preparación o el modelado. Las tablas y figuras citadas están en [Estadística descriptiva](eda_descriptiva.qmd) y
-[Concentración y heterogeneidad](eda_concentracion.qmd). Los hallazgos de música se calcularon con el Top 200
-semanal completo de Kworb (5,177 canciones), después de la [ampliación](datos_nuevos.qmd).
+Cada hallazgo se presenta con la gráfica que lo sostiene, la pregunta de E0 que toca y lo que implica para la
+preparación o el modelado. Las gráficas salen de `src/eda/descriptiva.py`, `src/eda/concentracion.py`,
+`src/reduction/reduccion.py` y `src/verification/`. Los hallazgos de música usan el Top 200 semanal completo de
+Kworb, con 5,177 canciones ([datos nuevos](datos_nuevos.qmd)).
+
+| # | Hallazgo | Tipo | Pregunta de E0 |
+|:--|:-----------------------------------------------------------|:-----------|:-------|
+| H1 | La violencia familiar es el tipo dominante y su tasa casi se triplicó | Esperado | P2, P4 |
+| H2 | La violencia sexual es la que más cambió en el tiempo | Esperado | P2, P4 |
+| H3 | Las carpetas de lesiones no miden violencia contra las mujeres | Inesperado | P2, P4 |
+| H4 | Las diferencias entre estados mezclan violencia con forma de registrar | Inesperado | P2 |
+| H5 | Parte de la caída en la desigualdad del feminicidio es un efecto del registro | Inesperado | P2 |
+| H6 | El feminicidio se concentra más en conteo que en tasa | Esperado | P2 |
+| H7 | La mezcla de tipos de violencia no cambia aunque el volumen se duplicó | Negativo | P4 |
+| H8 | El consumo pasó por dos olas de un solo género | Inesperado | P1, P3 |
+| H9 | El urbano latino es mucho más misógino que el regional mexicano | Inesperado | P1, P3 |
+
+: Resumen de hallazgos. Esperado: coincide con lo que se suponía en E0; inesperado: no se había previsto;
+negativo: se buscaba un cambio y no aparece. {#tbl-resumen}
 
 ## Violencia
 
-| # | Hallazgo | Evidencia | Tipo | Vínculo con E0 | Consecuencia |
-|---|---|---|---|---|---|
-| H1 | La violencia familiar es el tipo dominante y su tasa se triplicó entre 2015 y 2023. | La mediana estatal pasó de 152 a 460 carpetas por 100 mil mujeres, y en 2025 fue el tipo más frecuente en 25 de los 32 estados (tabla por año y figura de mezcla por estado). | Esperado | En P2 es el indicador con más volumen y variación; en P4 representa la violencia dentro del hogar. | La conservamos como variable principal de P2, siempre en tasa. |
-| H2 | La violencia sexual es la que más cambió en el tiempo. | Su mediana pasó de 46.5 a 123.0 por 100 mil mujeres, y el año explica el 24 % de su variación (η² = 0.24). | Esperado | Es la contraparte oficial de la sexualización, la categoría de misoginia más frecuente en las canciones (P2 y P4). | La conservamos y vigilamos si el aumento refleja más violencia o más denuncias. |
-| H3 | Las carpetas de lesiones no miden violencia contra las mujeres. | En las lesiones dolosas el 56 % de las víctimas son hombres; contando solo a las mujeres, la tasa no cambia en la década (η² = 0.01). | Inesperado | Con carpetas, la violencia física pesaba más de la cuenta frente a los otros tipos en P2 y P4. | Medimos la violencia física con víctimas mujeres, también en el DataMart. |
-| H4 | Las diferencias entre estados mezclan violencia con la forma de registrar. | La tasa de violencia familiar de 2025 va de 7 en Tlaxcala a 1,097 en Colima. Tlaxcala, Yucatán, Chiapas y Michoacán casi no la registran y clasifican esos casos como lesiones (mapa y tabla por región). | Inesperado | En P2 por entidad, una correlación entre estados podría reflejar cómo clasifica cada fiscalía y no cuánta violencia hay. | Comparamos cada estado consigo mismo en el tiempo y marcamos a los que casi no registran violencia familiar. |
-| H5 | Parte de la caída en la desigualdad del feminicidio entre estados es un efecto del registro. | El Gini de la tasa baja de 0.54 en 2015 a 0.28 en 2019, pero en 2015 ocho estados aparecían con cero porque aún no clasificaban el delito; sin esos ceros, el Gini de 2015 es 0.38 ([verificación](preparacion.qmd#verificación-antes-contra-después)). | Inesperado | La serie de feminicidio de 2015 a 2017 no es comparable con la posterior (P2). | Convertimos esos ceros iniciales en faltantes. |
-| H6 | El feminicidio se concentra más en conteo que en tasa. | En 2025 el Gini es 0.40 en conteo y 0.33 en tasa (tabla de Gini y curva de Lorenz). | Esperado | Parte de la concentración se debe al tamaño de la población (P2). | Comparamos estados solo con tasas. |
-| H7 | La mezcla de tipos de violencia es estable aunque el volumen se duplicó. | La entropía normalizada del tipo se mantiene entre 0.69 y 0.72 en los once años (tabla de entropía). | Negativo | En P4 basta una sola distribución oficial por tipo para toda la ventana. | Usamos la distribución de toda la ventana. |
+### H1. La violencia familiar casi se triplicó y es el tipo más frecuente en 25 de los 32 estados
+
+![Tasa por entidad para cada año. Cada caja resume a las 32 entidades.](img/descriptiva_box_tasas_anio.png){#fig-h1}
+
+Como se puede ver en el panel de violencia familiar de la @fig-h1, la mediana estatal sube de ~150 carpetas por
+100 mil mujeres en 2015 a ~460 en 2023 y después se estabiliza. En 2025 es el tipo más frecuente en 25 estados
+([mezcla por estado](eda_descriptiva.qmd#fig-tipos)). Por su volumen y su variación es la variable principal de
+P2, y se usa siempre en tasa.
+
+### H2. La violencia sexual es la que más depende del año
+
+Como se puede ver en el panel de violencia sexual de la @fig-h1, la mediana pasa de ~47 a ~123 carpetas por 100 mil
+mujeres entre 2015 y 2023. El año explica cerca del 24 % de su variación entre estados (η² en la
+[tabla por año](eda_descriptiva.qmd#tbl-anio)), más que en cualquier otro tipo. Es la contraparte oficial de la
+sexualización, la categoría de misoginia más frecuente en las canciones. No se sabe si el aumento refleja más
+violencia o más denuncias; esa duda acompaña a P2.
+
+### H3. En las carpetas de lesiones la mayoría de las víctimas son hombres
+
+![Víctimas de lesiones dolosas por año y sexo a nivel nacional.](img/descriptiva_lesiones_por_sexo.png){#fig-h3}
+
+Como se puede ver en la @fig-h3, cerca del 56 % de las víctimas de lesiones dolosas son hombres, y las víctimas
+mujeres se mantienen entre ~57 mil y ~69 mil por año hasta 2024. Medida con carpetas, la violencia física pesaba de
+más frente a los otros tipos. Por eso la violencia física se mide con víctimas mujeres, en el dataset y en el
+DataMart.
+
+### H4. Las diferencias entre estados mezclan violencia con forma de registrar
+
+![Tasa por entidad en 2025 de violencia familiar y sexual.](img/descriptiva_mapa_tasas.png){#fig-h4}
+
+Como se puede ver en la @fig-h4, en 2025 la tasa de violencia familiar va de 7 por 100 mil mujeres en Tlaxcala a
+~1,100 en Colima. Michoacán registra como lesiones lo que otros estados registran como violencia familiar: su tasa
+de víctimas mujeres de lesiones es casi el doble de la mediana estatal. Tlaxcala, Yucatán y Chiapas registran poco
+en todos los tipos ([tasas por región](eda_descriptiva.qmd#tbl-region)). Una correlación entre estados podría
+reflejar cómo registra cada fiscalía y no cuánta violencia hay. Por eso en P2 cada estado se compara consigo mismo
+en el tiempo, y los cuatro estados quedan marcados.
+
+### H5. Parte de la caída en la desigualdad del feminicidio es un efecto del registro
+
+![Hallazgos del EDA antes y después de limpiar.](img/verificacion_antes_despues.png){#fig-h5}
+
+Como se puede ver en el panel izquierdo de la @fig-h5, el Gini de la tasa de feminicidio baja de ~0.54 en 2015 a
+~0.28 en 2019. En 2015, ocho estados aparecían con cero porque aún no clasificaban el delito. Al convertir esos ceros
+en faltantes, el Gini de 2015 baja a ~0.38 y la caída se reduce a la mitad. La serie de feminicidio de 2015 a 2017
+no es comparable con la posterior.
+
+### H6. El feminicidio se concentra más en conteo que en tasa
+
+![Curvas de Lorenz de los streams entre canciones y del feminicidio entre entidades.](img/concentracion_lorenz.png){#fig-h6}
+
+Como se puede ver en el panel derecho de la @fig-h6, en 2025 el Gini del feminicidio es ~0.40 en conteo y ~0.33 en
+tasa: parte de la concentración se debe a que los estados grandes tienen más mujeres. Los estados solo se comparan
+con tasas.
+
+### H7. La mezcla de tipos de violencia no cambia aunque el volumen se duplicó
+
+![Entropía normalizada por año del macrogénero y del tipo de violencia.](img/concentracion_entropia_anio.png){#fig-h7}
+
+Como se puede ver en la línea naranja de la @fig-h7, la entropía del tipo de violencia se mantiene entre ~0.69 y
+~0.72 en los once años, aunque las carpetas casi se duplicaron. Para P4 basta una sola distribución oficial por
+tipo en toda la ventana.
 
 ## Música
 
-| # | Hallazgo | Evidencia | Tipo | Vínculo con E0 | Consecuencia |
-|---|---|---|---|---|---|
-| H8 | El consumo pasó por dos olas de un solo género y terminó concentrado en el regional mexicano. | Entre los streams con género, el urbano latino sube de 8 % en 2015 a 54 % en 2020, y después el regional mexicano pasa de 10 % en 2019 a 71 % en 2025, mientras el pop cae de 21 a 1 %. La entropía del macrogénero baja de 0.90 en 2016 a 0.47 en 2025, y el Gini entre artistas sube de 0.66 a 0.80 en el mismo periodo. | Inesperado | La proporción misógina del consumo depende de qué género domina cada año y de pocos artistas (P1 y P3). | Analizamos P1 por género y por año, y no solo en total. |
-| H9 | El urbano latino es mucho más misógino que el regional mexicano en las canciones etiquetadas. | De las 382 canciones del chart que están en MiSonGyny, son misóginas 105 de 134 en urbano latino (78 %) y 15 de 85 en regional mexicano (18 %). La asociación es fuerte y significativa (V = 0.48, p Holm < 0.001) ([reducción](preparacion.qmd#chi-cuadrada-con-v-de-cramér)). Con las 300 canciones de E1 solo había 42 etiquetadas y la diferencia no era significativa. | Inesperado | Junto con H8, implica que el cambio de género dominante puede mover la proporción misógina del consumo aunque ninguna canción cambie (P1 y P3). | Conservamos el macrogénero como variable de P1 y lo usaremos como control en P2. La etiqueta humana cubre solo el 12 % de los streams, así que la conclusión debe confirmarse con el clasificador del modelado. |
+### H8. Primero creció el urbano latino y después el regional mexicano
+
+![Participación anual de cada macrogénero en los streams con género conocido. En gris, los demás macrogéneros.](img/descriptiva_macrogenero_por_anio.png){#fig-h8}
+
+Como se puede ver en la @fig-h8, el urbano latino sube de ~8 % de los streams en 2015 a ~54 % en 2020. Después, el
+regional mexicano pasa de ~10 % en 2019 a ~71 % en 2025, mientras el pop cae de ~21 % a ~1 %. La línea azul de la
+@fig-h7 resume lo mismo: la entropía del macrogénero baja de ~0.90 en 2016 a ~0.47 en 2025. En ese periodo el Gini
+entre artistas sube de ~0.66 a ~0.80 ([tabla de Gini](eda_concentracion.qmd#tbl-gini)). La proporción misógina del
+consumo depende de qué género domina cada año, así que P1 se analiza por género y por año, no solo en total.
+
+### H9. El urbano latino tiene cuatro veces más canciones misóginas que el regional mexicano
+
+![Proporción de canciones misóginas por macrogénero entre las canciones del chart que están en MiSonGyny. Solo se muestran los macrogéneros con al menos 10 canciones etiquetadas.](img/reduccion_misoginia_macrogenero.png){#fig-h9}
+
+Como se puede ver en la @fig-h9, de las 382 canciones del chart que están en MiSonGyny son misóginas 105 de 134 en
+urbano latino (~78 %) y 15 de 85 en regional mexicano (~18 %). La asociación es fuerte y significativa (V de Cramér
+≈ 0.48, p de Holm < 0.001, [reducción](preparacion.qmd#chi-cuadrada-con-v-de-cramér)). Con las 300 canciones de E1
+solo había 42 etiquetadas y la diferencia no era significativa.
+
+Junto con H8, esto implica que el cambio de género dominante puede mover la proporción misógina del consumo aunque
+ninguna canción cambie. El macrogénero se conserva como variable de P1 y como control en P2. La etiqueta humana
+cubre cerca del 12 % de los streams, así que la conclusión debe confirmarse con el clasificador del modelado.
 
 ## Lo que los datos no permiten responder del todo
 
-Hay partes de las preguntas que con estos datos no se pueden responder por completo. El consumo por estado de P1
-no se mide directamente: lo estimamos repartiendo el consumo nacional con Google Trends y los usuarios de internet.
-P1 y P3 dependen de cuántas canciones tienen etiqueta de misoginia, y hoy solo la tienen las del corpus MiSonGyny;
-para el resto hará falta el clasificador del modelado. P2 puede mostrar asociación pero no causalidad, y por H4 la
-comparación entre estados está afectada por la forma de registrar. P4 no puede comparar la violencia económica,
-patrimonial ni mediática con una fuente oficial mensual, porque el SESNSP no las mide y la ENDIREH solo existe para
-2016 y 2021. Por último, el RNPDNO no sirve como indicador principal de desaparición de mujeres, porque el 70 % de
-sus registros de mujeres no tiene fecha o entidad ([calidad](calidad/f13_rnpdno.qmd)).
+El consumo por estado de P1 no se mide: se estima repartiendo el consumo nacional con Google Trends y los usuarios
+de internet. P1 y P3 dependen de cuántas canciones tienen etiqueta de misoginia; hoy solo la tienen las del corpus
+MiSonGyny, y para el resto hará falta el clasificador del modelado. P2 puede mostrar asociación, no causalidad, y
+por H4 la comparación entre estados está afectada por la forma de registrar. P4 no puede comparar la violencia
+económica, patrimonial ni mediática con una fuente oficial mensual: el SESNSP no las mide y la ENDIREH solo existe
+para 2016 y 2021. El RNPDNO no sirve como indicador principal de desaparición de mujeres, porque el 70 % de sus
+registros de mujeres no tiene fecha o entidad ([calidad](calidad/f13_rnpdno.qmd)).

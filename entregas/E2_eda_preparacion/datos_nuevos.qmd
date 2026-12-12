@@ -62,7 +62,7 @@ módulos que corren en cada ejecución del pipeline.
 ## Qué cambió en el reparto por estado
 
 Con los usuarios de internet de cada año, y no los de 2024 para toda la década, los pesos de los primeros años
-cambian bastante: en 2015 el de Chiapas baja 27 % y el de la Ciudad de México sube 27 %, porque el acceso a internet
+cambian bastante: en 2015 el de Chiapas baja cerca de 27 % y el de la Ciudad de México sube cerca de 37 %, porque el acceso a internet
 creció mucho más rápido en el sur. Con el catálogo completo, el 75 % de los streams se reparte con el interés del
 propio artista, el 15 % con el de su género y el 9.5 % solo con los usuarios de internet. El reparto por artista
 cubre a los 50 más escuchados de cada año; el resto son artistas con menos streams, a los que E1 ya asignaba el

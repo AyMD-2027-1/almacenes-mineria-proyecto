@@ -40,7 +40,7 @@ python run_pipeline.py --solo eda
 | reducción | `src/reduction/reduccion.py` | Corre χ², correlación y PCA, y arma la tabla de decisión. | `reduccion/` |
 | muestreo | `src/sampling/muestreo.py` | Comprueba que no hace falta muestrear y escribe la muestra del repositorio. | `data/sample/` |
 | verificación | `src/verification/verificacion.py` | Compara los datos antes y después de limpiar y falla si un hallazgo cambia de dirección. | `verificacion/` |
-| pesos | `src/loading/pesos.py` | Calcula el peso de cada estado para repartir el consumo nacional. | 15,104 pesos |
+| pesos | `src/loading/pesos.py` | Calcula el peso de cada estado para repartir el consumo nacional. | 94,176 pesos |
 | estrella | `src/loading/estrella.py` | Arma las cinco dimensiones y los dos hechos con las columnas y tipos del DDL. | `estrella/` |
 | carga | `src/loading/carga_dw.py` | Carga el DW, valida sumas y consistencia, y recrea y ejecuta el DataMart. | El DW poblado y `mart/` |
 : Etapas del pipeline, en el orden en que corren {#tbl-etapas}
@@ -134,7 +134,7 @@ el 12 % de los streams tiene etiqueta, y en 2025 apenas el 6 %.
 
 La vista **P1b** ordena los estados con `RANK` y los compara con el promedio estatal. En 2025 la proporción
 estimada va de 34 % en Guanajuato a 49 % en Sonora. Es una estimación, porque el consumo de cada estado se reparte
-con Trends; en promedio, el 84 % de los streams de cada estado se repartió con el interés del propio artista.
+con Trends; en 2025, en promedio, el 84 % de los streams de cada estado se repartió con el interés del propio artista.
 
 Las vistas **P2a** y **P2b** comparan mes a mes la proporción misógina con las tasas de violencia y calculan su
 correlación con `CORR`. En 132 meses, la correlación más alta es con el homicidio que usamos de control (0.53),
@@ -154,5 +154,5 @@ aparecen poco.
 La vista **P4** compara el orden de los tipos con `RANK` y `UNPIVOT`. En la música misógina etiquetada domina la
 violencia sexual (87 %), seguida de la física (7 %) y la psicológica (6 %). En las carpetas del SESNSP domina la
 familiar (51 %) y la sexual queda tercera (14 %), mientras que en la ENDIREH 2021 la más frecuente es la psicológica
-(29.4 %) y le sigue la sexual (23.3 %). La violencia sexual es el único tipo que ocupa un lugar alto en las tres
-fuentes.
+(29.4 %) y le sigue la sexual (23.3 %). La violencia sexual es el único tipo que aparece en las tres fuentes:
+primera en la música, segunda en la ENDIREH y tercera de cuatro en el SESNSP.

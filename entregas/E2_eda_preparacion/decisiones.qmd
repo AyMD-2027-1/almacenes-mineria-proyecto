@@ -78,8 +78,8 @@ para comparar estados entre sí y no para explicar cambios de un año a otro.
 ## Las diferencias entre estados no son solo violencia
 
 La tasa de denuncias por violencia familiar va de 7 por cada 100 mil mujeres en Tlaxcala a más de 1,000 en Colima.
-Tlaxcala, Yucatán, Chiapas y Michoacán casi no registran violencia familiar porque clasifican esos casos como
-lesiones. No lo corregimos, porque no sabemos qué parte de la diferencia es real, pero lo señalamos y comparamos a
+Michoacán registra como lesiones lo que otros estados registran como violencia familiar, y Tlaxcala, Yucatán y
+Chiapas registran muy poco en todos los tipos. No lo corregimos, porque no sabemos qué parte de la diferencia es real, pero lo señalamos y comparamos a
 cada estado también consigo mismo a lo largo del tiempo. Cuando digamos que un estado tiene más violencia que otro,
 habrá que aclarar que parte de la diferencia viene de cómo registra cada fiscalía.
 

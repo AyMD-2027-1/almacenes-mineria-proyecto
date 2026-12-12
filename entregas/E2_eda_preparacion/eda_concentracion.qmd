@@ -64,7 +64,7 @@ primeros años a 54 % en 2025, porque muchos artistas recientes de regional mexi
 MusicBrainz, así que el peso real de ese género en 2025 probablemente es todavía mayor.
 
 La mezcla de tipos de violencia casi no cambia, de 0.69 a 0.72, aunque el volumen se haya duplicado: los tipos
-crecen juntos, y para P4 eso permite usar una sola distribución oficial. Entre estados sí hay diferencias: en 2025 la entropía va de 0.57 en Morelos, Nuevo León
-y la Ciudad de México, donde la violencia familiar es más del 70 % de las carpetas, 0.82 en Yucatán y Campeche y
-0.86 en Tlaxcala, donde ningún tipo pasa del 44 %. La violencia familiar es el tipo predominante en 25 estados,
+crecen juntos, y para P4 eso permite usar una sola distribución oficial. Entre estados sí hay diferencias: en 2025 la entropía va de ~0.57–0.58 en Morelos, Nuevo León
+y la Ciudad de México, donde la violencia familiar es más del 70 % de las carpetas, a ~0.81–0.82 en Campeche y
+Yucatán y ~0.86 en Tlaxcala, donde ningún tipo pasa del 44 %. La violencia familiar es el tipo predominante en 25 estados,
 la física en 6 y la sexual en uno (Chiapas).
