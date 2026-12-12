@@ -1,7 +1,8 @@
 """
 Catálogo de entidades: relaciona cada forma de escribir un estado en las
-distintas fuentes con su clave INEGI, tomando como referencia los nombres y
-claves del SESNSP.
+distintas fuentes con su clave INEGI, partiendo de las claves del SESNSP y de
+las equivalencias de config.yaml. El nombre que se muestra es el oficial de
+`nombres_entidad` en config.yaml.
 """
 
 import sys

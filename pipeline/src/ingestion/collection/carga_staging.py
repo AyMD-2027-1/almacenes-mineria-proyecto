@@ -1,8 +1,8 @@
 """
-Sube a staging las fuentes que se descargan a mano de un sitio: los CSV de
-Google Trends (interés por estado de cada macrogénero y de cada artista, una
-descarga por año) y la prevalencia de la ENDIREH 2021 que extrae
-src/ingestion/collection/endireh.py del tabulado de INEGI.
+Sube a staging las fuentes que E2 descargó de un sitio, con la tabla que les
+corresponde en `archivos_staging` de config.yaml: Kworb completo, las
+búsquedas nuevas de MusicBrainz, los CSV de Google Trends, la ENDIREH 2021 y
+la ENDUTIH 2015–2025 que generan los demás scripts de esta carpeta.
 
 Los archivos se suben sin cambios (todas las columnas como texto), igual que
 las demás tablas de staging. La carga usa WRITE_EMPTY: si la tabla ya existe

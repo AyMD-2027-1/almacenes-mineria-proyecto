@@ -1,6 +1,7 @@
 """
-Cobertura de la muestra de Kworb: qué parte del consumo nacional del Top 200
-de Spotify México representan las 300 canciones del historial, medida contra
+Cobertura de Kworb: qué parte del consumo nacional del Top 200 de Spotify
+México representan las canciones del historial que usa el pipeline (las 300
+de E1 o el catálogo completo, según config.yaml), medida contra
 el chart diario de Kaggle (2017–2021), que sí trae todas las canciones del
 Top 200 de cada día.
 
