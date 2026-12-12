@@ -105,7 +105,13 @@ format:
     theme: [cosmo, theme.scss]
     toc: true
     toc-title: "En esta página"
+    toc-depth: 3
     number-sections: false
+    grid:
+      body-width: 840px
+      margin-width: 250px
+    fig-align: center
+    lightbox: auto
     smooth-scroll: true
     link-external-icon: true
     link-external-newwindow: true
