@@ -28,6 +28,7 @@ from config.parametros import (  # noqa: E402
     IQR_FACTOR,
     MAPEO_LGAMVLV,
     MESES_CERO_INICIAL_MIN,
+    NOMBRES_ENTIDAD,
     VENTANA_FIN,
     VENTANA_INICIO,
     Z_ROBUSTO_UMBRAL,
@@ -167,11 +168,14 @@ def limpiar_violencia(registro: list[dict], catalogo: pl.DataFrame) -> pl.DataFr
     sesnsp = sesnsp.with_columns(
         [pl.when(no_registrado.fill_null(False)).then(None).otherwise(pl.col(c)).alias(c) for c in CONTEOS_VIOLENCIA]
     ).drop("primer_positivo")
-    estados = ", ".join(f"{r['cve_ent']} hasta {r['primer_positivo']:%Y-%m}" for r in arranque.sort("cve_ent").iter_rows(named=True))
+    estados = ", ".join(f"{NOMBRES_ENTIDAD[r['cve_ent']]} desde {r['primer_positivo']:%Y-%m}"
+                        for r in arranque.sort("cve_ent").iter_rows(named=True))
+    modalidades = sesnsp.filter(pl.col("tipo_lgamvlv") == "feminicida")["modalidad"].n_unique()
     anotar(registro, "analitico_violencia", "carpetas (feminicidio)",
            f"estados que empiezan la serie con {MESES_CERO_INICIAL_MIN} meses o más en cero",
            celdas, sesnsp.filter(pl.col("tipo_lgamvlv") == "feminicida").height, "volver nulo, no cero",
-           f"la fiscalía todavía no clasificaba el delito como feminicidio, no es que no hubiera ({estados})")
+           "la fiscalía todavía no clasificaba el delito como feminicidio, no es que no hubiera; se anulan los meses "
+           f"anteriores al primer registro, en cada una de las {modalidades} modalidades. Primer registro: {estados}")
 
     tasas = (
         sesnsp.drop_nulls("carpetas")
@@ -272,12 +276,22 @@ def etiquetas_misongyny(registro: list[dict]) -> pl.DataFrame:
            "el corpus publica las respuestas de la partición de prueba por separado")
     assert canciones["label"].null_count() == 0, "quedaron canciones de MiSonGyny sin etiqueta"
 
+    canciones = canciones.with_columns(
+        comparable(pl.col("song_title").str.replace_all(r"\(.*?\)|\[.*?\]", "")).alias("titulo_comparable"),
+        comparable(pl.col("song_artist")).alias("artista_comparable"),
+    )
+    conflictos = (
+        canciones.group_by("titulo_comparable", "artista_comparable", "tarea")
+        .agg(pl.col("label").n_unique().alias("etiquetas"))
+        .filter(pl.col("etiquetas") > 1)
+    )
+    anotar(registro, "stg_misongyny", "label", "canción repetida en el corpus con etiquetas distintas",
+           conflictos.height, canciones.height, "usar la del primer id en orden alfabético",
+           "el corpus no dice cuál es la correcta; fijar una regla hace que el resultado no cambie entre corridas")
+
     return (
-        canciones.with_columns(
-            comparable(pl.col("song_title").str.replace_all(r"\(.*?\)|\[.*?\]", "")).alias("titulo_comparable"),
-            comparable(pl.col("song_artist")).alias("artista_comparable"),
-        )
-        .group_by("titulo_comparable", "artista_comparable")
+        canciones.sort("id")
+        .group_by("titulo_comparable", "artista_comparable", maintain_order=True)
         .agg(
             pl.col("label").filter(pl.col("tarea") == "1").first().alias("etiqueta_tarea_1"),
             pl.col("label").filter(pl.col("tarea") == "2").first().alias("etiqueta_tarea_2"),
@@ -321,7 +335,13 @@ def limpiar_canciones(registro: list[dict], consumo_limpio: pl.DataFrame) -> pl.
         "artista_comparable"
     ).str.contains(pl.col("artista_comparable_corpus"), literal=True)
     descartados = pares.filter(~mismo_artista)["track_id"].n_unique()
-    pares = pares.filter(mismo_artista).group_by("track_id").agg(
+    # Si una canción coincide con varias del corpus, se prefiere la del mismo artista y no la de una colaboración.
+    pares = pares.filter(mismo_artista).sort(
+        "track_id",
+        pl.col("artista_comparable_corpus") == pl.col("artista_comparable"),
+        pl.col("artista_comparable_corpus").str.len_chars(),
+        descending=[False, True, False],
+    ).group_by("track_id", maintain_order=True).agg(
         pl.col("etiqueta_tarea_1").drop_nulls().first(), pl.col("etiqueta_tarea_2").drop_nulls().first()
     )
 
