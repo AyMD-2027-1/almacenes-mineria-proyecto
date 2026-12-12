@@ -38,7 +38,7 @@ from config.rutas import (  # noqa: E402
     RUTA_LIMPIO_VIOLENCIA,
     RUTA_TABLAS_REDUCCION,
 )
-from src.eda.estilo import COLORES, TINTA_SECUNDARIA, aplicar_estilo, estilo_serie, guardar  # noqa: E402
+from src.eda.estilo import COLORES, REFERENCIA, TINTA_SECUNDARIA, aplicar_estilo, estilo_serie, guardar  # noqa: E402
 from src.eda.vistas import POR_CADA  # noqa: E402
 from src.registro import seccion  # noqa: E402
 
@@ -54,6 +54,9 @@ TASAS = {
     "control": "tasa_homicidio",
     "desaparición": "tasa_desaparicion",
 }
+
+# Único año en que se miden las viviendas con internet.
+ANIO_CENSO = 2020
 
 # Variables numéricas del panel entidad y año, en orden de cercanía a las
 # preguntas de E0: ante un par redundante se conserva la que aparece primero.
@@ -316,6 +319,36 @@ def pca_contexto(panel: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame, PCA]:
     return varianza, cargas, pca
 
 
+def figura_misoginia_por_macrogenero() -> None:
+    """Proporción de canciones misóginas por macrogénero entre las etiquetadas.
+
+    Solo se muestran los macrogéneros con al menos ESPERADA_MINIMA canciones
+    misóginas o no misóginas, para no comparar porcentajes de tres o cuatro
+    canciones.
+    """
+    etiquetadas = (
+        pl.read_parquet(RUTA_LIMPIO_CANCIONES)
+        .filter(pl.col("es_misogina").is_not_null())
+        .group_by("macrogenero")
+        .agg(pl.len().alias("canciones"), pl.col("es_misogina").sum().alias("misoginas"))
+        .filter(pl.col("canciones") >= 2 * ESPERADA_MINIMA)
+        .with_columns((pl.col("misoginas") / pl.col("canciones") * 100).alias("pct"))
+        .sort("pct")
+    )
+    destacados = {"urbano latino": COLORES[1], "regional mexicano": COLORES[0]}
+    colores = [destacados.get(g, REFERENCIA) for g in etiquetadas["macrogenero"]]
+    fig, ax = plt.subplots(figsize=(8, 3.8))
+    ax.barh(etiquetadas["macrogenero"], etiquetadas["pct"], color=colores, height=0.6)
+    for y, (pct, misoginas, canciones) in enumerate(etiquetadas.select("pct", "misoginas", "canciones").iter_rows()):
+        ax.annotate(f"{pct:.0f} %  ({misoginas} de {canciones})", (pct, y), xytext=(4, 0),
+                    textcoords="offset points", va="center")
+    ax.set_title("El urbano latino tiene cuatro veces más canciones misóginas que el regional mexicano")
+    ax.set_xlabel("Porcentaje de canciones misóginas entre las etiquetadas")
+    ax.set_xlim(0, 100)
+    ax.grid(axis="y", visible=False)
+    guardar(fig, "reduccion_misoginia_macrogenero")
+
+
 def figura_correlacion(pares: pl.DataFrame, columnas: list[str]) -> None:
     """Dibuja la matriz de correlaciones de Spearman del panel entidad y año.
 
@@ -385,6 +418,7 @@ def tabla_decision(
     descartadas: dict[str, str],
     pares: pl.DataFrame,
     varianza: pl.DataFrame,
+    panel: pl.DataFrame,
 ) -> pl.DataFrame:
     """Arma la tabla de decisión con una fila por variable del dataset limpio.
 
@@ -393,6 +427,7 @@ def tabla_decision(
         descartadas (dict[str, str]): resultado de `redundantes` para el panel y el consumo.
         pares (pl.DataFrame): correlaciones del panel y del consumo juntas.
         varianza (pl.DataFrame): varianza explicada del PCA.
+        panel (pl.DataFrame): panel entidad y año de `panel_entidad_anio`.
 
     Returns:
         pl.DataFrame: columnas variable, tabla, tipo, tecnica, evidencia,
@@ -416,6 +451,12 @@ def tabla_decision(
     canciones = pl.read_parquet(RUTA_LIMPIO_CANCIONES)
     en_corpus = canciones["en_corpus_misongyny"].sum()
     con_tarea_2 = canciones["etiqueta_tarea_2"].is_not_null().sum()
+    etiquetadas = canciones.drop_nulls("es_misogina")
+
+    def cruce(genero: str, condicion: pl.Expr) -> str:
+        del_genero = etiquetadas.filter(pl.col("macrogenero") == genero)
+        return f"{del_genero.filter(condicion).height} de {del_genero.height}"
+
     llave = ("ninguna (llave)", "", "conservar", "identifica el grano de E1")
     filas = {
         # Violencia
@@ -461,8 +502,10 @@ def tabla_decision(
         "pais_artista": ("canciones", "categórica nominal", "χ² + V de Cramér",
                          f"con macrogénero: {chi('macrogénero × país')}; con es_misogina: {chi('es_misogina × país')}",
                          "descartar del análisis, conservar en la dimensión",
-                         "lo explica en buena parte el macrogénero (el regional mexicano es mexicano y el urbano "
-                         "latino casi todo extranjero), así que su asociación con la misoginia repite la del género; "
+                         "entre las etiquetadas, el urbano latino tiene "
+                         f"{cruce('urbano latino', pl.col('pais_artista') == 'MX')} artistas mexicanos y el regional "
+                         f"mexicano {cruce('regional mexicano', pl.col('pais_artista') != 'MX')} extranjeros, así que "
+                         "con estos datos no se puede separar el efecto del país del del género; "
                          f"{canciones['pais_artista'].null_count()} canciones no tienen país"),
         "macrogenero": ("canciones", "categórica nominal", "χ²", chi("es_misogina × urbano"),
                         "conservar", "es la variable de P1 que se cruza con la misoginia"),
@@ -491,13 +534,20 @@ def tabla_decision(
     pca = f"PC1 explica {pc1:.0%}, PC1 y PC2 {pc12:.0%}"
     for variable in ["pct_usuarios_internet", "pct_pobreza", "pct_viviendas_internet"]:
         if variable in descartadas:
-            filas[variable] = ("contexto", "numérica", "correlación + PCA", f"{rho(descartadas[variable], variable)}; {pca}",
+            medido = panel.filter(pl.col("anio") == ANIO_CENSO)
+            rho_censo = stats.spearmanr(medido[descartadas[variable]], medido[variable]).statistic
+            filas[variable] = ("contexto", "numérica", "correlación + PCA",
+                               f"{rho(descartadas[variable], variable)} en el panel; {rho_censo:.2f} con una fila por "
+                               f"entidad en {ANIO_CENSO}; {pca}",
                                "descartar del análisis, conservar en la dimensión",
-                               f"redundante con {descartadas[variable]}, que se mide en más años")
+                               f"solo se mide en {ANIO_CENSO} y los demás años repiten ese valor; con una fila por "
+                               f"entidad sigue muy cerca de {descartadas[variable]}, que se mide en más años, "
+                               "y PC1 resume a las dos")
         else:
             filas[variable] = ("contexto", "numérica", "correlación + PCA", pca, "conservar originales",
                                "con 4 variables las componentes no ahorran casi nada y PC2 es casi solo la población; "
                                "los originales se interpretan directo")
+    filas["anio"] = ("contexto", "entero", *llave)
     filas["indice_impunidad"] = ("contexto", "numérica", "correlación", "9 de 32 entidades sin dato",
                                  "conservar fuera del PCA", "el PCA no admite nulos; queda como atributo con faltante")
     filas["poblacion_mujeres"] = (*filas["poblacion_mujeres"][:4], "conservar", "denominador de todas las tasas")
@@ -529,6 +579,7 @@ def ejecutar_reduccion() -> pl.DataFrame:
     seccion("Chi-cuadrada y V de Cramér")
     pruebas = pruebas_categoricas()
     print(pruebas.select("prueba", "n", "v_cramer", "p_holm", "p_fisher", "esperada_minima", "asociacion_relevante"))
+    figura_misoginia_por_macrogenero()
 
     seccion("Correlación de Spearman")
     panel = panel_entidad_anio()
@@ -547,7 +598,7 @@ def ejecutar_reduccion() -> pl.DataFrame:
     print(cargas)
     figura_pca(varianza, cargas)
 
-    decision = tabla_decision(pruebas, descartadas, pares, varianza)
+    decision = tabla_decision(pruebas, descartadas, pares, varianza, panel)
     for nombre, tabla in {"pruebas_chi2": pruebas, "correlaciones": pares, "pca_varianza": varianza,
                           "pca_cargas": cargas, "panel_entidad_anio": panel, "tabla_decision": decision}.items():
         tabla.write_parquet(RUTA_TABLAS_REDUCCION / f"{nombre}.parquet")

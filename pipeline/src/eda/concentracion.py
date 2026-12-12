@@ -161,7 +161,7 @@ def figura_lorenz() -> None:
     """
     masas = masas_por_anio()
     paneles = [
-        ("Streams entre canciones de la muestra", "streams_canciones",
+        ("Streams entre canciones", "streams_canciones",
          [(ANIO_LORENZ_COMPARACION, "streams_canciones"), (ANIO_LORENZ, "streams_canciones")], "canciones"),
         (f"Feminicidio entre entidades, {ANIO_LORENZ}", "feminicidio_conteo",
          [(ANIO_LORENZ, "feminicidio_conteo"), (ANIO_LORENZ, "feminicidio_tasa")], "entidades"),
@@ -185,7 +185,7 @@ def figura_lorenz() -> None:
         ax.set_xlim(0, 1)
         ax.set_ylim(0, 1)
         ax.legend(loc="upper left")
-    fig.suptitle("El consumo tiene una concentración moderada entre canciones; "
+    fig.suptitle("El consumo tiene una concentración alta entre canciones; "
                  "el feminicidio se concentra más en conteo que en tasa",
                  x=0.02, ha="left", fontweight="bold", fontsize=11)
     fig.tight_layout()

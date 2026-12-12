@@ -41,6 +41,9 @@ pl.Config.set_float_precision(3)
 # que 1 indica colas pesadas o atípicos.
 IQR_NORMAL = 1.349
 
+# Macrogénero de los artistas sin etiqueta en MusicBrainz; no es un género.
+SIN_GENERO = "sin etiqueta"
+
 # Año más reciente, para las comparaciones entre estados y regiones.
 ANIO_RECIENTE = 2025
 
@@ -173,7 +176,7 @@ def tabla_categoricas() -> pl.DataFrame:
     """Calcula la heterogeneidad de las variables categóricas del dataset.
 
     Cada variable se mide sobre la masa que importa para la pregunta de E0:
-    el macrogénero por streams y por canciones, los tipos de violencia por
+    el macrogénero por streams y por canciones, sin los artistas sin género, los tipos de violencia por
     carpetas y el país del artista por canciones.
 
     Returns:
@@ -182,11 +185,13 @@ def tabla_categoricas() -> pl.DataFrame:
     """
     consumo = vistas.consumo()
     canciones = consumo.select("track_id", "macrogenero", "pais_artista").unique()
+    con_genero = consumo.filter(pl.col("macrogenero") != SIN_GENERO)
+    canciones_con_genero = canciones.filter(pl.col("macrogenero") != SIN_GENERO)
     violencia = vistas.violencia().filter(pl.col("origen") == "SESNSP")
 
     casos = [
-        ("macrogenero", "streams", consumo.group_by("macrogenero").agg(pl.col("streams").sum().alias("masa"))),
-        ("macrogenero", "canciones", canciones.group_by("macrogenero").agg(pl.len().alias("masa"))),
+        ("macrogenero", "streams", con_genero.group_by("macrogenero").agg(pl.col("streams").sum().alias("masa"))),
+        ("macrogenero", "canciones", canciones_con_genero.group_by("macrogenero").agg(pl.len().alias("masa"))),
         ("pais_artista", "canciones", canciones.group_by(pl.col("pais_artista").fill_null("sin dato")).agg(pl.len().alias("masa"))),
         ("tipo_lgamvlv", "carpetas", violencia.filter(pl.col("tipo_lgamvlv").is_in(vistas.TIPOS_ANALIZADOS))
          .group_by("tipo_lgamvlv").agg(pl.col("carpetas").sum().alias("masa"))),
@@ -219,7 +224,7 @@ def figura_streams() -> None:
                 xytext=(8, 0), textcoords="offset points", color=REFERENCIA)
     marcas = np.arange(np.floor(log_streams.min()), np.ceil(log_streams.max()) + 1)
     ax.set_xticks(marcas, [f"{10**m:,.0f}" for m in marcas], rotation=30)
-    ax.set_title("Una canción suma unos 55 millones de streams en un año típico;\n"
+    ax.set_title(f"Una canción suma unos {mediana / 1e6:.0f} millones de streams en un año típico;\n"
                  "la cola baja son los años en que apenas entró o salió del chart")
     ax.set_xlabel("Streams de la canción en el año (escala logarítmica)")
     ax.set_ylabel("Canciones y años")
@@ -297,17 +302,78 @@ def figura_series_violencia() -> None:
     guardar(fig, "descriptiva_series_violencia")
 
 
+def figura_lesiones_por_sexo() -> None:
+    """Víctimas de lesiones dolosas por año y sexo a nivel nacional.
+
+    Muestra que la mayoría de las víctimas de las carpetas de lesiones son
+    hombres, y que las víctimas mujeres casi no cambian en la década.
+    """
+    anual = (
+        vistas.violencia()
+        .filter((pl.col("origen") == "SESNSP") & (pl.col("tipo_lgamvlv") == "física"))
+        .group_by("anio")
+        .agg(pl.col("victimas_mujeres").sum(), pl.col("victimas_hombres").sum())
+        .sort("anio")
+    )
+    total = anual["victimas_mujeres"].sum() + anual["victimas_hombres"].sum()
+    fig, ax = plt.subplots(figsize=(8, 4))
+    for columna, etiqueta, color in [("victimas_hombres", "Hombres", REFERENCIA), ("victimas_mujeres", "Mujeres", COLORES[1])]:
+        ax.plot(anual["anio"], anual[columna] / 1000, color=color, marker="o")
+        porcentaje = anual[columna].sum() / total * 100
+        ax.annotate(f"{etiqueta}, {porcentaje:.0f} %", (anual["anio"][-1], anual[columna][-1] / 1000),
+                    xytext=(8, 0), textcoords="offset points", va="center", color=color)
+    ax.set_title("En las lesiones dolosas la mayoría de las víctimas son hombres")
+    ax.set_xlabel("Año")
+    ax.set_ylabel("Víctimas de lesiones dolosas (miles)")
+    ax.set_ylim(bottom=0)
+    ax.set_xticks(range(anual["anio"][0], anual["anio"][-1] + 1, 2))
+    ax.set_xlim(right=anual["anio"][-1] + 2)
+    guardar(fig, "descriptiva_lesiones_por_sexo")
+
+
+def figura_macrogenero_por_anio() -> None:
+    """Participación anual de cada macrogénero en los streams con género conocido.
+
+    El urbano latino y el regional mexicano van en color; los demás
+    macrogéneros van en gris como contexto.
+    """
+    anual = (
+        vistas.consumo()
+        .filter(pl.col("macrogenero") != "sin etiqueta")
+        .group_by("anio", "macrogenero")
+        .agg(pl.col("streams").sum())
+        .with_columns((pl.col("streams") / pl.col("streams").sum().over("anio") * 100).alias("pct"))
+        .sort("anio")
+    )
+    destacados = {"urbano latino": COLORES[1], "regional mexicano": COLORES[0]}
+    fig, ax = plt.subplots(figsize=(8, 4.5))
+    for genero in anual["macrogenero"].unique().sort():
+        datos = anual.filter(pl.col("macrogenero") == genero)
+        color = destacados.get(genero, REFERENCIA)
+        ax.plot(datos["anio"], datos["pct"], color=color, linewidth=2 if genero in destacados else 1)
+        if genero in destacados or genero == "pop":
+            ax.annotate(genero, (datos["anio"][-1], datos["pct"][-1]), xytext=(6, 0), textcoords="offset points",
+                        va="center", color=color)
+    ax.set_title("Primero creció el urbano latino y después el regional mexicano")
+    ax.set_xlabel("Año")
+    ax.set_ylabel("Porcentaje de los streams con género")
+    ax.set_ylim(0, 100)
+    ax.set_xticks(range(anual["anio"].min(), anual["anio"].max() + 1, 2))
+    ax.set_xlim(right=anual["anio"].max() + 2.5)
+    guardar(fig, "descriptiva_macrogenero_por_anio")
+
+
 def figura_canciones_por_anio() -> None:
-    """Número de canciones de la muestra con streams en cada año."""
+    """Número de canciones con streams en cada año."""
     anual = vistas.consumo_cancion_anio().group_by("anio").agg(pl.len().alias("canciones")).sort("anio")
     fig, ax = plt.subplots(figsize=(8, 4))
     ax.plot(anual["anio"], anual["canciones"], **estilo_serie(0))
     for anio, n in anual.filter(pl.col("anio").is_in([2015, 2025])).iter_rows():
         ax.annotate(f"{n}", (anio, n), xytext=(0, 8), textcoords="offset points", ha="center")
-    ax.set_title("La muestra de 300 canciones casi no tiene canciones de los primeros años")
+    ax.set_title(f"Cada año suenan en el chart entre {anual['canciones'].min()} y {anual['canciones'].max()} canciones distintas")
+    ax.set_ylim(0, anual["canciones"].max() * 1.15)
     ax.set_xlabel("Año")
     ax.set_ylabel("Canciones con streams en el año")
-    ax.set_ylim(bottom=0)
     guardar(fig, "descriptiva_canciones_por_anio")
 
 
@@ -450,6 +516,8 @@ def ejecutar_descriptiva() -> dict[str, pl.DataFrame]:
     figura_streams()
     figura_tasas_por_anio()
     figura_macrogeneros()
+    figura_macrogenero_por_anio()
+    figura_lesiones_por_sexo()
     figura_series_violencia()
     figura_canciones_por_anio()
     figura_mapa_tasas()
