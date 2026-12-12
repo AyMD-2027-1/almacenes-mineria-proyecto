@@ -2,26 +2,16 @@
 title: "F5. Kaggle · Spotify Charts de México"
 ---
 
-Los charts diarios de Spotify (Top 200 y Viral 50) de 2017 a 2021 sirven para validar Kworb y medir su cobertura;
-no entran al almacén.
+Los charts diarios de Spotify, Top 200 y Viral 50, de 2017 a 2021, sirven para validar Kworb y medir su cobertura;
+no entran al almacén. En staging están en `stg_kaggle_charts_mx`, con 448,832 filas y 7 columnas; su llave natural es
+el chart, la fecha y la posición, y no tiene filas idénticas ni llaves repetidas.
 
-| Tabla | Filas | Columnas | Llave natural | Filas idénticas | Llaves repetidas |
-|---|---|---|---|---|---|
-| `stg_kaggle_charts_mx` | 448,832 | 7 | chart, fecha y posición | 0 | 0 |
+## Qué encontramos y qué decidimos
 
-## Qué encontramos
-
-El Top 200 tiene 358,343 filas del 1 de enero de 2017 al 30 de noviembre de 2021, todas con streams. El Viral 50
-tiene 90,489 filas hasta diciembre de 2021, pero no publica streams, y de ahí sale el 20.2 % de nulos de esa columna.
-El identificador de Spotify de cada canción viene dentro de su URL.
-
-## Qué decidimos
-
-| Problema | Cuánto afecta | Qué decidimos y por qué |
-|---|---|---|
-| Viral 50 sin streams | 90,489 filas | Lo excluimos, porque no sirve para medir consumo. |
-| Solo cubre 2017–2021 | — | La usamos solo para validar Kworb y medir su cobertura, porque mezclarla con Kworb rompería la serie. |
-
-Las cifras se reproducen desde `pipeline/` con `python -m src.eda.inspeccion` y `python -m src.cleaning.limpieza`.
+El Top 200 tiene 358,343 filas del 1 de enero de 2017 al 30 de noviembre de 2021, todas con streams, y el
+identificador de Spotify de cada canción viene dentro de su URL. El Viral 50 tiene 90,489 filas hasta diciembre de
+2021, pero no publica streams, y de ahí sale el 20.2 % de nulos de esa columna; lo excluimos, porque no sirve para
+medir consumo. Como la fuente solo cubre 2017–2021, la usamos únicamente para validar Kworb: mezclar las dos fuentes
+rompería la serie.
 
 [← Volver a calidad por fuente](../calidad.qmd)

@@ -3,35 +3,33 @@ title: "F1. SESNSP · carpetas y víctimas"
 ---
 
 La incidencia delictiva del fuero común, por entidad, delito y mes, es la fuente principal de violencia para P2 y P4.
-
-| Tabla | Filas | Columnas leídas | Llave natural | Filas idénticas | Llaves repetidas |
-|---|---|---|---|---|---|
-| `stg_sesnsp_delitos` | 34,496 | 19 | año, entidad, bien jurídico, tipo, subtipo y modalidad | 0 | 0 |
-| `stg_sesnsp_victimas` | 80,960 | 21 | la misma, más sexo y rango de edad | 0 | 0 |
+En staging son dos tablas: `stg_sesnsp_delitos`, con 34,496 filas y 19 columnas leídas, y `stg_sesnsp_victimas`,
+con 80,960 filas y 21 columnas. La llave natural es el año, la entidad y la jerarquía del delito, más el sexo y el
+rango de edad en víctimas, y ninguna de las dos tiene filas idénticas ni llaves repetidas.
 
 ## Qué encontramos
 
-Las dos tablas cubren de 2015 a 2025, sin duplicados, y sus 32 claves de entidad están completas. Unimos todas las fuentes por la clave INEGI y mostramos los nombres
-oficiales de las entidades. La modalidad "No especificado" aparece en el
-5.1 % de las filas de carpetas y en el 13.5 % de las de víctimas, pero es una categoría válida del delito y no un
-faltante. En el archivo de víctimas, el 13.9 % de las filas tiene sexo "No identificado", lo que equivale al 11.3 %
-de las víctimas de los delitos que analizamos, y el 10.2 % de las mujeres víctimas no tiene edad. Ese archivo además
-no cubre todos los delitos: trae homicidio, feminicidio y lesiones, pero de los delitos sexuales y la violencia
-familiar solo hay carpetas. Por último, ocho estados empiezan la serie de feminicidio en cero: Aguascalientes hasta
-2018-04, Baja California Sur hasta 2019-10, Chihuahua hasta 2017-11, Nayarit hasta 2017-06, Quintana Roo hasta
-2017-03, Hidalgo y Zacatecas hasta 2016-02 y Tamaulipas hasta 2016-03.
+Las dos tablas cubren de 2015 a 2025 y sus 32 claves de entidad están completas. La modalidad "No especificado"
+aparece en el 5.1 % de las filas de carpetas y en el 13.5 % de las de víctimas, pero es una categoría válida del
+delito y no un faltante. En el archivo de víctimas, el 13.9 % de las filas tiene sexo "No identificado", que equivale
+al 11.3 % de las víctimas de los delitos que analizamos, y el 10.2 % de las mujeres víctimas no tiene edad. Ese
+archivo además no cubre todos los delitos: trae homicidio, feminicidio y lesiones, pero de los delitos sexuales y la
+violencia familiar solo hay carpetas. Por último, ocho estados empiezan la serie de feminicidio en cero:
+Aguascalientes hasta 2018-04, Baja California Sur hasta 2019-10, Chihuahua hasta 2017-11, Nayarit hasta 2017-06,
+Quintana Roo hasta 2017-03, Hidalgo y Zacatecas hasta 2016-02 y Tamaulipas hasta 2016-03.
 
 ## Qué decidimos
 
-| Problema | Cuánto afecta | Qué decidimos y por qué |
-|---|---|---|
-| Delitos sin tipo de la LGAMVLV, como robo o fraude | 325,248 de 413,952 filas (78.6 %) | Los excluimos, porque no responden P2; el mapeo de E1 conserva 12 subtipos. |
-| Delitos sin archivo de víctimas | 38,016 de 88,704 filas | Dejamos las víctimas vacías, porque es un faltante estructural y no un cero. |
-| Víctimas de sexo no identificado | 11.3 % de las víctimas | No las asignamos a ningún sexo, porque repartirlas inventaría víctimas; el conteo de mujeres es un mínimo. |
-| Mujeres sin edad | 10.2 % | No imputamos la edad, porque su ausencia depende de la fiscalía de cada estado. |
-| Feminicidio en cero antes de que se registrara | 900 de 16,896 celdas (5.3 %) | Convertimos esos ceros en faltantes, porque la fiscalía aún no clasificaba el delito. |
-| Meses atípicos | 320 dentro de su estado y 625 entre estados | Los conservamos, porque son picos reales de denuncias y forman parte del fenómeno de P2. |
+Excluimos los delitos sin tipo de violencia de la LGAMVLV, como robo o fraude, que son 325,248 de 413,952 filas
+(78.6 %), porque no responden P2; el mapeo de E1 conserva 12 subtipos. En las 38,016 de 88,704 filas de delitos sin
+archivo de víctimas dejamos las víctimas vacías, porque es un faltante estructural y no un cero.
 
-Las cifras se reproducen desde `pipeline/` con `python -m src.eda.inspeccion` y `python -m src.cleaning.limpieza`.
+No asignamos a ningún sexo a las víctimas sin sexo identificado ni imputamos la edad de las mujeres que no la
+tienen: repartirlas inventaría víctimas, y la ausencia de edad depende de la fiscalía de cada estado. Por eso el
+conteo de mujeres y el de niñas son mínimos.
+
+Los ceros de feminicidio anteriores al primer registro, 900 de 16,896 celdas (5.3 %), pasan a faltantes, porque la
+fiscalía aún no clasificaba el delito. Los meses atípicos, 320 dentro de su estado y 625 entre estados, se conservan,
+porque son picos reales de denuncias y forman parte del fenómeno de P2.
 
 [← Volver a calidad por fuente](../calidad.qmd)

@@ -2,24 +2,37 @@
 title: "Calidad de los datos por fuente"
 ---
 
-Antes de limpiar revisamos cada tabla de staging tal como llega de BigQuery, a su granularidad original. Cada ficha
-cuenta lo que encontramos y lo que decidimos. Cada fuente escribe los nombres de entidad a su manera; las unimos todas por la clave INEGI con la tabla de equivalencias de `config.yaml`, y en el DW, las figuras y las páginas usamos los 32 nombres oficiales (Coahuila, Estado de México, Michoacán, Veracruz). El diagnóstico lo produce `python -m src.eda.inspeccion`, y cada
-tratamiento queda con su conteo en el registro de limpieza (`pipeline/logs/registro_limpieza.csv`).
+Antes de limpiar revisamos cada tabla de staging tal como llega de BigQuery, a su granularidad original. Cada fuente
+escribe los nombres de entidad a su manera, así que todas se unen por la clave INEGI con la tabla de equivalencias de
+`config.yaml`, y en el DW, las figuras y las páginas usamos los 32 nombres oficiales. El diagnóstico se reproduce
+desde `pipeline/` con `python -m src.eda.inspeccion`, y cada tratamiento queda con su conteo en el registro de
+limpieza (`python -m src.cleaning.limpieza`, que escribe `pipeline/logs/registro_limpieza.csv`).
 
-| Fuente | Tablas en staging | Filas | Problema principal | Qué decidimos |
-|---|---|---|---|---|
-| [F1. SESNSP](calidad/f01_sesnsp.qmd) | 2 | 115,456 | Ocho estados tienen feminicidio en cero antes de registrarlo, y hay víctimas sin sexo o sin edad. | Convertimos esos ceros en faltantes y no imputamos sexo ni edad. |
-| [F2. ENDIREH 2021](calidad/f02_endireh.qmd) | 1, nueva en E2 | 3,960 | Solo existe para 2016 y 2021. | Dejamos vacíos los demás años. |
-| [F3. CONAPO](calidad/f03_conapo.qmd) | 1 | 77,440 | Los nombres de entidad vienen en mayúsculas y sin acentos. | Las unimos por la clave INEGI con la tabla de equivalencias. |
-| [F4. Kworb](calidad/f04_kworb.qmd) | 2, más 2 en E2 | 346,073 | La muestra de 300 canciones cubría entre 6 y 26 % del consumo ([detalle](datos_nuevos.qmd)). | Ampliamos la fuente al Top 200 completo, que cubre entre 81 y 91 %. |
-| [F5. Kaggle](calidad/f05_kaggle.qmd) | 1 | 448,832 | El Viral 50 no trae streams y solo cubre 2017–2021. | La usamos solo para validar Kworb. |
-| [F6. MiSonGyny](calidad/f06_misongyny.qmd) | 1 | 4,913 | El encabezado se cargó como dato y las etiquetas de prueba vienen aparte. | Eliminamos el encabezado y unimos las etiquetas por `id`. |
-| [F8. MusicBrainz](calidad/f08_musicbrainz.qmd) | 1, más 1 en E2 | 1,232 | En 257 búsquedas el resultado es otro artista. | Descartamos esos géneros y los dejamos "sin etiqueta". |
-| [F11. Google Trends](calidad/f11_google_trends.qmd) | 1, más 3 en E2 | 23,712 | Solo teníamos el reguetón de 2021. | Descargamos el interés por género y por artista de cada año, y corregimos los temas que el autocompletado eligió mal. |
-| [F13. RNPDNO](calidad/f13_rnpdno.qmd) | 1 | 116,945 | El 32 % está testado, el 80 % no tiene fecha y no hay identificador de persona. | Lo usamos como fuente secundaria y no eliminamos filas iguales. |
-| [F14. Censo 2020](calidad/f14_censo_iter.qmd) | 1 | 33 | Es de un solo año. | Lo repetimos en los demás años y lo sacamos del análisis por redundante. |
-| [F15. CONEVAL](calidad/f15_coneval.qmd) | 1 | 1,062 | Conserva el formato de presentación. | Tomamos solo la fila de pobreza e interpolamos los años intermedios. |
-| [F16. ENDUTIH](calidad/f16_endutih.qmd) | 1, más 1 en E2 | 58,410 | En E1 solo teníamos 2024, e INEGI no publica 2019. | Usamos los tabulados de 2015 a 2025 e interpolamos 2019. |
-| [F17. México Evalúa](calidad/f17_mexico_evalua.qmd) | 1 | 314 | Nueve estados no tienen dato y solo existe 2023. | Los dejamos vacíos y repetimos 2023 en los demás años. |
-| [F18. Natural Earth](calidad/f18_natural_earth.qmd) | 1 | 33 | Tiene una fila, `MX-X01~`, que no es un estado. | La eliminamos. |
-: Resumen de la calidad por fuente {#tbl-fuentes}
+Cada ficha cuenta lo que encontramos y lo que decidimos. Este es el problema principal de cada fuente:
+
+- [F1. SESNSP](calidad/f01_sesnsp.qmd), 115,456 filas: ocho estados tienen el feminicidio en cero antes de
+  registrarlo, y hay víctimas sin sexo o sin edad. Convertimos esos ceros en faltantes y no imputamos sexo ni edad.
+- [F2. ENDIREH 2021](calidad/f02_endireh.qmd), 3,960 filas, nueva en E2: solo existe para 2016 y 2021, así que
+  dejamos vacíos los demás años.
+- [F3. CONAPO](calidad/f03_conapo.qmd), 77,440 filas: está completa; solo los nombres de entidad vienen en
+  mayúsculas y sin acentos.
+- [F4. Kworb](calidad/f04_kworb.qmd), 346,073 filas: la muestra de E1 era demasiado pequeña, así que la ampliamos al
+  Top 200 completo ([datos nuevos](datos_nuevos.qmd)).
+- [F5. Kaggle](calidad/f05_kaggle.qmd), 448,832 filas: el Viral 50 no trae streams y solo cubre 2017–2021, así que la
+  usamos solo para validar Kworb.
+- [F6. MiSonGyny](calidad/f06_misongyny.qmd), 4,913 filas: el encabezado se cargó como dato y las etiquetas de
+  prueba vienen aparte. Eliminamos el encabezado y unimos las etiquetas por `id`.
+- [F8. MusicBrainz](calidad/f08_musicbrainz.qmd), 1,232 filas: en 257 búsquedas el resultado es otro artista, cuyo
+  género descartamos.
+- [F11. Google Trends](calidad/f11_google_trends.qmd), 23,712 filas: solo teníamos el reguetón de 2021. Descargamos
+  el interés por género y por artista de cada año y corregimos los temas mal elegidos.
+- [F13. RNPDNO](calidad/f13_rnpdno.qmd), 116,945 filas: el 32 % está testado, el 80 % no tiene fecha y no hay
+  identificador de persona, así que queda como fuente secundaria.
+- [F14. Censo 2020](calidad/f14_censo_iter.qmd), 33 filas: es de un solo año y resultó redundante con la pobreza.
+- [F15. CONEVAL](calidad/f15_coneval.qmd), 1,062 filas: conserva el formato de presentación. Tomamos solo la fila de
+  pobreza e interpolamos los años intermedios.
+- [F16. ENDUTIH](calidad/f16_endutih.qmd), 58,410 filas: en E1 solo teníamos 2024. Usamos los tabulados de 2015 a
+  2025 e interpolamos 2019, que INEGI no publica.
+- [F17. México Evalúa](calidad/f17_mexico_evalua.qmd), 314 filas: nueve estados no tienen dato y solo existe 2023.
+- [F18. Natural Earth](calidad/f18_natural_earth.qmd), 33 filas: una fila, `MX-X01~`, no es un estado y la
+  eliminamos.

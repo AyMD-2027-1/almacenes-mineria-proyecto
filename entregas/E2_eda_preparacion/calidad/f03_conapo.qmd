@@ -3,25 +3,14 @@ title: "F3. CONAPO · población a mitad de año"
 ---
 
 Las proyecciones de población por entidad, año, sexo y edad dan el denominador de todas las tasas y la base del
-contexto por entidad y año.
+contexto por entidad y año. En staging están en `stg_conapo_poblacion`, con 77,440 filas y 6 columnas leídas; su
+llave natural es el año, la entidad, la edad y el sexo, y no tiene filas idénticas ni llaves repetidas.
 
-| Tabla | Filas | Columnas leídas | Llave natural | Filas idénticas | Llaves repetidas |
-|---|---|---|---|---|---|
-| `stg_conapo_poblacion` | 77,440 | 6 | año, entidad, edad y sexo | 0 | 0 |
-
-## Qué encontramos
+## Qué encontramos y qué decidimos
 
 La tabla está completa y sin marcadores: sus 77,440 filas son 11 años por 32 entidades por 2 sexos por 110 edades.
-La leímos ya filtrada a 2015–2025 en BigQuery, para no escanear años que no usamos. Los nombres de entidad
-vienen en mayúsculas y sin acentos, así que la unión con las demás fuentes se hace por la clave INEGI.
-
-## Qué decidimos
-
-| Problema | Cuánto afecta | Qué decidimos y por qué |
-|---|---|---|
-| Nombres en mayúsculas y sin acentos | 32 entidades | Las unimos por la clave INEGI con la tabla de equivalencias de `config.yaml`, sin perder filas, y en el DW se muestran con su nombre oficial. |
-| Base del contexto | 352 filas | La usamos como base del contexto, porque es la única fuente con todas las entidades en todos los años. |
-
-Las cifras se reproducen desde `pipeline/` con `python -m src.eda.inspeccion` y `python -m src.cleaning.limpieza`.
+La leímos ya filtrada a 2015–2025 en BigQuery, para no escanear años que no usamos. Los nombres de las 32 entidades
+vienen en mayúsculas y sin acentos, así que la unimos a las demás fuentes por la clave INEGI, sin perder filas. Es la
+base de las 352 filas del contexto, porque es la única fuente con todas las entidades en todos los años.
 
 [← Volver a calidad por fuente](../calidad.qmd)

@@ -3,33 +3,24 @@ title: "F2. ENDIREH 2021 · prevalencias tabuladas"
 ---
 
 La prevalencia de violencia contra las mujeres de 15 años y más es la referencia oficial por tipo de violencia que
-usa P4. Estaba en el catálogo de E1, pero la agregamos a staging en E2.
-
-| Tabla | Filas | Columnas | Llave natural | Filas idénticas | Llaves repetidas |
-|---|---|---|---|---|---|
-| `stg_endireh_2021_prevalencias` | 3,960 | 6 | entidad, persona agresora, medida, levantamiento y tipo de violencia | 0 | 0 |
+usa P4. Estaba en el catálogo de E1, pero la agregamos a staging en E2 como `stg_endireh_2021_prevalencias`, con
+3,960 filas y 6 columnas. Su llave natural es la entidad, la persona agresora, la medida, el levantamiento y el tipo
+de violencia, y no tiene filas idénticas ni llaves repetidas.
 
 ## Cómo la obtuvimos
 
-Tomamos de los tabulados de INEGI el archivo "XXI. Prevalencia de la violencia", cuadro 21.2, con la violencia de
-los últimos 12 meses por entidad, tipo de persona agresora y tipo de violencia. El script `src/ingestion/collection/endireh.py`
-solo lo pasa del formato de presentación a una tabla larga, sin cambiar ningún valor: 33 entidades (las 32 y la
-nacional), tres tipos de agresor, cuatro medidas (estimación, coeficiente de variación, error estándar y
-observaciones), dos levantamientos (2016 y 2021) y cinco tipos de violencia.
+Tomamos de los tabulados de INEGI el cuadro 21.2 del archivo "XXI. Prevalencia de la violencia", con la violencia de
+los últimos 12 meses por entidad, tipo de persona agresora y tipo de violencia. El script
+`src/ingestion/collection/endireh.py` solo lo pasa del formato de presentación a una tabla larga, sin cambiar ningún
+valor: 33 entidades, contando la nacional, tres tipos de agresor, cuatro medidas (estimación, coeficiente de
+variación, error estándar y observaciones), dos levantamientos (2016 y 2021) y cinco tipos de violencia.
 
-## Qué encontramos
+## Qué encontramos y qué decidimos
 
-La tabla está completa: no tiene nulos, marcadores ni duplicados, y trae las 32 entidades más la nacional. La
-prevalencia nacional de 2021 da 42.8 %, la misma que publica INEGI. Su única limitación es que solo hay dos años de
-dato.
-
-## Qué decidimos
-
-| Problema | Cuánto afecta | Qué decidimos y por qué |
-|---|---|---|
-| Solo existe en los años de levantamiento | 1,440 de 1,760 celdas del contexto | Dejamos vacíos los demás años, porque es una encuesta por levantamiento y P4 la compara en su año, no como serie. |
-| Varias medidas y tipos de agresor | — | Usamos la estimación con agresor "total", que es la cifra que corresponde a `prevalencia_*` en el DDL; los coeficientes de variación quedan disponibles. |
-
-Las cifras se reproducen desde `pipeline/` con `python -m src.eda.inspeccion` y `python -m src.cleaning.limpieza`.
+La tabla está completa, sin nulos, marcadores ni duplicados, y la prevalencia nacional de 2021 da 42.8 %, la misma
+que publica INEGI. Su única limitación es que solo hay dos años de dato, así que dejamos vacíos los demás años, que
+son 1,440 de 1,760 celdas del contexto: es una encuesta por levantamiento y P4 la compara en su año, no como serie.
+De sus medidas usamos la estimación con agresor "total", que es la cifra que corresponde a `prevalencia_*` en el DDL;
+los coeficientes de variación quedan disponibles.
 
 [← Volver a calidad por fuente](../calidad.qmd)

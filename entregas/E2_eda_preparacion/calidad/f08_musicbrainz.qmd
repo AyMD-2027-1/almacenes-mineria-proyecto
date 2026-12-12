@@ -3,34 +3,26 @@ title: "F8. MusicBrainz · género por artista"
 ---
 
 Buscamos a cada artista del catálogo de Kworb en MusicBrainz y guardamos la respuesta completa en JSON; de ahí sale
-el macrogénero de P1.
-
-| Tabla | Filas | Columnas | Llave natural | Filas idénticas | Llaves repetidas |
-|---|---|---|---|---|---|
-| `stg_musicbrainz_tags` | 112 | 2 | artista buscado | 0 | 0 |
-| `stg_musicbrainz_tags_completo` | 1,120 | 2 | artista buscado | 0 | 0 |
-
-La primera tabla es la de E1; la segunda tiene a los 1,120 artistas del catálogo completo de Kworb que E1 no había
-buscado, con el mismo método (`src/ingestion/collection/musicbrainz.py`). Entre las dos cubren a los 1,232 artistas.
+el macrogénero de P1. En staging hay dos tablas con una fila por artista buscado, sin filas idénticas ni llaves
+repetidas: `stg_musicbrainz_tags`, de E1, con 112 artistas, y `stg_musicbrainz_tags_completo`, de E2, con los 1,120
+artistas del catálogo completo que E1 no había buscado, obtenidos con el mismo método
+(`src/ingestion/collection/musicbrainz.py`). Entre las dos cubren a los 1,232 artistas.
 
 ## Qué encontramos
 
-Hay una búsqueda por artista, sin errores ni nulos, pero el primer resultado no siempre es el artista correcto: en
-257 de las 1,232 búsquedas el nombre no coincide, como "Alemán", que devuelve a Oscar Alemán, o Young Miko, que
-devuelve a Neil Young, y 9 no tienen ningún resultado. En E1, con 112 artistas conocidos, eran 18; los artistas
-nuevos son menos famosos y la búsqueda se equivoca más. Las etiquetas con pocos votos meten
-ruido; si se usan todas, Billie Eilish y Ed Sheeran caen en hip hop. Plan B es un caso conocido: MusicBrainz devuelve
-al rapero británico y no al dúo de reguetón puertorriqueño.
+No hay errores ni nulos, pero el primer resultado no siempre es el artista correcto: en 257 de las 1,232 búsquedas el
+nombre no coincide, como "Alemán", que devuelve a Oscar Alemán, o Young Miko, que devuelve a Neil Young, y 9 no
+tienen ningún resultado. En E1, con 112 artistas conocidos, eran 18; los artistas nuevos son menos famosos y la
+búsqueda se equivoca más. Las etiquetas con pocos votos meten ruido: si se usan todas, Billie Eilish y Ed Sheeran
+caen en hip hop. Plan B es un caso conocido, porque MusicBrainz devuelve al rapero británico y no al dúo de reguetón
+puertorriqueño.
 
 ## Qué decidimos
 
-| Problema | Cuánto afecta | Qué decidimos y por qué |
-|---|---|---|
-| El resultado es otro artista | 257 artistas | Descartamos su género y los dejamos como "sin etiqueta", porque un género equivocado es peor que ninguno. |
-| Etiquetas con ruido | Todas | Usamos solo las 5 más votadas, lo que corrige casos como el de Billie Eilish. |
-| Plan B | 1 artista | Declaramos la corrección en `config.yaml`, porque es un error de identidad conocido. |
-| Artistas sin género | 482 de 1,232 artistas; 23.8 % de las filas de canción y mes y 30 % de los streams | Los dejamos en la categoría "sin etiqueta", porque asignarles un género inventaría la composición que mide P1. |
-
-Las cifras se reproducen desde `pipeline/` con `python -m src.eda.inspeccion` y `python -m src.cleaning.limpieza`.
+Descartamos el género de los 257 artistas mal identificados, porque un género equivocado es peor que ninguno, y
+usamos solo las cinco etiquetas más votadas, lo que corrige casos como el de Billie Eilish. La corrección de Plan B
+quedó declarada en `config.yaml`. En total, 482 de los 1,232 artistas quedan "sin etiqueta", que son el 23.8 % de las
+filas de canción y mes y el 30 % de los streams; no les asignamos género, porque eso inventaría la composición que
+mide P1.
 
 [← Volver a calidad por fuente](../calidad.qmd)

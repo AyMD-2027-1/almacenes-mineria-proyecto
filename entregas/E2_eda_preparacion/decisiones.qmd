@@ -10,14 +10,12 @@ palabras marcadas con asterisco (\*) se explican en el glosario al final.
 
 ## Ampliamos la lista de canciones
 
-Al principio teníamos el historial de las 300 canciones más escuchadas en Spotify México. Cuando las comparamos con
-la lista diaria completa de las 200 más escuchadas, resultó que esas 300 canciones eran apenas el 6 % de lo que se
-escuchó en 2017 y el 26 % en 2021, y que casi no había canciones de los primeros años: 15 en 2015 contra 246 en
-2025. Los números de esas canciones eran correctos, pero eran muy pocas, y cualquier conclusión sobre "la música
-que se escucha" habría hablado de una parte pequeña y nada representativa. Por eso descargamos el historial completo
-de las 200 canciones más escuchadas de cada semana, que son 5,177. Con ellas ya cubrimos entre el 81 y el 91 % de lo
-que se escuchó cada año. Aun así faltan las canciones que nunca entraron a esa lista, porque ninguna fuente pública
-las publica.
+Al principio teníamos el historial de pocas canciones, las más escuchadas de todos los tiempos en Spotify México, y
+al compararlas con la lista diaria completa de las 200 más escuchadas vimos que eran una parte pequeña y poco
+representativa de lo que se escucha ([detalle](datos_nuevos.qmd#ampliacion-kworb)). Por eso descargamos el historial
+de todas las canciones que han estado entre las 200 más escuchadas de alguna semana, que son 5,177, y con ellas
+cubrimos entre el 81 y el 91 % de lo que se escuchó cada año. Aun así faltan las canciones que nunca entraron a esa
+lista, porque ninguna fuente pública las publica.
 
 ## Solo usamos etiquetas de misoginia hechas por personas
 
@@ -98,7 +96,7 @@ Las canciones muy exitosas y los meses con muchas denuncias aparecen como valore
 porque son justamente lo que queremos estudiar. Para que unos pocos casos no dominen los cálculos, comparamos la
 música en escala logarítmica\* y la violencia en tasas por cada 100 mil mujeres.
 
-## No simplificamos variables ni tomamos muestras
+## Quitamos variables repetidas y no tomamos muestras
 
 Revisamos si algunas variables decían lo mismo. Las cuatro cifras de población (total, mujeres, hombres y mujeres
 de 15 años y más) se mueven prácticamente igual entre estados, así que usamos solo la de mujeres. También probamos
@@ -108,13 +106,27 @@ usamos todos los datos, porque caben sin problema en una computadora y cargarlos
 
 ## Glosario
 
-| Término | Significado |
-|---|---|
-| Atípico | Un valor muy alejado de los demás, que puede ser un error o un caso real extremo. |
-| Imputar | Rellenar un dato faltante con un valor estimado. |
-| Interpolar | Estimar un valor intermedio entre dos mediciones conocidas. |
-| Tasa por 100 mil mujeres | El número de casos dividido entre las mujeres del estado y multiplicado por 100 mil; permite comparar estados de distinto tamaño. |
-| Análisis de componentes principales | Una técnica que resume varias variables relacionadas en unas pocas combinaciones. |
-| Muestra | Una parte de los datos que se analiza en lugar de todos. |
-| Escala logarítmica | Una forma de mostrar números que crecen mucho, en la que cada paso multiplica en lugar de sumar. |
-| Staging | El lugar donde guardamos los datos tal como llegan, sin modificarlos. |
+Atípico
+: Un valor muy alejado de los demás, que puede ser un error o un caso real extremo.
+
+Imputar
+: Rellenar un dato faltante con un valor estimado.
+
+Interpolar
+: Estimar un valor intermedio entre dos mediciones conocidas.
+
+Tasa por 100 mil mujeres
+: El número de casos dividido entre las mujeres del estado y multiplicado por 100 mil; permite comparar estados de
+  distinto tamaño.
+
+Análisis de componentes principales
+: Una técnica que resume varias variables relacionadas en unas pocas combinaciones.
+
+Muestra
+: Una parte de los datos que se analiza en lugar de todos.
+
+Escala logarítmica
+: Una forma de mostrar números que crecen mucho, en la que cada paso multiplica en lugar de sumar.
+
+Staging
+: El lugar donde guardamos los datos tal como llegan, sin modificarlos.

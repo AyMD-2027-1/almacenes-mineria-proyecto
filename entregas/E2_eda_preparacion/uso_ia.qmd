@@ -11,9 +11,7 @@ ejecutamos nosotros.
 ## Cómo repartimos el trabajo
 
 Nosotros definimos el rumbo y tomamos las decisiones; la IA escribió la mayor parte del código y de los borradores,
-y cada resultado lo revisamos contra los datos antes de aceptarlo.
-
-Desde el inicio fijamos las reglas del trabajo. Le pedimos un plan a partir del instructivo y de lo que ya teníamos
+y cada resultado lo revisamos contra los datos antes de aceptarlo. Desde el inicio fijamos las reglas del trabajo. Le pedimos un plan a partir del instructivo y de lo que ya teníamos
 de E1, y le pusimos condiciones: cuidar los créditos de BigQuery, no hacer commits, usar polars como en el
 laboratorio y seguir la estructura de la práctica 5, con funciones documentadas y comentarios escritos como los
 escribiría una persona. También decidimos el alcance: llenar `es_misogina` solo con la etiqueta humana de MiSonGyny,
@@ -24,8 +22,8 @@ revisábamos la salida y pedíamos cambios antes de pasar al siguiente. Hizo tam
 desde nuestro navegador, buscó los tabulados de INEGI y escribió los descargadores de Kworb y MusicBrainz; nosotros
 autorizamos cada descarga, revisamos las tablas y las subimos a staging.
 
-Las decisiones de fondo salieron de discutir los resultados. Cuando la IA propuso conservar las 300 canciones de
-Kworb, le pedimos medir su cobertura; al ver que cubrían entre 6 y 26 % del consumo, decidimos ampliar la fuente.
+Las decisiones de fondo salieron de discutir los resultados. Cuando la IA propuso conservar la muestra de Kworb de
+E1, le pedimos medir su cobertura, y al ver que cubría una parte pequeña del consumo decidimos ampliar la fuente.
 Pedimos agregar la ENDUTIH de cada año porque usar solo 2024 deformaba el reparto por estado, y aprobamos medir la
 violencia física con víctimas mujeres. En las páginas de Quarto pedimos separar los hallazgos, no repetir la misma
 limitación en cada página y escribir de forma más directa.
@@ -56,6 +54,6 @@ lo detectamos al revisar el tema de cada artista antes de usar los datos. Tambi�
 las canciones que solo estuvieron en el chart fuera de 2015–2025 quedaban sin género aunque su artista lo tuviera.
 Todo esto se corrigió contra las tablas que genera el pipeline.
 
-En el informe solo dejamos interpretaciones que se sostienen con una cifra o una figura de nuestros datos. Con las 300
-canciones de E1, la diferencia de misoginia entre géneros no era significativa y no la afirmamos; solo la
-reportamos como hallazgo cuando el catálogo completo dio suficientes canciones etiquetadas para sostenerla.
+En el informe solo dejamos interpretaciones que se sostienen con una cifra o una figura de nuestros datos. Con la
+muestra de E1, la diferencia de misoginia entre géneros no era significativa y no la afirmamos; solo la reportamos
+como hallazgo cuando el catálogo completo dio suficientes canciones etiquetadas para sostenerla.

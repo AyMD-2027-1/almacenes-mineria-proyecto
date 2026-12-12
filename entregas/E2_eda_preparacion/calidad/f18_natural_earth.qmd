@@ -2,26 +2,14 @@
 title: "F18. Natural Earth · geometrías"
 ---
 
-Los polígonos de las entidades se usan para los mapas.
+Los polígonos de las entidades se usan para los mapas. En staging están en `stg_naturalearth_mx`, con 33 filas y 4
+columnas leídas; su llave natural es el código ISO, y no tiene filas idénticas ni llaves repetidas.
 
-| Tabla | Filas | Columnas leídas | Llave natural | Filas idénticas | Llaves repetidas |
-|---|---|---|---|---|---|
-| `stg_naturalearth_mx` | 33 | 4 | código ISO | 0 | 0 |
+## Qué encontramos y qué decidimos
 
-## Qué encontramos
-
-Hay una fila de más, con el código `MX-X01~` y sin nombre, que es un polígono menor sin estado asignado. Dos
-entidades traen un nombre distinto al oficial: "Estado de Veracruz" y "Distrito Federal" para la Ciudad de México,
-que además usa el código anterior `MX-DIF`.
-
-## Qué decidimos
-
-| Problema | Cuánto afecta | Qué decidimos y por qué |
-|---|---|---|
-| Fila `MX-X01~` | 1 fila | La eliminamos, porque no es una entidad. |
-| Nombres distintos al oficial | 2 entidades | Las unimos por la clave INEGI con la tabla de equivalencias, que incluye `DISTRITO FEDERAL`. |
-| Código `MX-DIF` | 1 entidad | Guardamos `MX-CMX` en `dim_entidad`, que es el código ISO vigente. |
-
-Las cifras se reproducen desde `pipeline/` con `python -m src.eda.inspeccion` y `python -m src.cleaning.limpieza`.
+Hay una fila de más, con el código `MX-X01~` y sin nombre, que es un polígono menor sin estado asignado; la
+eliminamos, porque no es una entidad. Dos entidades traen un nombre distinto al oficial, "Estado de Veracruz" y
+"Distrito Federal" para la Ciudad de México, y las unimos por la clave INEGI con la tabla de equivalencias. La Ciudad
+de México usa además el código anterior `MX-DIF`, así que en `dim_entidad` guardamos `MX-CMX`, el código ISO vigente.
 
 [← Volver a calidad por fuente](../calidad.qmd)

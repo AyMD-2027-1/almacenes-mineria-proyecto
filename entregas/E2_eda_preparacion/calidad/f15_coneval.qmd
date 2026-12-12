@@ -2,27 +2,19 @@
 title: "F15. CONEVAL · pobreza por entidad"
 ---
 
-Es el anexo estadístico de pobreza, con una hoja por entidad en el formato del documento.
+Es el anexo estadístico de pobreza, con una hoja por entidad en el formato del documento. En staging está en
+`stg_coneval_pobreza`, con 1,062 filas y 7 columnas leídas; su llave natural es la hoja y la fila, y no tiene filas
+idénticas ni llaves repetidas.
 
-| Tabla | Filas | Columnas leídas | Llave natural | Filas idénticas | Llaves repetidas |
-|---|---|---|---|---|---|
-| `stg_coneval_pobreza` | 1,062 | 7 | hoja y fila | 0 | 0 |
+## Qué encontramos y qué decidimos
 
-## Qué encontramos
-
-La tabla conserva el formato de presentación: 34 hojas (las 32 entidades, la nacional y un índice) con 39 filas cada
-una, entre títulos, notas y celdas vacías. Por eso las columnas de valores tienen entre 31 y 47 % de nulos, que son
-parte de la estructura del documento y no faltantes. Las 33 celdas con el texto "Porcentaje" en las columnas
-numéricas son encabezados. El dato que buscamos está en la fila 9, el porcentaje de población en pobreza, y las
+La tabla conserva el formato de presentación: 34 hojas, que son las 32 entidades, la nacional y un índice, con 39
+filas cada una entre títulos, notas y celdas vacías. Por eso las columnas de valores tienen entre 31 y 47 % de nulos,
+que son parte de la estructura del documento y no faltantes, y las 33 celdas con el texto "Porcentaje" son
+encabezados. Usamos solo la fila 9 de cada entidad, el porcentaje de población en pobreza que define E1, cuyas
 columnas `c04` a `c07` corresponden a 2016, 2018, 2020 y 2022.
 
-## Qué decidimos
-
-| Problema | Cuánto afecta | Qué decidimos y por qué |
-|---|---|---|
-| Títulos, notas y encabezados | La mayor parte de las filas | Usamos solo la fila 9 de cada entidad, que es el indicador que define E1. |
-| Solo años pares hasta 2022 | 224 de 352 celdas | Interpolamos 2017, 2019 y 2021 y repetimos el valor más cercano en 2015 y en 2023–2025, porque la pobreza cambia despacio. |
-
-Las cifras se reproducen desde `pipeline/` con `python -m src.eda.inspeccion` y `python -m src.cleaning.limpieza`.
+Como solo hay años pares hasta 2022, faltan 224 de 352 celdas del contexto. Interpolamos 2017, 2019 y 2021 y
+repetimos el valor más cercano en 2015 y en 2023–2025, porque la pobreza cambia despacio.
 
 [← Volver a calidad por fuente](../calidad.qmd)

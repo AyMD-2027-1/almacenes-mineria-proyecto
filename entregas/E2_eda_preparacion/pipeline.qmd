@@ -16,9 +16,9 @@ flowchart LR
   G --> H[("misoginia_mart<br/>7 vistas P1–P4")]
 ```
 
-El pipeline está en la carpeta `pipeline/` y se ejecuta con un solo comando. Lee staging una sola vez y guarda una
-copia local; a partir de ahí todas las transformaciones se hacen en la computadora con polars, y al final el
-esquema estrella se carga al DW. La capa de staging nunca se modifica.
+El pipeline está en `pipeline/` y se ejecuta con un solo comando. Lee staging una sola vez y guarda una copia local;
+a partir de ahí todas las transformaciones se hacen en la computadora con polars, y al final el esquema estrella se
+carga al DW. La capa de staging nunca se modifica.
 
 ```bash
 cd pipeline
@@ -30,55 +30,52 @@ python run_pipeline.py --solo eda
 
 ## Etapas
 
-| Etapa | Módulo | Qué hace | Qué produce |
-|---|---|---|---|
-| ingesta | `src/ingestion/ingesta.py` | Copia a Parquet las tablas de staging declaradas en `config.yaml`, leyendo solo las columnas necesarias y con un tope de bytes facturados. Omite con un aviso las tablas que todavía no existen. | `data/data-raw/` |
-| calidad | `src/eda/inspeccion.py` | Revisa cada tabla antes de limpiar: faltantes, marcadores, duplicados, cobertura y nombres de entidad. | El diagnóstico de [Calidad por fuente](calidad.qmd) |
-| ensamblado | `src/ingestion/ensamblado.py` | Arma el dataset analítico al grano de E1. | Violencia (415,065 filas), consumo (69,982) y contexto (352) |
-| eda | `src/eda/` | Calcula la descriptiva, el Gini, la entropía y la cobertura, y dibuja las figuras. | Tablas en `eda/` y figuras en `img/` |
-| limpieza | `src/cleaning/limpieza.py` | Aplica los tratamientos y escribe el registro de limpieza. | Las tablas limpias y `logs/registro_limpieza.csv` |
-| reducción | `src/reduction/reduccion.py` | Corre χ², correlación y PCA, y arma la tabla de decisión. | `reduccion/` |
-| muestreo | `src/sampling/muestreo.py` | Comprueba que no hace falta muestrear y escribe la muestra del repositorio. | `data/sample/` |
-| verificación | `src/verification/verificacion.py` | Compara los datos antes y después de limpiar y falla si un hallazgo cambia de dirección. | `verificacion/` |
-| pesos | `src/loading/pesos.py` | Calcula el peso de cada estado para repartir el consumo nacional. | 94,176 pesos |
-| estrella | `src/loading/estrella.py` | Arma las cinco dimensiones y los dos hechos con las columnas y tipos del DDL. | `estrella/` |
-| carga | `src/loading/carga_dw.py` | Carga el DW, valida sumas y consistencia, y recrea y ejecuta el DataMart. | El DW poblado y `mart/` |
-: Etapas del pipeline, en el orden en que corren {#tbl-etapas}
+Las etapas corren en este orden, y cada una se detiene con un error si falla su validación:
 
-Cada etapa anota en `logs/registro_etapas.csv` cuántas filas entran y salen de cada tabla. Ese registro se reinicia
+1. `ingesta` (`src/ingestion/ingesta.py`) copia a Parquet, en `data/data-raw/`, las tablas de staging declaradas en
+   `config.yaml`, leyendo solo las columnas necesarias y con un tope de bytes facturados. Comprueba que cada consulta
+   devuelva filas y omite con un aviso las tablas que todavía no existen.
+2. `calidad` (`src/eda/inspeccion.py`) revisa cada tabla antes de limpiar y produce el diagnóstico de
+   [Calidad por fuente](calidad.qmd).
+3. `ensamblado` (`src/ingestion/ensamblado.py`) arma el dataset analítico al grano de E1: 415,065 filas de violencia,
+   69,982 de consumo y 352 de contexto. Comprueba que el grano no se repita, que ninguna víctima quede sin su delito,
+   que estén las 32 entidades en cada fuente y que las sumas de carpetas, víctimas, streams y semanas coincidan con lo
+   crudo.
+4. `eda` (`src/eda/`) calcula la descriptiva, el Gini, la entropía y la cobertura, y dibuja las figuras.
+5. `limpieza` (`src/cleaning/limpieza.py`) aplica los tratamientos y escribe `logs/registro_limpieza.csv`. Comprueba
+   que el grano siga siendo único, que toda la violencia tenga tipo, que toda canción del corpus tenga etiqueta y que
+   las 32 entidades de Natural Earth tengan clave.
+6. `reducción` (`src/reduction/reduccion.py`) corre χ², correlación y PCA, y arma la tabla de decisión.
+7. `muestreo` (`src/sampling/muestreo.py`) comprueba que ninguna tabla pase de 5 millones de filas y escribe la
+   muestra del repositorio en `data/sample/`.
+8. `verificación` (`src/verification/verificacion.py`) compara los datos antes y después de limpiar y falla si un
+   hallazgo del EDA cambia de dirección.
+9. `pesos` (`src/loading/pesos.py`) calcula los 94,176 pesos para repartir el consumo nacional entre estados, y
+   comprueba que haya 32 estados por artista y año y que sus pesos sumen 1.
+10. `estrella` (`src/loading/estrella.py`) arma las cinco dimensiones y los dos hechos. Comprueba que las columnas y
+    los tipos sean los del DDL, que las llaves primarias no se repitan, que todo hecho tenga su dimensión, que el
+    reparto conserve los streams nacionales y que los valores estén en rango: pesos entre 0 y 1, conteos no negativos,
+    porcentajes entre 0 y 100 y meses de 1 a 12.
+11. `carga` (`src/loading/carga_dw.py`) carga el DW y recrea y ejecuta el DataMart. Comprueba que el esquema sea el del
+    DW, que no haya nulos en columnas obligatorias, que las filas y las sumas coincidan con lo local, y que en el DW el
+    grano sea único y no haya llaves huérfanas.
+
+Cada etapa anota en `logs/registro_etapas.csv` cuántas filas entran y salen de cada tabla; ese registro se reinicia
 cuando el pipeline corre desde el principio.
 
 ### Reproducibilidad
 
 Todos los parámetros están en `config.yaml`: el proyecto y los datasets de BigQuery, el tope de bytes, la semilla
 (42), la ventana de análisis, las columnas que se leen de cada tabla, las equivalencias de nombres de entidad, el
-mapeo de la LGAMVLV, las reglas de macrogénero, los umbrales de limpieza y de reducción y la regla de los pesos.
-Las rutas están en `config/rutas.py` y son relativas a la carpeta del proyecto, y las versiones de las librerías
-están fijadas en `requirements.txt`.
+mapeo de la LGAMVLV, las reglas de macrogénero, los umbrales de limpieza y de reducción y la regla de los pesos. Las
+rutas están en `config/rutas.py` y son relativas a la carpeta del proyecto, y las versiones de las librerías están
+fijadas en `requirements.txt`.
 
 El pipeline es idempotente: la ingesta reutiliza la copia local, la carga vacía las tablas del DW y las vuelve a
-llenar, y las vistas se crean con `CREATE OR REPLACE VIEW`, así que correrlo dos veces deja el mismo resultado.
-Entre staging y el DW no hay pasos manuales. Las fuentes que se descargan de un sitio se suben a staging una sola
-vez, con scripts guardados en `src/ingestion/collection/`, separados de los módulos que corren en cada ejecución, y descritos en el README. Las credenciales son las de aplicación por
-defecto de `gcloud`, y en el repositorio no hay ningún archivo de llaves.
-
-### Validaciones automáticas
-
-El pipeline se detiene si alguna de estas comprobaciones falla.
-
-| Etapa | Qué se comprueba |
-|---|---|
-| ingesta | Que cada consulta devuelva filas. |
-| ensamblado | Que el grano no se repita, que ninguna víctima quede sin su delito, que estén las 32 entidades en cada fuente y que las sumas de carpetas, víctimas, streams y semanas coincidan con lo crudo. |
-| limpieza | Que el grano siga siendo único, que toda la violencia tenga tipo, que toda canción del corpus tenga etiqueta y que las 32 entidades de Natural Earth tengan clave. |
-| muestreo | Que ninguna tabla pase de 5 millones de filas. |
-| verificación | Que ningún hallazgo del EDA cambie de dirección. |
-| pesos | Que haya 32 estados por artista y año y que sus pesos sumen 1. |
-| estrella | Que las columnas y los tipos sean los del DDL, que las llaves primarias no se repitan, que todo hecho tenga su dimensión, que el reparto conserve los streams nacionales y que los valores estén en rango: pesos entre 0 y 1, conteos no negativos, porcentajes entre 0 y 100 y meses de 1 a 12. |
-| carga | Que el esquema sea el del DW, que no haya nulos en columnas obligatorias, que las filas y las sumas coincidan con lo local, y que en el DW el grano sea único y no haya llaves huérfanas. |
-: Validaciones del pipeline {#tbl-validaciones}
-
-### Tiempo
+llenar, y las vistas se crean con `CREATE OR REPLACE VIEW`, así que correrlo dos veces deja el mismo resultado. Entre
+staging y el DW no hay pasos manuales. Las fuentes que se descargan de un sitio se suben a staging una sola vez, con
+los scripts de `src/ingestion/collection/` descritos en el README. Las credenciales son las de aplicación por defecto
+de `gcloud`, y en el repositorio no hay ningún archivo de llaves.
 
 La primera ingesta tarda de 1 a 2 minutos y escanea unos 130 MB en BigQuery; las siguientes usan la copia local y
 tardan segundos. De la etapa de calidad a la de estrella el pipeline corre en unos 10 segundos, y la carga con la
@@ -87,72 +84,57 @@ validación y el DataMart toma alrededor de un minuto.
 ## DW poblado
 
 Las tablas del esquema estrella ya existían desde E1, con sus descripciones y llaves. Para conservarlas no las
-recreamos: comprobamos que cada Parquet tuviera exactamente sus columnas y tipos, y las llenamos con *load jobs*,
-que BigQuery no cobra.
+recreamos: comprobamos que cada Parquet tuviera exactamente sus columnas y tipos, y las llenamos con *load jobs*, que
+BigQuery no cobra. Quedaron con estas filas:
 
-| Tabla | Filas | Llave |
-|---|---|---|
-| `dim_fecha` | 132 | `fecha_key`, con el formato AAAAMM01 |
-| `dim_entidad` | 32 | `entidad_key` |
-| `dim_cancion` | 5,177 | `cancion_key` |
-| `dim_tipo_violencia` | 28 | `tipo_violencia_key`, donde −1 significa "no aplica" |
-| `dim_contexto_entidad` | 363 | `contexto_key`: 32 estados por 11 años, más una fila nacional por año |
-| `fact_violencia` | 89,817 | Grano de fecha, entidad y tipo de violencia |
-| `fact_consumo_musical` | 1,025,312 | Grano de fecha, entidad y canción |
-: Filas por tabla en `misoginia_dw` {#tbl-filas}
+- `dim_fecha`: 132, con la llave `fecha_key` en formato AAAAMM01.
+- `dim_entidad`: 32.
+- `dim_cancion`: 5,177.
+- `dim_tipo_violencia`: 28, donde la llave −1 significa "no aplica".
+- `dim_contexto_entidad`: 363, que son 32 estados por 11 años más una fila nacional por año.
+- `fact_violencia`: 89,817, al grano de fecha, entidad y tipo de violencia.
+- `fact_consumo_musical`: 1,025,312, al grano de fecha, entidad y canción.
 
 Después de la carga, `carga_dw` ejecuta en BigQuery las revisiones de consistencia y guarda el resultado en
-`pipeline/data/data-processed/mart/consistencia_dw.parquet`.
-
-| Revisión | `fact_violencia` | `fact_consumo_musical` |
-|---|---|---|
-| Filas | 89,817 | 1,025,312 |
-| Combinaciones distintas del grano | 89,817 | 1,025,312 |
-| Llaves nulas | 0 | 0 |
-| Llaves huérfanas en `dim_fecha` | 0 | 0 |
-| Llaves huérfanas en `dim_entidad` | 0 | 0 |
-| Llaves huérfanas en `dim_cancion` | — | 0 |
-| Llaves huérfanas en `dim_tipo_violencia` | 0 | 0 |
-| Llaves huérfanas en `dim_contexto_entidad` | 0 | 0 |
-: Consistencia del DW {#tbl-consistencia}
-
-En los dos hechos el número de filas es igual al de combinaciones distintas del grano, así que el grano es único, y
-no hay llaves nulas ni huérfanas. Las sumas del DW son las mismas que las locales: 5,115,477 carpetas, 767,029
+`pipeline/data/data-processed/mart/consistencia_dw.parquet`. En los dos hechos el número de combinaciones distintas
+del grano es igual al de filas, 89,817 y 1,025,312, así que el grano es único. Ninguno tiene llaves nulas ni llaves
+huérfanas en `dim_fecha`, `dim_entidad`, `dim_tipo_violencia` ni `dim_contexto_entidad`, y `fact_consumo_musical`
+tampoco las tiene en `dim_cancion`. Las sumas del DW son las mismas que las locales: 5,115,477 carpetas, 767,029
 víctimas mujeres y 146,734,645,797 streams estimados.
 
 ## DataMart: consultas ejecutadas
 
-Ejecutamos las siete vistas de E1 sobre el DW poblado con el Top 200 completo de Kworb; los resultados completos
-están en `pipeline/data/data-processed/mart/`.
+Ejecutamos las siete vistas de E1 sobre el DW poblado; los resultados completos están en
+`pipeline/data/data-processed/mart/`.
 
-La vista **P1a** usa `ROLLUP` y `GROUPING` para dar la proporción misógina por año y género con sus subtotales. En
-toda la ventana, el 48 % de los streams de canciones con etiqueta es de canciones misóginas. Por año sube de 38 % en
-2015 a un máximo de 63 % en 2017, se mantiene arriba de 56 % entre 2019 y 2021 y baja a entre 35 y 44 % desde 2022.
-Ese recorrido coincide con las dos olas de H8: la proporción es alta mientras domina el urbano latino y baja cuando
-lo reemplaza el regional mexicano, que es menos misógino (H9). Lo que más pesa en la lectura es la cobertura: solo
-el 12 % de los streams tiene etiqueta, y en 2025 apenas el 6 %.
+La vista P1a usa `ROLLUP` y `GROUPING` para dar la proporción misógina por año y género con sus subtotales. En toda la
+ventana, el 48 % de los streams de canciones con etiqueta es de canciones misóginas. Por año sube de 38 % en 2015 a un
+máximo de 63 % en 2017, se mantiene arriba de 56 % entre 2019 y 2021 y baja a entre 35 y 44 % desde 2022. Ese
+recorrido coincide con las dos olas de H8: la proporción es alta mientras domina el urbano latino y baja cuando lo
+reemplaza el regional mexicano, que es menos misógino (H9). Lo que más pesa en la lectura es la cobertura: solo el
+12 % de los streams tiene etiqueta, y en 2025 apenas el 6 %.
 
-La vista **P1b** ordena los estados con `RANK` y los compara con el promedio estatal. En 2025 la proporción
-estimada va de 34 % en Guanajuato a 49 % en Sonora. Es una estimación, porque el consumo de cada estado se reparte
-con Trends; en 2025, en promedio, el 84 % de los streams de cada estado se repartió con el interés del propio artista.
+La vista P1b ordena los estados con `RANK` y los compara con el promedio estatal. En 2025 la proporción estimada va de
+34 % en Guanajuato a 49 % en Sonora. Es una estimación, porque el consumo de cada estado se reparte con Trends; en
+2025, en promedio, el 84 % de los streams de cada estado se repartió con el interés del propio artista.
 
-Las vistas **P2a** y **P2b** comparan mes a mes la proporción misógina con las tasas de violencia y calculan su
-correlación con `CORR`. En 132 meses, la correlación más alta es con el homicidio que usamos de control (0.53),
-seguida del feminicidio (0.39) y las desapariciones (0.22, en 104 meses), y es negativa con la violencia sexual
-(−0.24), la familiar (−0.12) y la física (−0.10). Que el control tenga la correlación más alta indica que estas
-cifras reflejan tendencias que comparten las series en el tiempo y no una relación propia de la violencia de
-género; el modelado tendrá que quitar la tendencia antes de sacar conclusiones.
+Las vistas P2a y P2b comparan mes a mes la proporción misógina con las tasas de violencia y calculan su correlación
+con `CORR`. En 132 meses, la correlación más alta es con el homicidio que usamos de control (0.53), seguida del
+feminicidio (0.39) y las desapariciones (0.22, en 104 meses), y es negativa con la violencia sexual (−0.24), la
+familiar (−0.12) y la física (−0.10). Que el control tenga la correlación más alta indica que estas cifras reflejan
+tendencias que comparten las series en el tiempo y no una relación propia de la violencia de género; el modelado
+tendrá que quitar la tendencia antes de sacar conclusiones.
 
-La vista **P2c** arma el panel de estados y años y calcula la correlación con `CORR` como función de ventana. Entre
-estados la relación es débil en todos los tipos, entre −0.13 con la violencia sexual y 0.11 con las desapariciones.
-Por el hallazgo H4, esta comparación también refleja cómo registra cada fiscalía.
+La vista P2c arma el panel de estados y años y calcula la correlación con `CORR` como función de ventana. Entre
+estados la relación es débil en todos los tipos, entre −0.13 con la violencia sexual y 0.11 con las desapariciones, y
+por H4 también refleja cómo registra cada fiscalía.
 
-La vista **P3** sigue la participación de cada tipo de violencia en la música misógina con una media móvil de 12
-meses, usando un marco `RANGE`. La sexualización domina en todos los años; las letras de odio y de violencia física
+La vista P3 sigue la participación de cada tipo de violencia en la música misógina con una media móvil de 12 meses,
+usando un marco `RANGE`. La sexualización domina en todos los años, y las letras de odio y de violencia física
 aparecen poco.
 
-La vista **P4** compara el orden de los tipos con `RANK` y `UNPIVOT`. En la música misógina etiquetada domina la
+La vista P4 compara el orden de los tipos con `RANK` y `UNPIVOT`. En la música misógina etiquetada domina la
 violencia sexual (87 %), seguida de la física (7 %) y la psicológica (6 %). En las carpetas del SESNSP domina la
 familiar (51 %) y la sexual queda tercera (14 %), mientras que en la ENDIREH 2021 la más frecuente es la psicológica
-(29.4 %) y le sigue la sexual (23.3 %). La violencia sexual es el único tipo que aparece en las tres fuentes:
-primera en la música, segunda en la ENDIREH y tercera de cuatro en el SESNSP.
+(29.4 %) y le sigue la sexual (23.3 %). La violencia sexual es el único tipo que aparece en las tres fuentes: primera
+en la música, segunda en la ENDIREH y tercera de cuatro en el SESNSP.

@@ -2,26 +2,17 @@
 title: "F17. México Evalúa · impunidad"
 ---
 
-Son los índices de impunidad por delito y entidad del reporte Hallazgos 2023, extraídos del PDF.
+Son los índices de impunidad por delito y entidad del reporte Hallazgos 2023, extraídos del PDF. En staging están en
+`stg_mexico_evalua_12_indices`, con 314 filas y 4 columnas; su llave natural es el delito, la entidad y el año, y no
+tiene filas idénticas ni llaves repetidas.
 
-| Tabla | Filas | Columnas | Llave natural | Filas idénticas | Llaves repetidas |
-|---|---|---|---|---|---|
-| `stg_mexico_evalua_12_indices` | 314 | 4 | delito, entidad y año | 0 | 0 |
-
-## Qué encontramos
+## Qué encontramos y qué decidimos
 
 El reporte tiene 12 delitos. Para el feminicidio hay 24 filas, la nacional y 23 estados, así que nueve estados no
-tienen dato. Los nombres de entidad vienen en mayúsculas y sin acentos (por
-ejemplo ESTADO DE MEXICO o MICHOACAN), y hay una fila "NACIONAL". El índice es de un solo año, 2023.
+tienen dato; los dejamos vacíos, porque no hay forma de estimarlos. Los nombres de entidad vienen en mayúsculas y sin
+acentos, como ESTADO DE MEXICO o MICHOACAN, y los unimos por la clave INEGI sin perder filas.
 
-## Qué decidimos
-
-| Problema | Cuánto afecta | Qué decidimos y por qué |
-|---|---|---|
-| Nombres en mayúsculas y sin acentos | 23 entidades | Las unimos por la clave INEGI con la tabla de equivalencias, sin perder filas. |
-| Estados sin medición | 9 de 32 | Los dejamos vacíos, porque no hay forma de estimarlos. |
-| Un solo año | 230 de 352 celdas | Repetimos 2023 en los demás años. Es la decisión más débil, porque la impunidad puede cambiar más que la pobreza. |
-
-Las cifras se reproducen desde `pipeline/` con `python -m src.eda.inspeccion` y `python -m src.cleaning.limpieza`.
+El índice es de un solo año, 2023, así que lo repetimos en los demás años, que son 230 de 352 celdas del contexto. Es
+la decisión más débil del contexto, porque la impunidad puede cambiar más que la pobreza.
 
 [← Volver a calidad por fuente](../calidad.qmd)

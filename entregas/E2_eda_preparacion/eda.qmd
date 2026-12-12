@@ -2,61 +2,46 @@
 title: "Parte A · Análisis exploratorio"
 ---
 
-Hicimos el análisis exploratorio sobre el dataset analítico ensamblado al grano de E1 y antes de limpiar, con solo
-los tipos y las fechas convertidos. Así describimos los datos tal como llegan, y las decisiones de limpieza de la
-Parte B salen de lo que encontramos aquí. La única excepción son los streams por canción y mes, que se describen
-solo en los meses en que la canción estuvo en el chart: fuera de él valen cero por construcción, y esos ceros
-dirían cuántos meses faltan, no cuánto se escucha. La [estadística descriptiva](eda_descriptiva.qmd) caracteriza las
-variables en sus cuatro dimensiones y las compara entre años, regiones y géneros; la página de
-[concentración y heterogeneidad](eda_concentracion.qmd) calcula el Gini con su curva de Lorenz y la entropía
-normalizada, y los [hallazgos](hallazgos.qmd) reúnen lo que todo esto significa para las preguntas de E0. La calidad
-de cada fuente a su granularidad original está en [Calidad por fuente](calidad.qmd).
+Hicimos el análisis exploratorio sobre el dataset analítico ensamblado al grano de E1, antes de limpiar y con solo
+los tipos y las fechas convertidos, para que las decisiones de la Parte B salieran de los datos tal como llegan. La
+única excepción son los streams por canción y mes, que describimos solo en los meses en que la canción estuvo en el
+chart: fuera de él valen cero por construcción, y esos ceros medirían cuántos meses faltan, no cuánto se escucha.
 
-Todo se reproduce desde `pipeline/` con `python run_pipeline.py --solo eda`; las tablas completas quedan en
-`pipeline/data/data-processed/eda/` y las figuras en `img/`.
+Los resultados están en tres páginas: la [estadística descriptiva](eda_descriptiva.qmd) en sus cuatro dimensiones y
+por grupo, la [concentración y heterogeneidad](eda_concentracion.qmd) con el Gini y la entropía, y los
+[hallazgos](hallazgos.qmd) que se desprenden para las preguntas de E0. La calidad de cada fuente a su granularidad
+original está en [Calidad por fuente](calidad.qmd). Todo se reproduce con `python run_pipeline.py --solo eda`, que
+deja las tablas en `pipeline/data/data-processed/eda/` y las figuras en `img/`.
 
 ## Datos de partida
 
-El dataset analítico tiene tres tablas, una por cada grano de E1. Todas cubren de enero de 2015 a diciembre de
-2025; la violencia y el contexto cubren las 32 entidades federativas, y el consumo es nacional.
+El dataset analítico tiene una tabla por cada grano de E1, y las tres cubren de enero de 2015 a diciembre de 2025:
 
-| Tabla | Grano | Filas | Variables | Fuentes | Periodo con dato |
-|---|---|---|---|---|---|
-| `analitico_violencia` | entidad × delito o registro × mes | 415,065 | 12 | SESNSP (F1), RNPDNO (F13) | 2015-01 a 2025-12; RNPDNO hasta 2023-08 |
-| `analitico_consumo` | canción × mes, nacional | 69,982 | 11 | Kworb (F4), MusicBrainz (F8) | 2015-01 a 2025-12 |
-| `analitico_contexto` | entidad × año | 352 | 17 | CONAPO (F3), Censo (F14), ENDUTIH (F16), CONEVAL (F15), México Evalúa (F17), ENDIREH (F2) | 2015 a 2025; cada indicador solo en sus años de medición |
+- `analitico_violencia`: 415,065 filas y 12 variables, por entidad, delito o registro y mes, en las 32 entidades.
+  Viene del SESNSP (F1) y del RNPDNO (F13), que solo llega a agosto de 2023.
+- `analitico_consumo`: 69,982 filas y 11 variables, por canción y mes, a nivel nacional. Viene de Kworb (F4) y
+  MusicBrainz (F8).
+- `analitico_contexto`: 352 filas y 17 variables, por entidad y año. Viene de CONAPO (F3), el Censo 2020 (F14), la
+  ENDUTIH (F16), CONEVAL (F15), México Evalúa (F17) y la ENDIREH (F2), y cada indicador solo tiene valor en sus años
+  de medición.
 
-### Violencia (`analitico_violencia`)
+## Cómo llega cada fuente al grano
 
-| Variable | Fuente | Granularidad original | Cómo llega al grano |
-|---|---|---|---|
-| `cve_ent` | SESNSP y RNPDNO | Entidad | Es la clave INEGI; los nombres del RNPDNO pasan por la tabla de equivalencias. |
-| `fecha` | SESNSP y RNPDNO | Mes en el SESNSP y día en el RNPDNO | El SESNSP trae una columna por mes, que pasamos a filas; el RNPDNO se lleva al primer día del mes de desaparición. |
-| `origen` | — | — | Indica si la fila viene del SESNSP o del RNPDNO. |
-| `bien_juridico_afectado`, `tipo_de_delito`, `subtipo_de_delito`, `modalidad` | SESNSP | Delito | No cambian; el RNPDNO recibe "Desaparición". |
-| `tipo_lgamvlv` | Mapeo de E1 en `config.yaml` | Subtipo de delito | Se asigna con la regla de mapeo del subtipo al tipo de la LGAMVLV. |
-| `carpetas` | SESNSP, archivo de delitos | Entidad, delito y mes | No se agrega. |
-| `victimas_mujeres`, `victimas_mujeres_menores`, `victimas_hombres` | SESNSP, archivo de víctimas, y RNPDNO | Víctimas por sexo y rango de edad; un registro por persona en el RNPDNO | En el SESNSP sumamos las filas de cada sexo, y las menores son el rango de 0 a 17 años; en el RNPDNO contamos los registros de mujeres por entidad y mes. |
-: Variables de violencia {#tbl-var-violencia}
+En violencia, todas las fuentes se unen por la clave INEGI de la entidad, y los nombres del RNPDNO pasan por la
+tabla de equivalencias. El SESNSP trae una columna por mes, que pasamos a filas, y el RNPDNO se lleva al primer día
+del mes de desaparición; la columna `origen` indica de cuál de las dos viene cada fila. La jerarquía del delito del
+SESNSP no cambia, y el RNPDNO recibe "Desaparición". El tipo de violencia de la LGAMVLV se asigna a partir del
+subtipo de delito con el mapeo de E1 guardado en `config.yaml`. Las carpetas ya vienen por entidad, delito y mes.
+Las víctimas del SESNSP se suman por sexo, y las menores son el rango de 0 a 17 años; en el RNPDNO contamos los
+registros de mujeres por entidad y mes.
 
-### Consumo (`analitico_consumo`)
+En consumo, Kworb publica semanas que terminan en jueves. Repartimos los streams de cada semana entre los meses
+según cuántos de sus siete días caen en cada uno, lo que conserva la suma, y las semanas en el chart y la mejor
+posición se cuentan en el mes en que termina la semana. El país y el macrogénero se asignan por artista: de
+MusicBrainz tomamos el primer resultado si el nombre coincide, y el macrogénero sale de sus cinco etiquetas más
+votadas.
 
-| Variable | Fuente | Granularidad original | Cómo llega al grano |
-|---|---|---|---|
-| `track_id`, `artista`, `titulo` | Kworb | Canción | No cambian. |
-| `fecha`, `streams` | Kworb | Semana, que termina en jueves | Repartimos cada semana entre los meses según cuántos de sus 7 días caen en cada uno, lo que conserva la suma. |
-| `semanas_en_chart`, `mejor_posicion` | Kworb | Semana | Se cuentan en el mes en que termina la semana. |
-| `pais_artista`, `macrogenero`, `origen_genero`, `etiquetas_fuente` | MusicBrainz | Artista | Tomamos el primer resultado si el nombre coincide, y el macrogénero sale de las 5 etiquetas más votadas. |
-: Variables de consumo {#tbl-var-consumo}
-
-### Contexto (`analitico_contexto`)
-
-| Variable | Fuente | Granularidad original | Cómo llega al grano |
-|---|---|---|---|
-| `poblacion_*` | CONAPO | Entidad, año, sexo y edad | Sumamos por sexo y grupo de edad. |
-| `usuarios_internet`, `pct_usuarios_internet` | ENDUTIH | Entidad y año, en los tabulados | No se agregan; el porcentaje es sobre la población de 6 años y más. |
-| `pct_viviendas_internet` | Censo 2020 | Localidad | Usamos el total estatal publicado. |
-| `pct_pobreza` | CONEVAL | Entidad, en años pares | Tomamos la fila de pobreza del anexo estadístico. |
-| `indice_impunidad` | México Evalúa | Entidad, en 2023 | Usamos el índice del feminicidio. |
-| `prevalencia_*` | ENDIREH | Entidad, en 2016 y 2021 | Usamos la estimación con agresor "total" del cuadro 21.2. |
-: Variables de contexto {#tbl-var-contexto}
+En contexto, la población de CONAPO se suma por sexo y grupo de edad. Los usuarios de internet vienen de los
+tabulados estatales de la ENDUTIH, y el porcentaje se calcula sobre la población de 6 años y más. Del Censo 2020
+usamos el total estatal de viviendas con internet; de CONEVAL, la fila de pobreza de su anexo; de México Evalúa, el
+índice de impunidad del feminicidio de 2023, y de la ENDIREH, la prevalencia con agresor "total" del cuadro 21.2.

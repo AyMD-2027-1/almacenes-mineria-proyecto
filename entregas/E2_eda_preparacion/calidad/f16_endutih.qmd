@@ -2,41 +2,31 @@
 title: "F16. ENDUTIH · usuarios de internet"
 ---
 
-La encuesta de disponibilidad y uso de tecnologías de la información da los usuarios de internet de cada estado,
-que entran en el peso del reparto del consumo.
-
-| Tabla | Filas | Columnas | Llave natural | Filas idénticas | Origen |
-|---|---|---|---|---|---|
-| `stg_endutih_usuarios` | 58,080 | 5 leídas: entidad, sexo, edad, factor de expansión y uso de internet | No está entre las columnas leídas | 1,146 | E1, microdato de 2024 |
-| `stg_endutih_usuarios_entidad_anio` | 330 | 4 | año y entidad | 0 | E2, tabulados de 2015 a 2025 |
+La encuesta de disponibilidad y uso de tecnologías de la información da los usuarios de internet de cada estado, que
+entran en el peso del reparto del consumo. En staging hay dos tablas. La de E1, `stg_endutih_usuarios`, es el
+microdato de 2024, con 58,080 filas y 5 columnas leídas (entidad, sexo, edad, factor de expansión y uso de internet);
+su llave no está entre las columnas leídas y tiene 1,146 filas idénticas. La de E2,
+`stg_endutih_usuarios_entidad_anio`, tiene los tabulados de 2015 a 2025, con 330 filas y 4 columnas, una por año y
+entidad, sin filas idénticas.
 
 ## Por qué agregamos una tabla en E2
 
-En E1 solo teníamos el microdato de 2024, así que el reparto usaba esos usuarios para toda la década. Pero el
-acceso creció de 56 % en 2015 a 87 % en 2025, y de forma desigual: Chiapas pasó de 33 a 74 % y la Ciudad de México de
-73 a 96 %. Con 2024 para todo, en 2015 el peso de Chiapas quedaba 36 % inflado y el de la Ciudad de México 27 % por
-debajo. Tomamos entonces los tabulados de INEGI "Usuarios de internet, por entidad federativa, según sexo" de cada
-año con `src/ingestion/collection/endutih.py`; INEGI no publica tabulados de 2019.
+Con solo el microdato de 2024, el reparto usaba esos usuarios para toda la década. Pero el acceso creció de 56 % en
+2015 a 87 % en 2025, y de forma desigual: Chiapas pasó de 33 a 74 % y la Ciudad de México de 73 a 96 %. Con 2024 para
+todo, en 2015 el peso de Chiapas quedaba 36 % inflado y el de la Ciudad de México 27 % por debajo. Por eso tomamos los
+tabulados de INEGI "Usuarios de internet, por entidad federativa, según sexo" de cada año con
+`src/ingestion/collection/endutih.py`.
 
-## Qué encontramos
+## Qué encontramos y qué decidimos
 
-El microdato de 2024 no tiene nulos ni marcadores. Sus 1,146 filas idénticas son personas distintas: el
-identificador (vivienda, hogar y persona) no está entre las columnas que leímos, y el factor de expansión lo
-comparten las personas de una misma unidad de muestreo. Con todas sus filas, el porcentaje ponderado de usuarios da
-83.1 %, la cifra de INEGI. Los tabulados tienen 33 filas por año, sin nulos, y en cada año la suma de los estados da
-el total nacional, que pasa de 61.4 millones en 2015 a 104.9 millones en 2025. En 2024, el porcentaje calculado con
-los tabulados difiere en promedio 1.7 puntos del microdato, por la diferencia entre la población de CONAPO y la
-estimación de INEGI.
+Las 1,146 filas idénticas del microdato son personas distintas: el identificador de vivienda, hogar y persona no está
+entre las columnas leídas, y el factor de expansión lo comparten las personas de una misma unidad de muestreo. Las
+conservamos, porque con todas las filas el porcentaje ponderado de usuarios da 83.1 %, la cifra de INEGI.
 
-## Qué decidimos
-
-| Problema | Cuánto afecta | Qué decidimos y por qué |
-|---|---|---|
-| Filas idénticas en el microdato | 1,146 | Las conservamos, porque no son duplicados y quitarlas cambiaría el 83.1 % validado. |
-| Un solo año en E1 | Toda la década | Usamos los tabulados de 2015 a 2025, porque el reparto necesita los usuarios de cada año. |
-| Falta 2019 | 32 de 352 celdas | Lo interpolamos entre 2018 y 2020, porque INEGI no lo publica y el crecimiento entre años es gradual. |
-| Porcentaje de usuarios | — | Lo calculamos sobre la población de 6 años y más de CONAPO, que es el universo de la encuesta. |
-
-Las cifras se reproducen desde `pipeline/` con `python -m src.eda.inspeccion` y `python -m src.cleaning.limpieza`.
+Los tabulados tienen 33 filas por año, sin nulos, y en cada año la suma de los estados da el total nacional, que pasa
+de 61.4 millones en 2015 a 104.9 millones en 2025. INEGI no publica 2019, así que lo interpolamos entre 2018 y 2020,
+que son 32 de 352 celdas, porque el crecimiento entre años es gradual. El porcentaje lo calculamos sobre la población
+de 6 años y más de CONAPO, que es el universo de la encuesta; por esa diferencia de población, en 2024 difiere en
+promedio 1.7 puntos del calculado con el microdato.
 
 [← Volver a calidad por fuente](../calidad.qmd)

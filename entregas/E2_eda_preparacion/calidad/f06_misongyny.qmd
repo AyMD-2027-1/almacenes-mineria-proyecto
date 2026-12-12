@@ -2,41 +2,26 @@
 title: "F6. MiSonGyny · etiquetas de misoginia"
 ---
 
-Es un corpus de letras en español etiquetadas a mano. La tarea 1 dice si la letra es misógina o no (M o NM) y la
-tarea 2 en qué categoría cae: odio (H), sexualización (S), violencia (V) o no relacionada (NR).
-
-| Tabla | Filas | Columnas | Llave natural | Filas idénticas | Llaves repetidas |
-|---|---|---|---|---|---|
-| `stg_misongyny` | 4,913 | 5 | archivo de origen e id | 0 | 0 |
+Es un corpus de letras en español etiquetadas a mano. La tarea 1 dice si la letra es misógina o no (M o NM), y la
+tarea 2 en qué categoría cae: odio (H), sexualización (S), violencia (V) o no relacionada (NR). En staging está en
+`stg_misongyny`, con 4,913 filas y 5 columnas; su llave natural es el archivo de origen y el `id`, y no tiene filas
+idénticas ni llaves repetidas.
 
 ## Qué encontramos
 
-| Archivo | Filas | Sin etiqueta | Etiquetas |
-|---|---|---|---|
-| TRAIN_Task_1 | 2,104 | 0 | M, NM |
-| TRAIN_Task_2 | 1,168 | 0 | H, NR, S, V |
-| TEST_Task_1 | 527 | 527 | — |
-| TEST_Task_2 | 293 | 293 | — |
-| TEST_LABELS_Task_1 | 527 | 0 | M, NM |
-| TEST_LABELS_Task_2 | 293 | 0 | H, NR, S, V |
-| archivo_origen | 1 | 0 | label |
-
-La última fila es el encabezado del archivo, que se cargó como si fuera un dato. Las canciones de prueba no traen
-etiqueta porque el corpus la publica aparte, en los archivos TEST_LABELS, ligada por `id`; de ahí el 16.7 % de nulos.
+La tabla junta seis archivos: los de entrenamiento de la tarea 1 (2,104 filas) y de la tarea 2 (1,168), los de prueba
+de cada tarea (527 y 293), que vienen sin etiqueta, y los TEST_LABELS con esas etiquetas, ligadas por `id`. De ahí sale
+el 16.7 % de nulos de la etiqueta. Además, una fila con archivo de origen "archivo_origen" es el encabezado del
+archivo, que se cargó como si fuera un dato.
 
 ## Qué decidimos
 
-| Problema | Cuánto afecta | Qué decidimos y por qué |
-|---|---|---|
-| Encabezado cargado como dato | 1 fila | Lo eliminamos, porque no es una canción. |
-| Etiquetas de prueba en otro archivo | 820 canciones | Las unimos por `id`, como las publica el corpus. |
-| Canciones del chart que no están en el corpus | 4,795 de 5,177 | Dejamos `es_misogina` vacío, porque solo usamos la etiqueta humana; el clasificador corresponde al modelado. |
+Eliminamos la fila del encabezado, porque no es una canción, y unimos las etiquetas de las 820 canciones de prueba por
+`id`, como las publica el corpus. A las 4,795 de 5,177 canciones del chart que no están en el corpus les dejamos
+`es_misogina` vacío, porque solo usamos la etiqueta humana y el clasificador corresponde al modelado.
 
-El emparejamiento con Kworb es por título y artista simplificados. Con el catálogo completo quedan 382 canciones,
-175 misóginas y 207 no, que suman el 12 % de los streams; descartamos 280 títulos iguales que pertenecían a otro
-artista. Con las 300 canciones de E1 eran solo 42. Las 175 misóginas tienen categoría de la tarea 2: 139 de
-sexualización, 20 de violencia y 16 de odio.
-
-Las cifras se reproducen desde `pipeline/` con `python -m src.eda.inspeccion` y `python -m src.cleaning.limpieza`.
+El emparejamiento con Kworb es por título y artista simplificados, y descartamos 280 títulos iguales que pertenecían
+a otro artista. Quedan 382 canciones, 175 misóginas y 207 no, que suman el 12 % de los streams. Las 175 misóginas
+tienen categoría de la tarea 2: 139 de sexualización, 20 de violencia y 16 de odio.
 
 [← Volver a calidad por fuente](../calidad.qmd)
