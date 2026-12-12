@@ -41,10 +41,13 @@ ul.task-list li input[type="checkbox"] {
 <script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-5db7610fca3ea74ceab0226f71e3f166.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-ca0495cbf0b9bce0b7b33bf2b9083a47.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-6a0cbc7f6a8233d814b7099f353eb51f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -306,88 +309,7 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Cada hallazgo se presenta con la gráfica que lo sostiene, la pregunta de E0 que toca y lo que implica para la preparación o el modelado. Las gráficas salen de <code>src/eda/descriptiva.py</code>, <code>src/eda/concentracion.py</code>, <code>src/reduction/reduccion.py</code> y <code>src/verification/</code>. Los hallazgos de música usan el Top 200 semanal completo de Kworb, con 5,177 canciones (<a href="../../entregas/E2_eda_preparacion/datos_nuevos.html">datos nuevos</a>).</p>
-<div id="tbl-resumen" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-tbl figure">
-<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-resumen-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tabla&nbsp;1: Resumen de hallazgos. Esperado: coincide con lo que se suponía en E0; inesperado: no se había previsto; negativo: se buscaba un cambio y no aparece.
-</figcaption>
-<div aria-describedby="tbl-resumen-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<table class="caption-top table">
-<colgroup>
-<col style="width: 3%">
-<col style="width: 72%">
-<col style="width: 14%">
-<col style="width: 9%">
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: left;">#</th>
-<th style="text-align: left;">Hallazgo</th>
-<th style="text-align: left;">Tipo</th>
-<th style="text-align: left;">Pregunta de E0</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">H1</td>
-<td style="text-align: left;">La violencia familiar es el tipo dominante y su tasa casi se triplicó</td>
-<td style="text-align: left;">Esperado</td>
-<td style="text-align: left;">P2, P4</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">H2</td>
-<td style="text-align: left;">La violencia sexual es la que más cambió en el tiempo</td>
-<td style="text-align: left;">Esperado</td>
-<td style="text-align: left;">P2, P4</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">H3</td>
-<td style="text-align: left;">Las carpetas de lesiones no miden violencia contra las mujeres</td>
-<td style="text-align: left;">Inesperado</td>
-<td style="text-align: left;">P2, P4</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">H4</td>
-<td style="text-align: left;">Las diferencias entre estados mezclan violencia con forma de registrar</td>
-<td style="text-align: left;">Inesperado</td>
-<td style="text-align: left;">P2</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">H5</td>
-<td style="text-align: left;">Parte de la caída en la desigualdad del feminicidio es un efecto del registro</td>
-<td style="text-align: left;">Inesperado</td>
-<td style="text-align: left;">P2</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">H6</td>
-<td style="text-align: left;">El feminicidio se concentra más en conteo que en tasa</td>
-<td style="text-align: left;">Esperado</td>
-<td style="text-align: left;">P2</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">H7</td>
-<td style="text-align: left;">La mezcla de tipos de violencia no cambia aunque el volumen se duplicó</td>
-<td style="text-align: left;">Negativo</td>
-<td style="text-align: left;">P4</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">H8</td>
-<td style="text-align: left;">El consumo pasó por dos olas de un solo género</td>
-<td style="text-align: left;">Inesperado</td>
-<td style="text-align: left;">P1, P3</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">H9</td>
-<td style="text-align: left;">El urbano latino es mucho más misógino que el regional mexicano</td>
-<td style="text-align: left;">Inesperado</td>
-<td style="text-align: left;">P1, P3</td>
-</tr>
-</tbody>
-</table>
-</div>
-</figure>
-</div>
+<p>Cada hallazgo se presenta con la gráfica que lo sostiene, su tipo, la pregunta de E0 que toca y lo que implica para la preparación o el modelado. Un hallazgo es esperado si coincide con lo que se suponía en E0, inesperado si no se había previsto y negativo si se buscaba un cambio que no aparece. Las gráficas salen de <code>src/eda/</code>, <code>src/reduction/reduccion.py</code> y <code>src/verification/</code>.</p>
 <section id="violencia" class="level2">
 <h2 class="anchored" data-anchor-id="violencia">Violencia</h2>
 <section id="h1.-la-violencia-familiar-casi-se-triplicó-y-es-el-tipo-más-frecuente-en-25-de-los-32-estados" class="level3">
@@ -395,88 +317,88 @@ Tabla&nbsp;1: Resumen de hallazgos. Esperado: coincide con lo que se suponía en
 <div id="fig-h1" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-h1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="img/descriptiva_box_tasas_anio.png" class="img-fluid figure-img">
+<a href="img/descriptiva_box_tasas_anio.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figura&nbsp;1: Tasa por entidad para cada año. Cada caja resume a las 32 entidades."><img src="img/descriptiva_box_tasas_anio.png" class="img-fluid figure-img"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-h1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;1: Tasa por entidad para cada año. Cada caja resume a las 32 entidades.
 </figcaption>
 </figure>
 </div>
-<p>Como se puede ver en el panel de violencia familiar de la <a href="#fig-h1" class="quarto-xref">Figura&nbsp;1</a>, la mediana estatal sube de ~150 carpetas por 100 mil mujeres en 2015 a ~460 en 2023 y después se estabiliza. En 2025 es el tipo más frecuente en 25 estados (<a href="../../entregas/E2_eda_preparacion/eda_descriptiva.html#fig-tipos">mezcla por estado</a>). Por su volumen y su variación es la variable principal de P2, y se usa siempre en tasa.</p>
+<p>Como se puede ver en el panel de violencia familiar de la <a href="#fig-h1" class="quarto-xref">Figura&nbsp;1</a>, la mediana estatal sube de ~150 carpetas por 100 mil mujeres en 2015 a ~460 en 2023 y después se estabiliza. En 2025 es el tipo más frecuente en 25 estados (<a href="../../entregas/E2_eda_preparacion/eda_descriptiva.html#fig-tipos">mezcla por estado</a>). Es un hallazgo esperado que toca P2 y P4: por su volumen y su variación, la violencia familiar es la variable principal de P2, y se usa siempre en tasa.</p>
 </section>
 <section id="h2.-la-violencia-sexual-es-la-que-más-depende-del-año" class="level3">
 <h3 class="anchored" data-anchor-id="h2.-la-violencia-sexual-es-la-que-más-depende-del-año">H2. La violencia sexual es la que más depende del año</h3>
-<p>Como se puede ver en el panel de violencia sexual de la <a href="#fig-h1" class="quarto-xref">Figura&nbsp;1</a>, la mediana pasa de ~47 a ~123 carpetas por 100 mil mujeres entre 2015 y 2023. El año explica cerca del 24 % de su variación entre estados (η² en la <a href="../../entregas/E2_eda_preparacion/eda_descriptiva.html#tbl-anio">tabla por año</a>), más que en cualquier otro tipo. Es la contraparte oficial de la sexualización, la categoría de misoginia más frecuente en las canciones. No se sabe si el aumento refleja más violencia o más denuncias; esa duda acompaña a P2.</p>
+<p>Como se puede ver en el panel de violencia sexual de la <a href="#fig-h1" class="quarto-xref">Figura&nbsp;1</a>, la mediana pasa de ~47 a ~123 carpetas por 100 mil mujeres entre 2015 y 2023, y el año explica cerca del 24 % de su variación entre estados, más que en cualquier otro tipo (<a href="../../entregas/E2_eda_preparacion/eda_descriptiva.html#por-anio">comparación por año</a>). Es un hallazgo esperado que toca P2 y P4, porque la violencia sexual es la contraparte oficial de la sexualización, la categoría de misoginia más frecuente en las canciones. No se sabe si el aumento refleja más violencia o más denuncias, y esa duda acompaña a P2.</p>
 </section>
 <section id="h3.-en-las-carpetas-de-lesiones-la-mayoría-de-las-víctimas-son-hombres" class="level3">
 <h3 class="anchored" data-anchor-id="h3.-en-las-carpetas-de-lesiones-la-mayoría-de-las-víctimas-son-hombres">H3. En las carpetas de lesiones la mayoría de las víctimas son hombres</h3>
 <div id="fig-h3" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-h3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="img/descriptiva_lesiones_por_sexo.png" class="img-fluid figure-img">
+<a href="img/descriptiva_lesiones_por_sexo.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figura&nbsp;2: Víctimas de lesiones dolosas por año y sexo a nivel nacional."><img src="img/descriptiva_lesiones_por_sexo.png" class="img-fluid figure-img"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-h3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;2: Víctimas de lesiones dolosas por año y sexo a nivel nacional.
 </figcaption>
 </figure>
 </div>
-<p>Como se puede ver en la <a href="#fig-h3" class="quarto-xref">Figura&nbsp;2</a>, cerca del 56 % de las víctimas de lesiones dolosas son hombres, y las víctimas mujeres se mantienen entre ~57 mil y ~69 mil por año hasta 2024. Medida con carpetas, la violencia física pesaba de más frente a los otros tipos. Por eso la violencia física se mide con víctimas mujeres, en el dataset y en el DataMart.</p>
+<p>Como se puede ver en la <a href="#fig-h3" class="quarto-xref">Figura&nbsp;2</a>, cerca del 56 % de las víctimas de lesiones dolosas son hombres, y las víctimas mujeres se mantienen entre ~57 mil y ~69 mil por año hasta 2024. Es un hallazgo inesperado que toca P2 y P4: medida con carpetas, la violencia física pesaba de más frente a los otros tipos. Por eso la violencia física se mide con víctimas mujeres, en el dataset y en el DataMart.</p>
 </section>
 <section id="h4.-las-diferencias-entre-estados-mezclan-violencia-con-forma-de-registrar" class="level3">
 <h3 class="anchored" data-anchor-id="h4.-las-diferencias-entre-estados-mezclan-violencia-con-forma-de-registrar">H4. Las diferencias entre estados mezclan violencia con forma de registrar</h3>
 <div id="fig-h4" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-h4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="img/descriptiva_mapa_tasas.png" class="img-fluid figure-img">
+<a href="img/descriptiva_mapa_tasas.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figura&nbsp;3: Tasa por entidad en 2025 de violencia familiar y sexual."><img src="img/descriptiva_mapa_tasas.png" class="img-fluid figure-img"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-h4-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;3: Tasa por entidad en 2025 de violencia familiar y sexual.
 </figcaption>
 </figure>
 </div>
-<p>Como se puede ver en la <a href="#fig-h4" class="quarto-xref">Figura&nbsp;3</a>, en 2025 la tasa de violencia familiar va de 7 por 100 mil mujeres en Tlaxcala a ~1,100 en Colima. Michoacán registra como lesiones lo que otros estados registran como violencia familiar: su tasa de víctimas mujeres de lesiones es casi el doble de la mediana estatal. Tlaxcala, Yucatán y Chiapas registran poco en todos los tipos (<a href="../../entregas/E2_eda_preparacion/eda_descriptiva.html#tbl-region">tasas por región</a>). Una correlación entre estados podría reflejar cómo registra cada fiscalía y no cuánta violencia hay. Por eso en P2 cada estado se compara consigo mismo en el tiempo, y los cuatro estados quedan marcados.</p>
+<p>Como se puede ver en la <a href="#fig-h4" class="quarto-xref">Figura&nbsp;3</a>, en 2025 la tasa de violencia familiar va de 7 por 100 mil mujeres en Tlaxcala a ~1,100 en Colima. Michoacán registra como lesiones lo que otros estados registran como violencia familiar, y Tlaxcala, Yucatán y Chiapas registran poco en todos los tipos (<a href="../../entregas/E2_eda_preparacion/eda_descriptiva.html#por-region">comparación por región</a>). Es un hallazgo inesperado que limita P2: una correlación entre estados podría reflejar cómo registra cada fiscalía y no cuánta violencia hay. Por eso en P2 cada estado se compara también consigo mismo en el tiempo, y los cuatro estados quedan marcados.</p>
 </section>
 <section id="h5.-parte-de-la-caída-en-la-desigualdad-del-feminicidio-es-un-efecto-del-registro" class="level3">
 <h3 class="anchored" data-anchor-id="h5.-parte-de-la-caída-en-la-desigualdad-del-feminicidio-es-un-efecto-del-registro">H5. Parte de la caída en la desigualdad del feminicidio es un efecto del registro</h3>
 <div id="fig-h5" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-h5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="img/verificacion_antes_despues.png" class="img-fluid figure-img">
+<a href="img/verificacion_antes_despues.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figura&nbsp;4: Hallazgos del EDA antes y después de limpiar."><img src="img/verificacion_antes_despues.png" class="img-fluid figure-img"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-h5-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;4: Hallazgos del EDA antes y después de limpiar.
 </figcaption>
 </figure>
 </div>
-<p>Como se puede ver en el panel izquierdo de la <a href="#fig-h5" class="quarto-xref">Figura&nbsp;4</a>, el Gini de la tasa de feminicidio baja de ~0.54 en 2015 a ~0.28 en 2019. En 2015, ocho estados aparecían con cero porque aún no clasificaban el delito. Al convertir esos ceros en faltantes, el Gini de 2015 baja a ~0.38 y la caída se reduce a la mitad. La serie de feminicidio de 2015 a 2017 no es comparable con la posterior.</p>
+<p>Como se puede ver en el panel izquierdo de la <a href="#fig-h5" class="quarto-xref">Figura&nbsp;4</a>, el Gini de la tasa de feminicidio baja de ~0.54 en 2015 a ~0.28 en 2019, pero en 2015 ocho estados aparecían con cero porque aún no clasificaban el delito. Al convertir esos ceros en faltantes, el Gini de 2015 baja a ~0.38 y la caída hasta 2019 pasa de ~0.26 a ~0.11, menos de la mitad. Es un hallazgo inesperado que toca P2: la serie de feminicidio de 2015 a 2017 no es comparable con la posterior.</p>
 </section>
 <section id="h6.-el-feminicidio-se-concentra-más-en-conteo-que-en-tasa" class="level3">
 <h3 class="anchored" data-anchor-id="h6.-el-feminicidio-se-concentra-más-en-conteo-que-en-tasa">H6. El feminicidio se concentra más en conteo que en tasa</h3>
 <div id="fig-h6" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-h6-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="img/concentracion_lorenz.png" class="img-fluid figure-img">
+<a href="img/concentracion_lorenz.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figura&nbsp;5: Curvas de Lorenz de los streams entre canciones y del feminicidio entre entidades."><img src="img/concentracion_lorenz.png" class="img-fluid figure-img"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-h6-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;5: Curvas de Lorenz de los streams entre canciones y del feminicidio entre entidades.
 </figcaption>
 </figure>
 </div>
-<p>Como se puede ver en el panel derecho de la <a href="#fig-h6" class="quarto-xref">Figura&nbsp;5</a>, en 2025 el Gini del feminicidio es ~0.40 en conteo y ~0.33 en tasa: parte de la concentración se debe a que los estados grandes tienen más mujeres. Los estados solo se comparan con tasas.</p>
+<p>Como se puede ver en el panel derecho de la <a href="#fig-h6" class="quarto-xref">Figura&nbsp;5</a>, en 2025 el Gini del feminicidio es ~0.40 en conteo y ~0.33 en tasa, porque parte de la concentración se debe a que los estados grandes tienen más mujeres. Es un hallazgo esperado que toca P2, donde los estados solo se comparan con tasas.</p>
 </section>
 <section id="h7.-la-mezcla-de-tipos-de-violencia-no-cambia-aunque-el-volumen-se-duplicó" class="level3">
 <h3 class="anchored" data-anchor-id="h7.-la-mezcla-de-tipos-de-violencia-no-cambia-aunque-el-volumen-se-duplicó">H7. La mezcla de tipos de violencia no cambia aunque el volumen se duplicó</h3>
 <div id="fig-h7" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-h7-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="img/concentracion_entropia_anio.png" class="img-fluid figure-img">
+<a href="img/concentracion_entropia_anio.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Figura&nbsp;6: Entropía normalizada por año del macrogénero y del tipo de violencia."><img src="img/concentracion_entropia_anio.png" class="img-fluid figure-img"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-h7-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;6: Entropía normalizada por año del macrogénero y del tipo de violencia.
 </figcaption>
 </figure>
 </div>
-<p>Como se puede ver en la línea naranja de la <a href="#fig-h7" class="quarto-xref">Figura&nbsp;6</a>, la entropía del tipo de violencia se mantiene entre ~0.69 y ~0.72 en los once años, aunque las carpetas casi se duplicaron. Para P4 basta una sola distribución oficial por tipo en toda la ventana.</p>
+<p>Como se puede ver en la línea naranja de la <a href="#fig-h7" class="quarto-xref">Figura&nbsp;6</a>, la entropía del tipo de violencia se mantiene entre ~0.69 y ~0.72 en los once años, aunque las carpetas casi se duplicaron. Es un hallazgo negativo para P4: se buscaba un cambio en la mezcla y no aparece, así que basta una sola distribución oficial por tipo en toda la ventana.</p>
 </section>
 </section>
 <section id="música" class="level2">
@@ -486,34 +408,33 @@ Figura&nbsp;6: Entropía normalizada por año del macrogénero y del tipo de vio
 <div id="fig-h8" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-h8-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="img/descriptiva_macrogenero_por_anio.png" class="img-fluid figure-img">
+<a href="img/descriptiva_macrogenero_por_anio.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="Figura&nbsp;7: Participación anual de cada macrogénero en los streams con género conocido. En gris, los demás macrogéneros."><img src="img/descriptiva_macrogenero_por_anio.png" class="img-fluid figure-img"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-h8-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;7: Participación anual de cada macrogénero en los streams con género conocido. En gris, los demás macrogéneros.
 </figcaption>
 </figure>
 </div>
-<p>Como se puede ver en la <a href="#fig-h8" class="quarto-xref">Figura&nbsp;7</a>, el urbano latino sube de ~8 % de los streams en 2015 a ~54 % en 2020. Después, el regional mexicano pasa de ~10 % en 2019 a ~71 % en 2025, mientras el pop cae de ~21 % a ~1 %. La línea azul de la <a href="#fig-h7" class="quarto-xref">Figura&nbsp;6</a> resume lo mismo: la entropía del macrogénero baja de ~0.90 en 2016 a ~0.47 en 2025. En ese periodo el Gini entre artistas sube de ~0.66 a ~0.80 (<a href="../../entregas/E2_eda_preparacion/eda_concentracion.html#tbl-gini">tabla de Gini</a>). La proporción misógina del consumo depende de qué género domina cada año, así que P1 se analiza por género y por año, no solo en total.</p>
+<p>Como se puede ver en la <a href="#fig-h8" class="quarto-xref">Figura&nbsp;7</a>, el urbano latino sube de ~8 % de los streams en 2015 a ~54 % en 2020. Después, el regional mexicano pasa de ~10 % en 2019 a ~71 % en 2025, mientras el pop cae de ~21 % a ~1 %. La línea azul de la <a href="#fig-h7" class="quarto-xref">Figura&nbsp;6</a> resume lo mismo: la entropía del macrogénero baja de ~0.90 en 2016 a ~0.47 en 2025, y en ese periodo el Gini entre artistas sube de ~0.66 a ~0.80 (<a href="../../entregas/E2_eda_preparacion/eda_concentracion.html#fig-gini-anio">Gini por año</a>). Es un hallazgo inesperado que toca P1 y P3: la proporción misógina del consumo depende de qué género domina cada año, así que P1 se analiza por género y por año, no solo en total.</p>
 </section>
 <section id="h9.-el-urbano-latino-tiene-cuatro-veces-más-canciones-misóginas-que-el-regional-mexicano" class="level3">
 <h3 class="anchored" data-anchor-id="h9.-el-urbano-latino-tiene-cuatro-veces-más-canciones-misóginas-que-el-regional-mexicano">H9. El urbano latino tiene cuatro veces más canciones misóginas que el regional mexicano</h3>
 <div id="fig-h9" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-h9-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="img/reduccion_misoginia_macrogenero.png" class="img-fluid figure-img">
+<a href="img/reduccion_misoginia_macrogenero.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="Figura&nbsp;8: Proporción de canciones misóginas por macrogénero entre las canciones del chart que están en MiSonGyny. Solo se muestran los macrogéneros con al menos 10 canciones etiquetadas."><img src="img/reduccion_misoginia_macrogenero.png" class="img-fluid figure-img"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-h9-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;8: Proporción de canciones misóginas por macrogénero entre las canciones del chart que están en MiSonGyny. Solo se muestran los macrogéneros con al menos 10 canciones etiquetadas.
 </figcaption>
 </figure>
 </div>
-<p>Como se puede ver en la <a href="#fig-h9" class="quarto-xref">Figura&nbsp;8</a>, de las 382 canciones del chart que están en MiSonGyny son misóginas 105 de 134 en urbano latino (~78 %) y 15 de 85 en regional mexicano (~18 %). La asociación es fuerte y significativa (V de Cramér ≈ 0.48, p de Holm &lt; 0.001, <a href="../../entregas/E2_eda_preparacion/preparacion.html#chi-cuadrada-con-v-de-cramér">reducción</a>). Con las 300 canciones de E1 solo había 42 etiquetadas y la diferencia no era significativa.</p>
-<p>Junto con H8, esto implica que el cambio de género dominante puede mover la proporción misógina del consumo aunque ninguna canción cambie. El macrogénero se conserva como variable de P1 y como control en P2. La etiqueta humana cubre cerca del 12 % de los streams, así que la conclusión debe confirmarse con el clasificador del modelado.</p>
+<p>Como se puede ver en la <a href="#fig-h9" class="quarto-xref">Figura&nbsp;8</a>, de las 382 canciones del chart que están en MiSonGyny son misóginas 105 de 134 en urbano latino (~78 %) y 15 de 85 en regional mexicano (~18 %). La asociación es fuerte y significativa, con V de Cramér ≈ 0.48 y <em>p</em> de Holm &lt; 0.001 (<a href="../../entregas/E2_eda_preparacion/preparacion.html#chi-cuadrada">chi-cuadrada</a>). Es un hallazgo inesperado que toca P1 y P3: junto con H8, implica que el cambio de género dominante puede mover la proporción misógina del consumo aunque ninguna canción cambie. El macrogénero se conserva como variable de P1 y como control en P2. La etiqueta humana cubre cerca del 12 % de los streams, así que la conclusión debe confirmarse con el clasificador del modelado.</p>
 </section>
 </section>
 <section id="lo-que-los-datos-no-permiten-responder-del-todo" class="level2">
 <h2 class="anchored" data-anchor-id="lo-que-los-datos-no-permiten-responder-del-todo">Lo que los datos no permiten responder del todo</h2>
-<p>El consumo por estado de P1 no se mide: se estima repartiendo el consumo nacional con Google Trends y los usuarios de internet. P1 y P3 dependen de cuántas canciones tienen etiqueta de misoginia; hoy solo la tienen las del corpus MiSonGyny, y para el resto hará falta el clasificador del modelado. P2 puede mostrar asociación, no causalidad, y por H4 la comparación entre estados está afectada por la forma de registrar. P4 no puede comparar la violencia económica, patrimonial ni mediática con una fuente oficial mensual: el SESNSP no las mide y la ENDIREH solo existe para 2016 y 2021. El RNPDNO no sirve como indicador principal de desaparición de mujeres, porque el 70 % de sus registros de mujeres no tiene fecha o entidad (<a href="../../entregas/E2_eda_preparacion/calidad/f13_rnpdno.html">calidad</a>).</p>
+<p>El consumo por estado de P1 no se mide, sino que se estima repartiendo el consumo nacional con Google Trends y los usuarios de internet. P1 y P3 dependen de cuántas canciones tienen etiqueta de misoginia: hoy solo la tienen las del corpus MiSonGyny, y para el resto hará falta el clasificador del modelado. P2 puede mostrar asociación, no causalidad, y por H4 la comparación entre estados está afectada por la forma de registrar. P4 no puede comparar la violencia económica, patrimonial ni mediática con una fuente oficial mensual, porque el SESNSP no las mide y la ENDIREH solo existe para 2016 y 2021. El RNPDNO no sirve como indicador principal de desaparición de mujeres, porque el 70 % de sus registros de mujeres no tiene fecha o entidad (<a href="../../entregas/E2_eda_preparacion/calidad/f13_rnpdno.html">calidad del RNPDNO</a>).</p>
 
 
 </section>
@@ -953,6 +874,38 @@ document.addEventListener("DOMContentLoaded", function () {
     </div>
   </div>
 </footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
 
 
 

@@ -41,10 +41,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-5db7610fca3ea74ceab0226f71e3f166.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-ca0495cbf0b9bce0b7b33bf2b9083a47.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-6a0cbc7f6a8233d814b7099f353eb51f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -292,89 +292,14 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Buscamos a cada artista del catálogo de Kworb en MusicBrainz y guardamos la respuesta completa en JSON; de ahí sale el macrogénero de P1.</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Tabla</th>
-<th>Filas</th>
-<th>Columnas</th>
-<th>Llave natural</th>
-<th>Filas idénticas</th>
-<th>Llaves repetidas</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>stg_musicbrainz_tags</code></td>
-<td>112</td>
-<td>2</td>
-<td>artista buscado</td>
-<td>0</td>
-<td>0</td>
-</tr>
-<tr class="even">
-<td><code>stg_musicbrainz_tags_completo</code></td>
-<td>1,120</td>
-<td>2</td>
-<td>artista buscado</td>
-<td>0</td>
-<td>0</td>
-</tr>
-</tbody>
-</table>
-<p>La primera tabla es la de E1; la segunda tiene a los 1,120 artistas del catálogo completo de Kworb que E1 no había buscado, con el mismo método (<code>src/ingestion/collection/musicbrainz.py</code>). Entre las dos cubren a los 1,232 artistas.</p>
+<p>Buscamos a cada artista del catálogo de Kworb en MusicBrainz y guardamos la respuesta completa en JSON; de ahí sale el macrogénero de P1. En staging hay dos tablas con una fila por artista buscado, sin filas idénticas ni llaves repetidas: <code>stg_musicbrainz_tags</code>, de E1, con 112 artistas, y <code>stg_musicbrainz_tags_completo</code>, de E2, con los 1,120 artistas del catálogo completo que E1 no había buscado, obtenidos con el mismo método (<code>src/ingestion/collection/musicbrainz.py</code>). Entre las dos cubren a los 1,232 artistas.</p>
 <section id="qué-encontramos" class="level2">
 <h2 class="anchored" data-anchor-id="qué-encontramos">Qué encontramos</h2>
-<p>Hay una búsqueda por artista, sin errores ni nulos, pero el primer resultado no siempre es el artista correcto: en 257 de las 1,232 búsquedas el nombre no coincide, como “Alemán”, que devuelve a Oscar Alemán, o Young Miko, que devuelve a Neil Young, y 9 no tienen ningún resultado. En E1, con 112 artistas conocidos, eran 18; los artistas nuevos son menos famosos y la búsqueda se equivoca más. Las etiquetas con pocos votos meten ruido; si se usan todas, Billie Eilish y Ed Sheeran caen en hip hop. Plan B es un caso conocido: MusicBrainz devuelve al rapero británico y no al dúo de reguetón puertorriqueño.</p>
+<p>No hay errores ni nulos, pero el primer resultado no siempre es el artista correcto: en 257 de las 1,232 búsquedas el nombre no coincide, como “Alemán”, que devuelve a Oscar Alemán, o Young Miko, que devuelve a Neil Young, y 9 no tienen ningún resultado. En E1, con 112 artistas conocidos, eran 18; los artistas nuevos son menos famosos y la búsqueda se equivoca más. Las etiquetas con pocos votos meten ruido: si se usan todas, Billie Eilish y Ed Sheeran caen en hip hop. Plan B es un caso conocido, porque MusicBrainz devuelve al rapero británico y no al dúo de reguetón puertorriqueño.</p>
 </section>
 <section id="qué-decidimos" class="level2">
 <h2 class="anchored" data-anchor-id="qué-decidimos">Qué decidimos</h2>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Problema</th>
-<th>Cuánto afecta</th>
-<th>Qué decidimos y por qué</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>El resultado es otro artista</td>
-<td>257 artistas</td>
-<td>Descartamos su género y los dejamos como “sin etiqueta”, porque un género equivocado es peor que ninguno.</td>
-</tr>
-<tr class="even">
-<td>Etiquetas con ruido</td>
-<td>Todas</td>
-<td>Usamos solo las 5 más votadas, lo que corrige casos como el de Billie Eilish.</td>
-</tr>
-<tr class="odd">
-<td>Plan B</td>
-<td>1 artista</td>
-<td>Declaramos la corrección en <code>config.yaml</code>, porque es un error de identidad conocido.</td>
-</tr>
-<tr class="even">
-<td>Artistas sin género</td>
-<td>482 de 1,232 artistas; 23.8 % de las filas de canción y mes y 30 % de los streams</td>
-<td>Los dejamos en la categoría “sin etiqueta”, porque asignarles un género inventaría la composición que mide P1.</td>
-</tr>
-</tbody>
-</table>
-<p>Las cifras se reproducen desde <code>pipeline/</code> con <code>python -m src.eda.inspeccion</code> y <code>python -m src.cleaning.limpieza</code>.</p>
+<p>Descartamos el género de los 257 artistas mal identificados, porque un género equivocado es peor que ninguno, y usamos solo las cinco etiquetas más votadas, lo que corrige casos como el de Billie Eilish. La corrección de Plan B quedó declarada en <code>config.yaml</code>. En total, 482 de los 1,232 artistas quedan “sin etiqueta”, que son el 23.8 % de las filas de canción y mes y el 30 % de los streams; no les asignamos género, porque eso inventaría la composición que mide P1.</p>
 <p><a href="../../../entregas/E2_eda_preparacion/calidad.html">← Volver a calidad por fuente</a></p>
 
 

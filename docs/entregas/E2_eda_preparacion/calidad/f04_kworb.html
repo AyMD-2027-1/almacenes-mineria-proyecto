@@ -41,10 +41,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-5db7610fca3ea74ceab0226f71e3f166.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-ca0495cbf0b9bce0b7b33bf2b9083a47.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-6a0cbc7f6a8233d814b7099f353eb51f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -292,126 +292,15 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>El historial semanal de las canciones del Top 200 de Spotify México es la fuente de streams de toda la ventana, para P1 y P3.</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Tabla</th>
-<th>Filas</th>
-<th>Columnas</th>
-<th>Llave natural</th>
-<th>Filas idénticas</th>
-<th>Llaves repetidas</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>stg_kworb_mx_semanal</code></td>
-<td>42,417</td>
-<td>3</td>
-<td>canción y semana</td>
-<td>0</td>
-<td>0</td>
-</tr>
-<tr class="even">
-<td><code>stg_kworb_catalogo_canciones</code></td>
-<td>300</td>
-<td>3</td>
-<td>canción</td>
-<td>0</td>
-<td>0</td>
-</tr>
-<tr class="odd">
-<td><code>stg_kworb_mx_semanal_completo</code></td>
-<td>298,179</td>
-<td>3</td>
-<td>canción y semana</td>
-<td>0</td>
-<td>0</td>
-</tr>
-<tr class="even">
-<td><code>stg_kworb_catalogo_completo</code></td>
-<td>5,177</td>
-<td>3</td>
-<td>canción</td>
-<td>0</td>
-<td>0</td>
-</tr>
-</tbody>
-</table>
-<p>Las dos primeras son las tablas de E1, con 300 canciones; las dos últimas son la descarga completa de E2, con todas las canciones que entraron al Top 200 semanal, y son las que usa el pipeline.</p>
+<p>El historial semanal de las canciones del Top 200 de Spotify México es la fuente de streams de toda la ventana, para P1 y P3. En staging hay dos pares de tablas, con llave natural de canción y semana en el historial y de canción en el catálogo, todas sin filas idénticas ni llaves repetidas. Las de E1, <code>stg_kworb_mx_semanal</code> (42,417 filas) y <code>stg_kworb_catalogo_canciones</code> (300), tienen la muestra inicial; las de E2, <code>stg_kworb_mx_semanal_completo</code> (298,179) y <code>stg_kworb_catalogo_completo</code> (5,177), tienen todas las canciones que entraron al Top 200 semanal, y son las que usa el pipeline. Por qué ampliamos la fuente y cuánto cubre cada versión está en <a href="../../../entregas/E2_eda_preparacion/datos_nuevos.html#ampliacion-kworb">Datos agregados en E2</a>.</p>
 <section id="qué-encontramos" class="level2">
 <h2 class="anchored" data-anchor-id="qué-encontramos">Qué encontramos</h2>
-<p>El 19.7 % de las celdas (8,359) tiene <code>--</code>, que significa que esa semana la canción no estuvo en el chart: es un cero, no un faltante. Entre las semanas aparecen 600 filas de resumen (“Total” y “Peak”), y hay semanas fuera de la ventana, de 2013–2014 y de 2026. El problema mayor es que las 300 canciones se inclinan a los años recientes, con 15 canciones en 2015 y 246 en 2025, y frente al Top 200 de Kaggle cubren apenas el 5.7 % de los streams en 2017 y el 26.4 % en 2021. Los valores en sí son confiables: para las mismas canciones coinciden con Kaggle, con una razón entre 0.98 y 1.12 desde 2018.</p>
-<p>La descarga completa resuelve la cobertura: con 5,177 canciones, Kworb cubre entre el 81 % (2017) y el 91 % (2020) de los streams del Top 200 diario de Kaggle, y tiene entre 884 y 1,276 canciones por año, sin el sesgo hacia los años recientes. Lo que falta son canciones que entraron al Top 200 diario pero nunca al semanal. Para las mismas canciones, las dos fuentes siguen coincidiendo, con una correlación de Spearman de 0.93 a 0.97 y una razón entre 1.02 y 1.14. En la tabla completa el 54.8 % de las celdas tiene <code>--</code>, porque cada canción aparece en todas las semanas de su página aunque solo haya estado en el chart en algunas. Hay 10,363 filas que no son semanas, casi todas de resumen (“Total” y “Peak”), y 9,905 meses de canción fuera de la ventana. De las 5,177 canciones, 55 no tienen historial: 54 porque su página de Kworb no trae la columna de México y una porque la página ya no existe. Dos canciones vienen sin título.</p>
+<p>En la tabla completa, el 54.8 % de las celdas tiene <code>--</code>, que significa que esa semana la canción no estuvo en el chart: es un cero, no un faltante, y abunda porque cada canción aparece en todas las semanas de su página aunque solo haya estado en el chart en algunas. Hay 10,363 filas que no son semanas, casi todas de resumen (“Total” y “Peak”), y 9,905 meses de canción fuera de la ventana. De las 5,177 canciones, 55 no tienen historial, 54 porque su página no trae la columna de México y una porque la página ya no existe, y dos vienen sin título. Para las mismas canciones, Kworb coincide con el Top 200 diario de Kaggle, con un Spearman de 0.93 a 0.97 y una razón entre 1.02 y 1.14.</p>
 </section>
 <section id="qué-decidimos" class="level2">
 <h2 class="anchored" data-anchor-id="qué-decidimos">Qué decidimos</h2>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Problema</th>
-<th>Cuánto afecta</th>
-<th>Qué decidimos y por qué</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Filas “Total” y “Peak”</td>
-<td>10,363 filas</td>
-<td>Las excluimos al ensamblar, porque no son semanas.</td>
-</tr>
-<tr class="even">
-<td>Meses fuera de 2015–2025</td>
-<td>9,905 filas de canción y mes</td>
-<td>Las excluimos al ensamblar, porque están fuera de la ventana de análisis.</td>
-</tr>
-<tr class="odd">
-<td>Semanas que cruzan de un mes a otro</td>
-<td>Todas</td>
-<td>Repartimos los streams de cada semana según sus días, lo que conserva exacta la suma.</td>
-</tr>
-<tr class="even">
-<td>Canción y mes con 0 streams</td>
-<td>37,941 de 69,982 filas</td>
-<td>Eliminamos esas filas, porque son un cero estructural: la canción no estaba en el chart.</td>
-</tr>
-<tr class="odd">
-<td>Canciones sin historial</td>
-<td>55 de 5,177</td>
-<td>Quedan en el catálogo pero sin consumo; son menos del 1.1 % de las canciones.</td>
-</tr>
-<tr class="even">
-<td>Canciones sin título</td>
-<td>2</td>
-<td>Las conservamos, porque la llave es el identificador de Spotify y el título no se usa para unir.</td>
-</tr>
-<tr class="odd">
-<td>Streams muy altos</td>
-<td>1,946 fuera de las cercas de Tukey</td>
-<td>Los conservamos y comparamos en escala logarítmica, porque son los éxitos, el centro de P1.</td>
-</tr>
-<tr class="even">
-<td>Cobertura de 6 a 26 %</td>
-<td>Toda la serie</td>
-<td>Ampliamos la fuente al Top 200 completo (5,177 canciones), como E1 ya tenía previsto, y la cobertura subió a entre 81 y 91 %.</td>
-</tr>
-</tbody>
-</table>
-<p>Las cifras se reproducen desde <code>pipeline/</code> con <code>python -m src.eda.inspeccion</code> y <code>python -m src.cleaning.limpieza</code>.</p>
+<p>Al ensamblar excluimos las filas de resumen y los meses fuera de 2015–2025, y repartimos los streams de cada semana entre meses según sus días, lo que conserva exacta la suma. Al limpiar eliminamos las 37,941 de 69,982 filas de canción y mes con 0 streams, porque son un cero estructural: la canción no estaba en el chart.</p>
+<p>Las 55 canciones sin historial quedan en el catálogo pero sin consumo, y las dos sin título se conservan, porque la llave es el identificador de Spotify. Los 1,946 meses de streams fuera de las cercas de Tukey también se conservan y se comparan en escala logarítmica, porque son los éxitos, el centro de P1.</p>
 <p><a href="../../../entregas/E2_eda_preparacion/calidad.html">← Volver a calidad por fuente</a></p>
 
 

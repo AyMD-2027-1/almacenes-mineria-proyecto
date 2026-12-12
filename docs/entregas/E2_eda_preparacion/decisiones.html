@@ -41,10 +41,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-5db7610fca3ea74ceab0226f71e3f166.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-ca0495cbf0b9bce0b7b33bf2b9083a47.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-6a0cbc7f6a8233d814b7099f353eb51f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -275,7 +275,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#las-diferencias-entre-estados-no-son-solo-violencia" id="toc-las-diferencias-entre-estados-no-son-solo-violencia" class="nav-link" data-scroll-target="#las-diferencias-entre-estados-no-son-solo-violencia">Las diferencias entre estados no son solo violencia</a></li>
   <li><a href="#el-consumo-por-estado-es-una-estimación" id="toc-el-consumo-por-estado-es-una-estimación" class="nav-link" data-scroll-target="#el-consumo-por-estado-es-una-estimación">El consumo por estado es una estimación</a></li>
   <li><a href="#conservamos-los-valores-extremos" id="toc-conservamos-los-valores-extremos" class="nav-link" data-scroll-target="#conservamos-los-valores-extremos">Conservamos los valores extremos</a></li>
-  <li><a href="#no-simplificamos-variables-ni-tomamos-muestras" id="toc-no-simplificamos-variables-ni-tomamos-muestras" class="nav-link" data-scroll-target="#no-simplificamos-variables-ni-tomamos-muestras">No simplificamos variables ni tomamos muestras</a></li>
+  <li><a href="#quitamos-variables-repetidas-y-no-tomamos-muestras" id="toc-quitamos-variables-repetidas-y-no-tomamos-muestras" class="nav-link" data-scroll-target="#quitamos-variables-repetidas-y-no-tomamos-muestras">Quitamos variables repetidas y no tomamos muestras</a></li>
   <li><a href="#glosario" id="toc-glosario" class="nav-link" data-scroll-target="#glosario">Glosario</a></li>
   </ul>
 </nav>
@@ -306,7 +306,7 @@ ul.task-list li input[type="checkbox"] {
 <p>Este proyecto busca saber cuánta misoginia hay en la música más escuchada en México y si se relaciona con la violencia contra las mujeres que registran las autoridades. Antes de responder revisamos cada fuente de datos y decidimos qué conservar, qué corregir y qué dejar como estaba. Aquí explicamos las decisiones más importantes. Las palabras marcadas con asterisco (*) se explican en el glosario al final.</p>
 <section id="ampliamos-la-lista-de-canciones" class="level2">
 <h2 class="anchored" data-anchor-id="ampliamos-la-lista-de-canciones">Ampliamos la lista de canciones</h2>
-<p>Al principio teníamos el historial de las 300 canciones más escuchadas en Spotify México. Cuando las comparamos con la lista diaria completa de las 200 más escuchadas, resultó que esas 300 canciones eran apenas el 6 % de lo que se escuchó en 2017 y el 26 % en 2021, y que casi no había canciones de los primeros años: 15 en 2015 contra 246 en 2025. Los números de esas canciones eran correctos, pero eran muy pocas, y cualquier conclusión sobre “la música que se escucha” habría hablado de una parte pequeña y nada representativa. Por eso descargamos el historial completo de las 200 canciones más escuchadas de cada semana, que son 5,177. Con ellas ya cubrimos entre el 81 y el 91 % de lo que se escuchó cada año. Aun así faltan las canciones que nunca entraron a esa lista, porque ninguna fuente pública las publica.</p>
+<p>Al principio teníamos el historial de pocas canciones, las más escuchadas de todos los tiempos en Spotify México, y al compararlas con la lista diaria completa de las 200 más escuchadas vimos que eran una parte pequeña y poco representativa de lo que se escucha (<a href="../../entregas/E2_eda_preparacion/datos_nuevos.html#ampliacion-kworb">detalle</a>). Por eso descargamos el historial de todas las canciones que han estado entre las 200 más escuchadas de alguna semana, que son 5,177, y con ellas cubrimos entre el 81 y el 91 % de lo que se escuchó cada año. Aun así faltan las canciones que nunca entraron a esa lista, porque ninguna fuente pública las publica.</p>
 </section>
 <section id="solo-usamos-etiquetas-de-misoginia-hechas-por-personas" class="level2">
 <h2 class="anchored" data-anchor-id="solo-usamos-etiquetas-de-misoginia-hechas-por-personas">Solo usamos etiquetas de misoginia hechas por personas</h2>
@@ -344,58 +344,46 @@ ul.task-list li input[type="checkbox"] {
 <h2 class="anchored" data-anchor-id="conservamos-los-valores-extremos">Conservamos los valores extremos</h2>
 <p>Las canciones muy exitosas y los meses con muchas denuncias aparecen como valores atípicos*. No los quitamos, porque son justamente lo que queremos estudiar. Para que unos pocos casos no dominen los cálculos, comparamos la música en escala logarítmica* y la violencia en tasas por cada 100 mil mujeres.</p>
 </section>
-<section id="no-simplificamos-variables-ni-tomamos-muestras" class="level2">
-<h2 class="anchored" data-anchor-id="no-simplificamos-variables-ni-tomamos-muestras">No simplificamos variables ni tomamos muestras</h2>
+<section id="quitamos-variables-repetidas-y-no-tomamos-muestras" class="level2">
+<h2 class="anchored" data-anchor-id="quitamos-variables-repetidas-y-no-tomamos-muestras">Quitamos variables repetidas y no tomamos muestras</h2>
 <p>Revisamos si algunas variables decían lo mismo. Las cuatro cifras de población (total, mujeres, hombres y mujeres de 15 años y más) se mueven prácticamente igual entre estados, así que usamos solo la de mujeres. También probamos un análisis de componentes principales*, que confirmó que el acceso a internet y la pobreza miden casi lo mismo; aun así conservamos las variables originales porque son pocas y se entienden mejor. No tomamos una muestra*: usamos todos los datos, porque caben sin problema en una computadora y cargarlos al almacén no tiene costo.</p>
 </section>
 <section id="glosario" class="level2">
 <h2 class="anchored" data-anchor-id="glosario">Glosario</h2>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Término</th>
-<th>Significado</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Atípico</td>
-<td>Un valor muy alejado de los demás, que puede ser un error o un caso real extremo.</td>
-</tr>
-<tr class="even">
-<td>Imputar</td>
-<td>Rellenar un dato faltante con un valor estimado.</td>
-</tr>
-<tr class="odd">
-<td>Interpolar</td>
-<td>Estimar un valor intermedio entre dos mediciones conocidas.</td>
-</tr>
-<tr class="even">
-<td>Tasa por 100 mil mujeres</td>
-<td>El número de casos dividido entre las mujeres del estado y multiplicado por 100 mil; permite comparar estados de distinto tamaño.</td>
-</tr>
-<tr class="odd">
-<td>Análisis de componentes principales</td>
-<td>Una técnica que resume varias variables relacionadas en unas pocas combinaciones.</td>
-</tr>
-<tr class="even">
-<td>Muestra</td>
-<td>Una parte de los datos que se analiza en lugar de todos.</td>
-</tr>
-<tr class="odd">
-<td>Escala logarítmica</td>
-<td>Una forma de mostrar números que crecen mucho, en la que cada paso multiplica en lugar de sumar.</td>
-</tr>
-<tr class="even">
-<td>Staging</td>
-<td>El lugar donde guardamos los datos tal como llegan, sin modificarlos.</td>
-</tr>
-</tbody>
-</table>
+<dl>
+<dt>Atípico</dt>
+<dd>
+Un valor muy alejado de los demás, que puede ser un error o un caso real extremo.
+</dd>
+<dt>Imputar</dt>
+<dd>
+Rellenar un dato faltante con un valor estimado.
+</dd>
+<dt>Interpolar</dt>
+<dd>
+Estimar un valor intermedio entre dos mediciones conocidas.
+</dd>
+<dt>Tasa por 100 mil mujeres</dt>
+<dd>
+El número de casos dividido entre las mujeres del estado y multiplicado por 100 mil; permite comparar estados de distinto tamaño.
+</dd>
+<dt>Análisis de componentes principales</dt>
+<dd>
+Una técnica que resume varias variables relacionadas en unas pocas combinaciones.
+</dd>
+<dt>Muestra</dt>
+<dd>
+Una parte de los datos que se analiza en lugar de todos.
+</dd>
+<dt>Escala logarítmica</dt>
+<dd>
+Una forma de mostrar números que crecen mucho, en la que cada paso multiplica en lugar de sumar.
+</dd>
+<dt>Staging</dt>
+<dd>
+El lugar donde guardamos los datos tal como llegan, sin modificarlos.
+</dd>
+</dl>
 
 
 </section>

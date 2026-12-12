@@ -41,10 +41,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-5db7610fca3ea74ceab0226f71e3f166.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-ca0495cbf0b9bce0b7b33bf2b9083a47.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-6a0cbc7f6a8233d814b7099f353eb51f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -260,8 +260,17 @@ ul.task-list li input[type="checkbox"] {
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">En esta página</h2>
+   
+  <ul>
+  <li><a href="#fuentes-agregadas-a-staging" id="toc-fuentes-agregadas-a-staging" class="nav-link active" data-scroll-target="#fuentes-agregadas-a-staging">Fuentes agregadas a staging</a></li>
+  <li><a href="#consultas-del-datamart" id="toc-consultas-del-datamart" class="nav-link" data-scroll-target="#consultas-del-datamart">Consultas del DataMart</a></li>
+  <li><a href="#uso-de-las-fuentes" id="toc-uso-de-las-fuentes" class="nav-link" data-scroll-target="#uso-de-las-fuentes">Uso de las fuentes</a></li>
+  <li><a href="#presentación-de-las-entidades-y-del-sitio" id="toc-presentación-de-las-entidades-y-del-sitio" class="nav-link" data-scroll-target="#presentación-de-las-entidades-y-del-sitio">Presentación de las entidades y del sitio</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
@@ -285,115 +294,30 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>El análisis exploratorio no cambió el grano, las dimensiones ni el DDL de E1: las siete tablas del esquema estrella se poblaron tal como se diseñaron. Lo que sí cambió fueron algunas fuentes y dos consultas del DataMart. La versión original de E1 se conserva intacta en <code>entregas/E1_arquitectura_dw/</code>, y la versión vigente, que llamamos E1 v2, está en <code>sql/</code> y en <code>pipeline/</code>. No hubo pivote: el objetivo de minería de datos, las preguntas P1–P4 y el criterio de éxito de E0 siguen siendo los mismos.</p>
-<div id="tbl-ajustes" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-tbl figure">
-<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ajustes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tabla&nbsp;1: Ajustes respecto de E1
-</figcaption>
-<div aria-describedby="tbl-ajustes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<table class="caption-top table">
-<colgroup>
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>#</th>
-<th>Qué encontramos</th>
-<th>Qué teníamos en E1</th>
-<th>Qué cambió en E2</th>
-<th>Por qué sigue en la línea de E0</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>1</td>
-<td>Las 300 canciones de Kworb cubrían entre 6 y 26 % de los streams del Top 200.</td>
-<td>Las tablas <code>stg_kworb_mx_semanal</code> y <code>stg_kworb_catalogo_canciones</code>, con 300 canciones.</td>
-<td>Agregamos el Top 200 semanal completo (5,177 canciones) en <code>stg_kworb_*_completo</code> y la búsqueda de 1,120 artistas más en <code>stg_musicbrainz_tags_completo</code>, sin modificar las tablas de E1.</td>
-<td>P1 habla de la música más escuchada, y con 300 canciones medíamos solo una parte pequeña. E1 ya preveía la descarga completa en esta etapa.</td>
-</tr>
-<tr class="even">
-<td>2</td>
-<td>Google Trends solo tenía el reguetón de 2021.</td>
-<td><code>stg_trends_regueton_tema_2021</code>.</td>
-<td>Agregamos <code>stg_trends_macrogenero_anio</code>, con 7 géneros por 11 años, <code>stg_trends_artista_anio</code>, con el top 50 de artistas de cada año, y <code>stg_trends_artista_anio_completo</code>, con los artistas que entraron a ese top al ampliar Kworb.</td>
-<td>Es el reparto por estado que definió E1; solo faltaban los datos para aplicarlo.</td>
-</tr>
-<tr class="odd">
-<td>3</td>
-<td>Los usuarios de internet eran solo de 2024, pero el acceso creció de 56 a 87 % en la década.</td>
-<td>El microdato de 2024, <code>stg_endutih_usuarios</code>.</td>
-<td>Agregamos <code>stg_endutih_usuarios_entidad_anio</code>, con los tabulados de 2015 a 2025 y 2019 interpolado.</td>
-<td>Con 2024 para toda la década, el peso de Chiapas en 2015 quedaba 36 % inflado.</td>
-</tr>
-<tr class="even">
-<td>4</td>
-<td>La ENDIREH estaba en el catálogo pero no en staging.</td>
-<td>Nada en staging.</td>
-<td>Agregamos <code>stg_endireh_2021_prevalencias</code>, con el cuadro 21.2 de los tabulados de INEGI.</td>
-<td>Llena las columnas <code>prevalencia_*</code> que el DDL de E1 ya tenía previstas para P4.</td>
-</tr>
-<tr class="odd">
-<td>5</td>
-<td>La vista <code>p3_tendencia_tipo_violencia</code> no se podía ejecutar, porque una CTE y una columna se llamaban igual.</td>
-<td>La CTE se llamaba <code>participacion</code>.</td>
-<td>La renombramos <code>con_participacion</code>.</td>
-<td>Es la corrección de un error; la lógica de la consulta no cambia.</td>
-</tr>
-<tr class="even">
-<td>6</td>
-<td>Las carpetas de lesiones son en un 56 % de víctimas hombres (hallazgo H3).</td>
-<td>En P2 el indicador de todos los tipos eran las carpetas.</td>
-<td>En <code>p2_serie_mensual_nacional</code> y <code>p2_panel_entidad_anio</code> la violencia física se mide con víctimas mujeres.</td>
-<td>P2 trata de la violencia contra las mujeres.</td>
-</tr>
-<tr class="odd">
-<td>7</td>
-<td>Las vistas del DataMart en BigQuery eran de una versión anterior al archivo final de E1 y usaban una columna que ya no existe.</td>
-<td>Vistas creadas el 10 de octubre.</td>
-<td>Las vistas se recrean desde <code>sql/consultas_mart.sql</code> en cada carga.</td>
-<td>El repositorio es la referencia de lo que corre en BigQuery.</td>
-</tr>
-<tr class="even">
-<td>8</td>
-<td>El 70 % de las mujeres del RNPDNO no tiene fecha o entidad.</td>
-<td>Era uno de los indicadores de P2.</td>
-<td>Queda como fuente secundaria de contraste.</td>
-<td>P2 sigue cubierta por el SESNSP, y la limitación queda documentada.</td>
-</tr>
-<tr class="odd">
-<td>9</td>
-<td>Natural Earth y Google Trends usan el código anterior de la Ciudad de México.</td>
-<td>No había un valor definido.</td>
-<td><code>dim_entidad.iso_3166_2</code> guarda <code>MX-CMX</code>, el código vigente.</td>
-<td>El DDL de E1 ya pedía ese formato.</td>
-</tr>
-<tr class="even">
-<td>10</td>
-<td>Las referencias de las páginas salían en inglés.</td>
-<td>El sitio no declaraba idioma.</td>
-<td>Agregamos <code>lang: es</code> a <code>_quarto.yml</code>.</td>
-<td>Es un ajuste de formato; las páginas de E0 y E1 no se volvieron a generar.</td>
-</tr>
-<tr class="odd">
-<td>11</td>
-<td>Cada fuente escribe los nombres de entidad a su manera, y el SESNSP usa formas largas como “Coahuila de Zaragoza” o “México”.</td>
-<td><code>dim_entidad.entidad</code> tomaba el nombre del catálogo de nombres.</td>
-<td><code>dim_entidad.entidad</code> usa los 32 nombres oficiales definidos en <code>config.yaml</code> (Coahuila, Estado de México, Michoacán, Veracruz…); las uniones siguen siendo por la clave INEGI.</td>
-<td>Solo cambia cómo se muestra cada estado; ninguna unión ni cifra cambia.</td>
-</tr>
-</tbody>
-</table>
-</div>
-</figure>
-</div>
+<p>El análisis exploratorio no cambió el grano, las dimensiones ni el DDL de E1: las siete tablas del esquema estrella se poblaron tal como se diseñaron. Lo que sí cambió fueron algunas fuentes, el uso de otras y dos consultas del DataMart. La versión original de E1 se conserva intacta en <code>entregas/E1_arquitectura_dw/</code>, y la versión vigente, que llamamos E1 v2, está en <code>sql/</code> y en <code>pipeline/</code>. No hubo pivote: el objetivo de minería de datos, las preguntas P1–P4 y el criterio de éxito de E0 siguen siendo los mismos.</p>
+<section id="fuentes-agregadas-a-staging" class="level2">
+<h2 class="anchored" data-anchor-id="fuentes-agregadas-a-staging">Fuentes agregadas a staging</h2>
+<p>Las cuatro fuentes nuevas entraron como tablas aparte, sin modificar las de E1, y se describen en <a href="../../entregas/E2_eda_preparacion/datos_nuevos.html">Datos agregados en E2</a>.</p>
+<p>Kworb se amplió al Top 200 semanal completo, con 5,177 canciones, y MusicBrainz a 1,120 artistas más, porque la muestra de E1 medía solo una parte pequeña de la música más escuchada de la que habla P1. E1 ya preveía esa descarga completa en esta etapa.</p>
+<p>Google Trends solo tenía el reguetón de 2021. Agregamos el interés por estado de 7 géneros en 11 años y el de los artistas del top 50 de cada año, incluidos los que entraron a ese top al ampliar Kworb. Es el reparto por estado que definió E1; solo faltaban los datos para aplicarlo.</p>
+<p>Los usuarios de internet eran solo los del microdato de 2024, pero el acceso creció de 56 a 87 % en la década, y con 2024 para toda la década el peso de Chiapas en 2015 quedaba 36 % inflado. Agregamos los tabulados de 2015 a 2025, con 2019 interpolado.</p>
+<p>La ENDIREH estaba en el catálogo de E1 pero no en staging. Agregamos el cuadro 21.2 de los tabulados de INEGI, que llena las columnas <code>prevalencia_*</code> que el DDL ya tenía previstas para P4.</p>
+</section>
+<section id="consultas-del-datamart" class="level2">
+<h2 class="anchored" data-anchor-id="consultas-del-datamart">Consultas del DataMart</h2>
+<p>La vista <code>p3_tendencia_tipo_violencia</code> no se podía ejecutar, porque una CTE y una columna se llamaban <code>participacion</code>; renombramos la CTE a <code>con_participacion</code>, sin cambiar la lógica. Las vistas que había en BigQuery eran de una versión anterior al archivo final de E1, creadas el 10 de octubre, y usaban una columna que ya no existe; ahora se recrean desde <code>sql/consultas_mart.sql</code> en cada carga, para que el repositorio sea la referencia de lo que corre.</p>
+<p>En E1 el indicador de P2 eran las carpetas en todos los tipos, pero el 56 % de las víctimas de lesiones son hombres (hallazgo H3). Como P2 trata de la violencia contra las mujeres, en <code>p2_serie_mensual_nacional</code> y <code>p2_panel_entidad_anio</code> la violencia física se mide ahora con víctimas mujeres.</p>
+</section>
+<section id="uso-de-las-fuentes" class="level2">
+<h2 class="anchored" data-anchor-id="uso-de-las-fuentes">Uso de las fuentes</h2>
+<p>El RNPDNO era uno de los indicadores de P2, pero el 70 % de sus registros de mujeres no tiene fecha o entidad. Queda como fuente secundaria de contraste; P2 sigue cubierta por el SESNSP, y la limitación queda documentada.</p>
+</section>
+<section id="presentación-de-las-entidades-y-del-sitio" class="level2">
+<h2 class="anchored" data-anchor-id="presentación-de-las-entidades-y-del-sitio">Presentación de las entidades y del sitio</h2>
+<p>Natural Earth y Google Trends usan el código anterior de la Ciudad de México, y E1 no definía cuál guardar; <code>dim_entidad.iso_3166_2</code> guarda <code>MX-CMX</code>, el código vigente que el formato del DDL ya pedía. Cada fuente escribe los nombres de entidad a su manera, y el SESNSP usa formas largas como “Coahuila de Zaragoza” o “México”; por eso <code>dim_entidad.entidad</code>, que tomaba el nombre del catálogo de nombres, ahora usa los 32 nombres oficiales definidos en <code>config.yaml</code>, y como las uniones siguen siendo por la clave INEGI, ninguna cifra cambia. Por último, agregamos <code>lang: es</code> a <code>_quarto.yml</code> para que las referencias de las páginas salgan en español; las páginas de E0 y E1 no se volvieron a generar.</p>
 
 
+</section>
 
 <a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Volver arriba</a></main> <!-- /main -->
 <script>

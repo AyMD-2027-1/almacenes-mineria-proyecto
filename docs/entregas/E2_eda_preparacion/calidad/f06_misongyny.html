@@ -41,10 +41,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-5db7610fca3ea74ceab0226f71e3f166.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-ca0495cbf0b9bce0b7b33bf2b9083a47.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-6a0cbc7f6a8233d814b7099f353eb51f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -292,130 +292,15 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Es un corpus de letras en español etiquetadas a mano. La tarea 1 dice si la letra es misógina o no (M o NM) y la tarea 2 en qué categoría cae: odio (H), sexualización (S), violencia (V) o no relacionada (NR).</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Tabla</th>
-<th>Filas</th>
-<th>Columnas</th>
-<th>Llave natural</th>
-<th>Filas idénticas</th>
-<th>Llaves repetidas</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>stg_misongyny</code></td>
-<td>4,913</td>
-<td>5</td>
-<td>archivo de origen e id</td>
-<td>0</td>
-<td>0</td>
-</tr>
-</tbody>
-</table>
+<p>Es un corpus de letras en español etiquetadas a mano. La tarea 1 dice si la letra es misógina o no (M o NM), y la tarea 2 en qué categoría cae: odio (H), sexualización (S), violencia (V) o no relacionada (NR). En staging está en <code>stg_misongyny</code>, con 4,913 filas y 5 columnas; su llave natural es el archivo de origen y el <code>id</code>, y no tiene filas idénticas ni llaves repetidas.</p>
 <section id="qué-encontramos" class="level2">
 <h2 class="anchored" data-anchor-id="qué-encontramos">Qué encontramos</h2>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Archivo</th>
-<th>Filas</th>
-<th>Sin etiqueta</th>
-<th>Etiquetas</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>TRAIN_Task_1</td>
-<td>2,104</td>
-<td>0</td>
-<td>M, NM</td>
-</tr>
-<tr class="even">
-<td>TRAIN_Task_2</td>
-<td>1,168</td>
-<td>0</td>
-<td>H, NR, S, V</td>
-</tr>
-<tr class="odd">
-<td>TEST_Task_1</td>
-<td>527</td>
-<td>527</td>
-<td>—</td>
-</tr>
-<tr class="even">
-<td>TEST_Task_2</td>
-<td>293</td>
-<td>293</td>
-<td>—</td>
-</tr>
-<tr class="odd">
-<td>TEST_LABELS_Task_1</td>
-<td>527</td>
-<td>0</td>
-<td>M, NM</td>
-</tr>
-<tr class="even">
-<td>TEST_LABELS_Task_2</td>
-<td>293</td>
-<td>0</td>
-<td>H, NR, S, V</td>
-</tr>
-<tr class="odd">
-<td>archivo_origen</td>
-<td>1</td>
-<td>0</td>
-<td>label</td>
-</tr>
-</tbody>
-</table>
-<p>La última fila es el encabezado del archivo, que se cargó como si fuera un dato. Las canciones de prueba no traen etiqueta porque el corpus la publica aparte, en los archivos TEST_LABELS, ligada por <code>id</code>; de ahí el 16.7 % de nulos.</p>
+<p>La tabla junta seis archivos: los de entrenamiento de la tarea 1 (2,104 filas) y de la tarea 2 (1,168), los de prueba de cada tarea (527 y 293), que vienen sin etiqueta, y los TEST_LABELS con esas etiquetas, ligadas por <code>id</code>. De ahí sale el 16.7 % de nulos de la etiqueta. Además, una fila con archivo de origen “archivo_origen” es el encabezado del archivo, que se cargó como si fuera un dato.</p>
 </section>
 <section id="qué-decidimos" class="level2">
 <h2 class="anchored" data-anchor-id="qué-decidimos">Qué decidimos</h2>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Problema</th>
-<th>Cuánto afecta</th>
-<th>Qué decidimos y por qué</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Encabezado cargado como dato</td>
-<td>1 fila</td>
-<td>Lo eliminamos, porque no es una canción.</td>
-</tr>
-<tr class="even">
-<td>Etiquetas de prueba en otro archivo</td>
-<td>820 canciones</td>
-<td>Las unimos por <code>id</code>, como las publica el corpus.</td>
-</tr>
-<tr class="odd">
-<td>Canciones del chart que no están en el corpus</td>
-<td>4,795 de 5,177</td>
-<td>Dejamos <code>es_misogina</code> vacío, porque solo usamos la etiqueta humana; el clasificador corresponde al modelado.</td>
-</tr>
-</tbody>
-</table>
-<p>El emparejamiento con Kworb es por título y artista simplificados. Con el catálogo completo quedan 382 canciones, 175 misóginas y 207 no, que suman el 12 % de los streams; descartamos 280 títulos iguales que pertenecían a otro artista. Con las 300 canciones de E1 eran solo 42. Las 175 misóginas tienen categoría de la tarea 2: 139 de sexualización, 20 de violencia y 16 de odio.</p>
-<p>Las cifras se reproducen desde <code>pipeline/</code> con <code>python -m src.eda.inspeccion</code> y <code>python -m src.cleaning.limpieza</code>.</p>
+<p>Eliminamos la fila del encabezado, porque no es una canción, y unimos las etiquetas de las 820 canciones de prueba por <code>id</code>, como las publica el corpus. A las 4,795 de 5,177 canciones del chart que no están en el corpus les dejamos <code>es_misogina</code> vacío, porque solo usamos la etiqueta humana y el clasificador corresponde al modelado.</p>
+<p>El emparejamiento con Kworb es por título y artista simplificados, y descartamos 280 títulos iguales que pertenecían a otro artista. Quedan 382 canciones, 175 misóginas y 207 no, que suman el 12 % de los streams. Las 175 misóginas tienen categoría de la tarea 2: 139 de sexualización, 20 de violencia y 16 de odio.</p>
 <p><a href="../../../entregas/E2_eda_preparacion/calidad.html">← Volver a calidad por fuente</a></p>
 
 

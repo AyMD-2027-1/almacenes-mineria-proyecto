@@ -41,10 +41,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-5db7610fca3ea74ceab0226f71e3f166.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-ca0495cbf0b9bce0b7b33bf2b9083a47.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-6a0cbc7f6a8233d814b7099f353eb51f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -265,8 +265,7 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">En esta página</h2>
    
   <ul>
-  <li><a href="#qué-encontramos" id="toc-qué-encontramos" class="nav-link active" data-scroll-target="#qué-encontramos">Qué encontramos</a></li>
-  <li><a href="#qué-decidimos" id="toc-qué-decidimos" class="nav-link" data-scroll-target="#qué-decidimos">Qué decidimos</a></li>
+  <li><a href="#qué-encontramos-y-qué-decidimos" id="toc-qué-encontramos-y-qué-decidimos" class="nav-link active" data-scroll-target="#qué-encontramos-y-qué-decidimos">Qué encontramos y qué decidimos</a></li>
   </ul>
 </nav>
     </div>
@@ -292,75 +291,11 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>De los resultados por localidad del Censo 2020 leímos solo los totales estatales (<code>MUN = 000</code>, <code>LOC = 0000</code>), de donde sale el porcentaje de viviendas con internet.</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Tabla</th>
-<th>Filas</th>
-<th>Columnas leídas</th>
-<th>Llave natural</th>
-<th>Filas idénticas</th>
-<th>Llaves repetidas</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>stg_censo_iter</code></td>
-<td>33</td>
-<td>9</td>
-<td>entidad</td>
-<td>0</td>
-<td>0</td>
-</tr>
-</tbody>
-</table>
-<section id="qué-encontramos" class="level2">
-<h2 class="anchored" data-anchor-id="qué-encontramos">Qué encontramos</h2>
-<p>A nivel estatal la tabla está completa: tiene las 32 entidades y el total nacional, sin nulos. Las celdas confidenciales del ITER (<code>*</code>) solo aparecen en localidades pequeñas, que no leímos. El dato es de un solo año, 2020.</p>
-</section>
-<section id="qué-decidimos" class="level2">
-<h2 class="anchored" data-anchor-id="qué-decidimos">Qué decidimos</h2>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Problema</th>
-<th>Cuánto afecta</th>
-<th>Qué decidimos y por qué</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Fila del total nacional</td>
-<td>1 fila</td>
-<td>La excluimos del contexto estatal, porque no es una entidad.</td>
-</tr>
-<tr class="even">
-<td>Un solo año</td>
-<td>320 de 352 celdas del contexto</td>
-<td>Repetimos el valor de 2020 en los demás años, porque el indicador cambia despacio.</td>
-</tr>
-<tr class="odd">
-<td>Redundante con la pobreza (ρ = −0.86)</td>
-<td>—</td>
-<td>La sacamos del análisis y la conservamos en la dimensión, porque la pobreza se mide en más años.</td>
-</tr>
-</tbody>
-</table>
-<p>Las cifras se reproducen desde <code>pipeline/</code> con <code>python -m src.eda.inspeccion</code> y <code>python -m src.cleaning.limpieza</code>.</p>
+<p>De los resultados por localidad del Censo 2020 leímos solo los totales estatales (<code>MUN = 000</code>, <code>LOC = 0000</code>), de donde sale el porcentaje de viviendas con internet. En staging están en <code>stg_censo_iter</code>, con 33 filas y 9 columnas leídas, una por entidad, sin filas idénticas ni llaves repetidas.</p>
+<section id="qué-encontramos-y-qué-decidimos" class="level2">
+<h2 class="anchored" data-anchor-id="qué-encontramos-y-qué-decidimos">Qué encontramos y qué decidimos</h2>
+<p>A nivel estatal la tabla está completa: tiene las 32 entidades y el total nacional, sin nulos, porque las celdas confidenciales del ITER (<code>*</code>) solo aparecen en localidades pequeñas, que no leímos. Excluimos la fila nacional del contexto estatal, porque no es una entidad.</p>
+<p>El dato es de un solo año, 2020, así que lo repetimos en los demás años, que son 320 de 352 celdas del contexto, porque el indicador cambia despacio. En la reducción resultó redundante con la pobreza (ρ = −0.86), así que lo sacamos del análisis y lo conservamos en la dimensión, porque la pobreza se mide en más años.</p>
 <p><a href="../../../entregas/E2_eda_preparacion/calidad.html">← Volver a calidad por fuente</a></p>
 
 

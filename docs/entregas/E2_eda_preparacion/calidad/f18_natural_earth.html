@@ -41,10 +41,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-5db7610fca3ea74ceab0226f71e3f166.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-ca0495cbf0b9bce0b7b33bf2b9083a47.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-6a0cbc7f6a8233d814b7099f353eb51f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -265,8 +265,7 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">En esta página</h2>
    
   <ul>
-  <li><a href="#qué-encontramos" id="toc-qué-encontramos" class="nav-link active" data-scroll-target="#qué-encontramos">Qué encontramos</a></li>
-  <li><a href="#qué-decidimos" id="toc-qué-decidimos" class="nav-link" data-scroll-target="#qué-decidimos">Qué decidimos</a></li>
+  <li><a href="#qué-encontramos-y-qué-decidimos" id="toc-qué-encontramos-y-qué-decidimos" class="nav-link active" data-scroll-target="#qué-encontramos-y-qué-decidimos">Qué encontramos y qué decidimos</a></li>
   </ul>
 </nav>
     </div>
@@ -292,75 +291,10 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Los polígonos de las entidades se usan para los mapas.</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Tabla</th>
-<th>Filas</th>
-<th>Columnas leídas</th>
-<th>Llave natural</th>
-<th>Filas idénticas</th>
-<th>Llaves repetidas</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>stg_naturalearth_mx</code></td>
-<td>33</td>
-<td>4</td>
-<td>código ISO</td>
-<td>0</td>
-<td>0</td>
-</tr>
-</tbody>
-</table>
-<section id="qué-encontramos" class="level2">
-<h2 class="anchored" data-anchor-id="qué-encontramos">Qué encontramos</h2>
-<p>Hay una fila de más, con el código <code>MX-X01~</code> y sin nombre, que es un polígono menor sin estado asignado. Dos entidades traen un nombre distinto al oficial: “Estado de Veracruz” y “Distrito Federal” para la Ciudad de México, que además usa el código anterior <code>MX-DIF</code>.</p>
-</section>
-<section id="qué-decidimos" class="level2">
-<h2 class="anchored" data-anchor-id="qué-decidimos">Qué decidimos</h2>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Problema</th>
-<th>Cuánto afecta</th>
-<th>Qué decidimos y por qué</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Fila <code>MX-X01~</code></td>
-<td>1 fila</td>
-<td>La eliminamos, porque no es una entidad.</td>
-</tr>
-<tr class="even">
-<td>Nombres distintos al oficial</td>
-<td>2 entidades</td>
-<td>Las unimos por la clave INEGI con la tabla de equivalencias, que incluye <code>DISTRITO FEDERAL</code>.</td>
-</tr>
-<tr class="odd">
-<td>Código <code>MX-DIF</code></td>
-<td>1 entidad</td>
-<td>Guardamos <code>MX-CMX</code> en <code>dim_entidad</code>, que es el código ISO vigente.</td>
-</tr>
-</tbody>
-</table>
-<p>Las cifras se reproducen desde <code>pipeline/</code> con <code>python -m src.eda.inspeccion</code> y <code>python -m src.cleaning.limpieza</code>.</p>
+<p>Los polígonos de las entidades se usan para los mapas. En staging están en <code>stg_naturalearth_mx</code>, con 33 filas y 4 columnas leídas; su llave natural es el código ISO, y no tiene filas idénticas ni llaves repetidas.</p>
+<section id="qué-encontramos-y-qué-decidimos" class="level2">
+<h2 class="anchored" data-anchor-id="qué-encontramos-y-qué-decidimos">Qué encontramos y qué decidimos</h2>
+<p>Hay una fila de más, con el código <code>MX-X01~</code> y sin nombre, que es un polígono menor sin estado asignado; la eliminamos, porque no es una entidad. Dos entidades traen un nombre distinto al oficial, “Estado de Veracruz” y “Distrito Federal” para la Ciudad de México, y las unimos por la clave INEGI con la tabla de equivalencias. La Ciudad de México usa además el código anterior <code>MX-DIF</code>, así que en <code>dim_entidad</code> guardamos <code>MX-CMX</code>, el código ISO vigente.</p>
 <p><a href="../../../entregas/E2_eda_preparacion/calidad.html">← Volver a calidad por fuente</a></p>
 
 

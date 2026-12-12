@@ -76,10 +76,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-5db7610fca3ea74ceab0226f71e3f166.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-ca0495cbf0b9bce0b7b33bf2b9083a47.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-6a0cbc7f6a8233d814b7099f353eb51f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -307,8 +307,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#etapas" id="toc-etapas" class="nav-link" data-scroll-target="#etapas">Etapas</a>
   <ul class="collapse">
   <li><a href="#reproducibilidad" id="toc-reproducibilidad" class="nav-link" data-scroll-target="#reproducibilidad">Reproducibilidad</a></li>
-  <li><a href="#validaciones-automáticas" id="toc-validaciones-automáticas" class="nav-link" data-scroll-target="#validaciones-automáticas">Validaciones automáticas</a></li>
-  <li><a href="#tiempo" id="toc-tiempo" class="nav-link" data-scroll-target="#tiempo">Tiempo</a></li>
   </ul></li>
   <li><a href="#dw-poblado" id="toc-dw-poblado" class="nav-link" data-scroll-target="#dw-poblado">DW poblado</a></li>
   <li><a href="#datamart-consultas-ejecutadas" id="toc-datamart-consultas-ejecutadas" class="nav-link" data-scroll-target="#datamart-consultas-ejecutadas">DataMart: consultas ejecutadas</a></li>
@@ -339,7 +337,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="arquitectura" class="level2">
 <h2 class="anchored" data-anchor-id="arquitectura">Arquitectura</h2>
-<div class="cell" data-layout-align="default">
+<div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <div>
 <p></p><figure class="figure"><p></p>
@@ -359,7 +357,7 @@ flowchart LR
 </div>
 </div>
 </div>
-<p>El pipeline está en la carpeta <code>pipeline/</code> y se ejecuta con un solo comando. Lee staging una sola vez y guarda una copia local; a partir de ahí todas las transformaciones se hacen en la computadora con polars, y al final el esquema estrella se carga al DW. La capa de staging nunca se modifica.</p>
+<p>El pipeline está en <code>pipeline/</code> y se ejecuta con un solo comando. Lee staging una sola vez y guarda una copia local; a partir de ahí todas las transformaciones se hacen en la computadora con polars, y al final el esquema estrella se carga al DW. La capa de staging nunca se modifica.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> pipeline</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> run_pipeline.py              <span class="co"># todas las etapas, de staging al DataMart</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> run_pipeline.py <span class="at">--sin-carga</span>  <span class="co"># todo menos la escritura en BigQuery</span></span>
@@ -368,298 +366,51 @@ flowchart LR
 </section>
 <section id="etapas" class="level2">
 <h2 class="anchored" data-anchor-id="etapas">Etapas</h2>
-<div id="tbl-etapas" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-tbl figure">
-<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-etapas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tabla&nbsp;1: Etapas del pipeline, en el orden en que corren
-</figcaption>
-<div aria-describedby="tbl-etapas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Etapa</th>
-<th>Módulo</th>
-<th>Qué hace</th>
-<th>Qué produce</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>ingesta</td>
-<td><code>src/ingestion/ingesta.py</code></td>
-<td>Copia a Parquet las tablas de staging declaradas en <code>config.yaml</code>, leyendo solo las columnas necesarias y con un tope de bytes facturados. Omite con un aviso las tablas que todavía no existen.</td>
-<td><code>data/data-raw/</code></td>
-</tr>
-<tr class="even">
-<td>calidad</td>
-<td><code>src/eda/inspeccion.py</code></td>
-<td>Revisa cada tabla antes de limpiar: faltantes, marcadores, duplicados, cobertura y nombres de entidad.</td>
-<td>El diagnóstico de <a href="../../entregas/E2_eda_preparacion/calidad.html">Calidad por fuente</a></td>
-</tr>
-<tr class="odd">
-<td>ensamblado</td>
-<td><code>src/ingestion/ensamblado.py</code></td>
-<td>Arma el dataset analítico al grano de E1.</td>
-<td>Violencia (415,065 filas), consumo (69,982) y contexto (352)</td>
-</tr>
-<tr class="even">
-<td>eda</td>
-<td><code>src/eda/</code></td>
-<td>Calcula la descriptiva, el Gini, la entropía y la cobertura, y dibuja las figuras.</td>
-<td>Tablas en <code>eda/</code> y figuras en <code>img/</code></td>
-</tr>
-<tr class="odd">
-<td>limpieza</td>
-<td><code>src/cleaning/limpieza.py</code></td>
-<td>Aplica los tratamientos y escribe el registro de limpieza.</td>
-<td>Las tablas limpias y <code>logs/registro_limpieza.csv</code></td>
-</tr>
-<tr class="even">
-<td>reducción</td>
-<td><code>src/reduction/reduccion.py</code></td>
-<td>Corre χ², correlación y PCA, y arma la tabla de decisión.</td>
-<td><code>reduccion/</code></td>
-</tr>
-<tr class="odd">
-<td>muestreo</td>
-<td><code>src/sampling/muestreo.py</code></td>
-<td>Comprueba que no hace falta muestrear y escribe la muestra del repositorio.</td>
-<td><code>data/sample/</code></td>
-</tr>
-<tr class="even">
-<td>verificación</td>
-<td><code>src/verification/verificacion.py</code></td>
-<td>Compara los datos antes y después de limpiar y falla si un hallazgo cambia de dirección.</td>
-<td><code>verificacion/</code></td>
-</tr>
-<tr class="odd">
-<td>pesos</td>
-<td><code>src/loading/pesos.py</code></td>
-<td>Calcula el peso de cada estado para repartir el consumo nacional.</td>
-<td>94,176 pesos</td>
-</tr>
-<tr class="even">
-<td>estrella</td>
-<td><code>src/loading/estrella.py</code></td>
-<td>Arma las cinco dimensiones y los dos hechos con las columnas y tipos del DDL.</td>
-<td><code>estrella/</code></td>
-</tr>
-<tr class="odd">
-<td>carga</td>
-<td><code>src/loading/carga_dw.py</code></td>
-<td>Carga el DW, valida sumas y consistencia, y recrea y ejecuta el DataMart.</td>
-<td>El DW poblado y <code>mart/</code></td>
-</tr>
-</tbody>
-</table>
-</div>
-</figure>
-</div>
-<p>Cada etapa anota en <code>logs/registro_etapas.csv</code> cuántas filas entran y salen de cada tabla. Ese registro se reinicia cuando el pipeline corre desde el principio.</p>
+<p>Las etapas corren en este orden, y cada una se detiene con un error si falla su validación:</p>
+<ol type="1">
+<li><code>ingesta</code> (<code>src/ingestion/ingesta.py</code>) copia a Parquet, en <code>data/data-raw/</code>, las tablas de staging declaradas en <code>config.yaml</code>, leyendo solo las columnas necesarias y con un tope de bytes facturados. Comprueba que cada consulta devuelva filas y omite con un aviso las tablas que todavía no existen.</li>
+<li><code>calidad</code> (<code>src/eda/inspeccion.py</code>) revisa cada tabla antes de limpiar y produce el diagnóstico de <a href="../../entregas/E2_eda_preparacion/calidad.html">Calidad por fuente</a>.</li>
+<li><code>ensamblado</code> (<code>src/ingestion/ensamblado.py</code>) arma el dataset analítico al grano de E1: 415,065 filas de violencia, 69,982 de consumo y 352 de contexto. Comprueba que el grano no se repita, que ninguna víctima quede sin su delito, que estén las 32 entidades en cada fuente y que las sumas de carpetas, víctimas, streams y semanas coincidan con lo crudo.</li>
+<li><code>eda</code> (<code>src/eda/</code>) calcula la descriptiva, el Gini, la entropía y la cobertura, y dibuja las figuras.</li>
+<li><code>limpieza</code> (<code>src/cleaning/limpieza.py</code>) aplica los tratamientos y escribe <code>logs/registro_limpieza.csv</code>. Comprueba que el grano siga siendo único, que toda la violencia tenga tipo, que toda canción del corpus tenga etiqueta y que las 32 entidades de Natural Earth tengan clave.</li>
+<li><code>reducción</code> (<code>src/reduction/reduccion.py</code>) corre χ², correlación y PCA, y arma la tabla de decisión.</li>
+<li><code>muestreo</code> (<code>src/sampling/muestreo.py</code>) comprueba que ninguna tabla pase de 5 millones de filas y escribe la muestra del repositorio en <code>data/sample/</code>.</li>
+<li><code>verificación</code> (<code>src/verification/verificacion.py</code>) compara los datos antes y después de limpiar y falla si un hallazgo del EDA cambia de dirección.</li>
+<li><code>pesos</code> (<code>src/loading/pesos.py</code>) calcula los 94,176 pesos para repartir el consumo nacional entre estados, y comprueba que haya 32 estados por artista y año y que sus pesos sumen 1.</li>
+<li><code>estrella</code> (<code>src/loading/estrella.py</code>) arma las cinco dimensiones y los dos hechos. Comprueba que las columnas y los tipos sean los del DDL, que las llaves primarias no se repitan, que todo hecho tenga su dimensión, que el reparto conserve los streams nacionales y que los valores estén en rango: pesos entre 0 y 1, conteos no negativos, porcentajes entre 0 y 100 y meses de 1 a 12.</li>
+<li><code>carga</code> (<code>src/loading/carga_dw.py</code>) carga el DW y recrea y ejecuta el DataMart. Comprueba que el esquema sea el del DW, que no haya nulos en columnas obligatorias, que las filas y las sumas coincidan con lo local, y que en el DW el grano sea único y no haya llaves huérfanas.</li>
+</ol>
+<p>Cada etapa anota en <code>logs/registro_etapas.csv</code> cuántas filas entran y salen de cada tabla; ese registro se reinicia cuando el pipeline corre desde el principio.</p>
 <section id="reproducibilidad" class="level3">
 <h3 class="anchored" data-anchor-id="reproducibilidad">Reproducibilidad</h3>
 <p>Todos los parámetros están en <code>config.yaml</code>: el proyecto y los datasets de BigQuery, el tope de bytes, la semilla (42), la ventana de análisis, las columnas que se leen de cada tabla, las equivalencias de nombres de entidad, el mapeo de la LGAMVLV, las reglas de macrogénero, los umbrales de limpieza y de reducción y la regla de los pesos. Las rutas están en <code>config/rutas.py</code> y son relativas a la carpeta del proyecto, y las versiones de las librerías están fijadas en <code>requirements.txt</code>.</p>
-<p>El pipeline es idempotente: la ingesta reutiliza la copia local, la carga vacía las tablas del DW y las vuelve a llenar, y las vistas se crean con <code>CREATE OR REPLACE VIEW</code>, así que correrlo dos veces deja el mismo resultado. Entre staging y el DW no hay pasos manuales. Las fuentes que se descargan de un sitio se suben a staging una sola vez, con scripts guardados en <code>src/ingestion/collection/</code>, separados de los módulos que corren en cada ejecución, y descritos en el README. Las credenciales son las de aplicación por defecto de <code>gcloud</code>, y en el repositorio no hay ningún archivo de llaves.</p>
-</section>
-<section id="validaciones-automáticas" class="level3">
-<h3 class="anchored" data-anchor-id="validaciones-automáticas">Validaciones automáticas</h3>
-<p>El pipeline se detiene si alguna de estas comprobaciones falla.</p>
-<div id="tbl-validaciones" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-tbl figure">
-<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-validaciones-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tabla&nbsp;2: Validaciones del pipeline
-</figcaption>
-<div aria-describedby="tbl-validaciones-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<table class="caption-top table">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Etapa</th>
-<th>Qué se comprueba</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>ingesta</td>
-<td>Que cada consulta devuelva filas.</td>
-</tr>
-<tr class="even">
-<td>ensamblado</td>
-<td>Que el grano no se repita, que ninguna víctima quede sin su delito, que estén las 32 entidades en cada fuente y que las sumas de carpetas, víctimas, streams y semanas coincidan con lo crudo.</td>
-</tr>
-<tr class="odd">
-<td>limpieza</td>
-<td>Que el grano siga siendo único, que toda la violencia tenga tipo, que toda canción del corpus tenga etiqueta y que las 32 entidades de Natural Earth tengan clave.</td>
-</tr>
-<tr class="even">
-<td>muestreo</td>
-<td>Que ninguna tabla pase de 5 millones de filas.</td>
-</tr>
-<tr class="odd">
-<td>verificación</td>
-<td>Que ningún hallazgo del EDA cambie de dirección.</td>
-</tr>
-<tr class="even">
-<td>pesos</td>
-<td>Que haya 32 estados por artista y año y que sus pesos sumen 1.</td>
-</tr>
-<tr class="odd">
-<td>estrella</td>
-<td>Que las columnas y los tipos sean los del DDL, que las llaves primarias no se repitan, que todo hecho tenga su dimensión, que el reparto conserve los streams nacionales y que los valores estén en rango: pesos entre 0 y 1, conteos no negativos, porcentajes entre 0 y 100 y meses de 1 a 12.</td>
-</tr>
-<tr class="even">
-<td>carga</td>
-<td>Que el esquema sea el del DW, que no haya nulos en columnas obligatorias, que las filas y las sumas coincidan con lo local, y que en el DW el grano sea único y no haya llaves huérfanas.</td>
-</tr>
-</tbody>
-</table>
-</div>
-</figure>
-</div>
-</section>
-<section id="tiempo" class="level3">
-<h3 class="anchored" data-anchor-id="tiempo">Tiempo</h3>
+<p>El pipeline es idempotente: la ingesta reutiliza la copia local, la carga vacía las tablas del DW y las vuelve a llenar, y las vistas se crean con <code>CREATE OR REPLACE VIEW</code>, así que correrlo dos veces deja el mismo resultado. Entre staging y el DW no hay pasos manuales. Las fuentes que se descargan de un sitio se suben a staging una sola vez, con los scripts de <code>src/ingestion/collection/</code> descritos en el README. Las credenciales son las de aplicación por defecto de <code>gcloud</code>, y en el repositorio no hay ningún archivo de llaves.</p>
 <p>La primera ingesta tarda de 1 a 2 minutos y escanea unos 130 MB en BigQuery; las siguientes usan la copia local y tardan segundos. De la etapa de calidad a la de estrella el pipeline corre en unos 10 segundos, y la carga con la validación y el DataMart toma alrededor de un minuto.</p>
 </section>
 </section>
 <section id="dw-poblado" class="level2">
 <h2 class="anchored" data-anchor-id="dw-poblado">DW poblado</h2>
-<p>Las tablas del esquema estrella ya existían desde E1, con sus descripciones y llaves. Para conservarlas no las recreamos: comprobamos que cada Parquet tuviera exactamente sus columnas y tipos, y las llenamos con <em>load jobs</em>, que BigQuery no cobra.</p>
-<div id="tbl-filas" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-tbl figure">
-<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-filas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tabla&nbsp;3: Filas por tabla en <code>misoginia_dw</code>
-</figcaption>
-<div aria-describedby="tbl-filas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<table class="caption-top table">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Tabla</th>
-<th>Filas</th>
-<th>Llave</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>dim_fecha</code></td>
-<td>132</td>
-<td><code>fecha_key</code>, con el formato AAAAMM01</td>
-</tr>
-<tr class="even">
-<td><code>dim_entidad</code></td>
-<td>32</td>
-<td><code>entidad_key</code></td>
-</tr>
-<tr class="odd">
-<td><code>dim_cancion</code></td>
-<td>5,177</td>
-<td><code>cancion_key</code></td>
-</tr>
-<tr class="even">
-<td><code>dim_tipo_violencia</code></td>
-<td>28</td>
-<td><code>tipo_violencia_key</code>, donde −1 significa “no aplica”</td>
-</tr>
-<tr class="odd">
-<td><code>dim_contexto_entidad</code></td>
-<td>363</td>
-<td><code>contexto_key</code>: 32 estados por 11 años, más una fila nacional por año</td>
-</tr>
-<tr class="even">
-<td><code>fact_violencia</code></td>
-<td>89,817</td>
-<td>Grano de fecha, entidad y tipo de violencia</td>
-</tr>
-<tr class="odd">
-<td><code>fact_consumo_musical</code></td>
-<td>1,025,312</td>
-<td>Grano de fecha, entidad y canción</td>
-</tr>
-</tbody>
-</table>
-</div>
-</figure>
-</div>
-<p>Después de la carga, <code>carga_dw</code> ejecuta en BigQuery las revisiones de consistencia y guarda el resultado en <code>pipeline/data/data-processed/mart/consistencia_dw.parquet</code>.</p>
-<div id="tbl-consistencia" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-tbl figure">
-<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-consistencia-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tabla&nbsp;4: Consistencia del DW
-</figcaption>
-<div aria-describedby="tbl-consistencia-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Revisión</th>
-<th><code>fact_violencia</code></th>
-<th><code>fact_consumo_musical</code></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Filas</td>
-<td>89,817</td>
-<td>1,025,312</td>
-</tr>
-<tr class="even">
-<td>Combinaciones distintas del grano</td>
-<td>89,817</td>
-<td>1,025,312</td>
-</tr>
-<tr class="odd">
-<td>Llaves nulas</td>
-<td>0</td>
-<td>0</td>
-</tr>
-<tr class="even">
-<td>Llaves huérfanas en <code>dim_fecha</code></td>
-<td>0</td>
-<td>0</td>
-</tr>
-<tr class="odd">
-<td>Llaves huérfanas en <code>dim_entidad</code></td>
-<td>0</td>
-<td>0</td>
-</tr>
-<tr class="even">
-<td>Llaves huérfanas en <code>dim_cancion</code></td>
-<td>—</td>
-<td>0</td>
-</tr>
-<tr class="odd">
-<td>Llaves huérfanas en <code>dim_tipo_violencia</code></td>
-<td>0</td>
-<td>0</td>
-</tr>
-<tr class="even">
-<td>Llaves huérfanas en <code>dim_contexto_entidad</code></td>
-<td>0</td>
-<td>0</td>
-</tr>
-</tbody>
-</table>
-</div>
-</figure>
-</div>
-<p>En los dos hechos el número de filas es igual al de combinaciones distintas del grano, así que el grano es único, y no hay llaves nulas ni huérfanas. Las sumas del DW son las mismas que las locales: 5,115,477 carpetas, 767,029 víctimas mujeres y 146,734,645,797 streams estimados.</p>
+<p>Las tablas del esquema estrella ya existían desde E1, con sus descripciones y llaves. Para conservarlas no las recreamos: comprobamos que cada Parquet tuviera exactamente sus columnas y tipos, y las llenamos con <em>load jobs</em>, que BigQuery no cobra. Quedaron con estas filas:</p>
+<ul>
+<li><code>dim_fecha</code>: 132, con la llave <code>fecha_key</code> en formato AAAAMM01.</li>
+<li><code>dim_entidad</code>: 32.</li>
+<li><code>dim_cancion</code>: 5,177.</li>
+<li><code>dim_tipo_violencia</code>: 28, donde la llave −1 significa “no aplica”.</li>
+<li><code>dim_contexto_entidad</code>: 363, que son 32 estados por 11 años más una fila nacional por año.</li>
+<li><code>fact_violencia</code>: 89,817, al grano de fecha, entidad y tipo de violencia.</li>
+<li><code>fact_consumo_musical</code>: 1,025,312, al grano de fecha, entidad y canción.</li>
+</ul>
+<p>Después de la carga, <code>carga_dw</code> ejecuta en BigQuery las revisiones de consistencia y guarda el resultado en <code>pipeline/data/data-processed/mart/consistencia_dw.parquet</code>. En los dos hechos el número de combinaciones distintas del grano es igual al de filas, 89,817 y 1,025,312, así que el grano es único. Ninguno tiene llaves nulas ni llaves huérfanas en <code>dim_fecha</code>, <code>dim_entidad</code>, <code>dim_tipo_violencia</code> ni <code>dim_contexto_entidad</code>, y <code>fact_consumo_musical</code> tampoco las tiene en <code>dim_cancion</code>. Las sumas del DW son las mismas que las locales: 5,115,477 carpetas, 767,029 víctimas mujeres y 146,734,645,797 streams estimados.</p>
 </section>
 <section id="datamart-consultas-ejecutadas" class="level2">
 <h2 class="anchored" data-anchor-id="datamart-consultas-ejecutadas">DataMart: consultas ejecutadas</h2>
-<p>Ejecutamos las siete vistas de E1 sobre el DW poblado con el Top 200 completo de Kworb; los resultados completos están en <code>pipeline/data/data-processed/mart/</code>.</p>
-<p>La vista <strong>P1a</strong> usa <code>ROLLUP</code> y <code>GROUPING</code> para dar la proporción misógina por año y género con sus subtotales. En toda la ventana, el 48 % de los streams de canciones con etiqueta es de canciones misóginas. Por año sube de 38 % en 2015 a un máximo de 63 % en 2017, se mantiene arriba de 56 % entre 2019 y 2021 y baja a entre 35 y 44 % desde 2022. Ese recorrido coincide con las dos olas de H8: la proporción es alta mientras domina el urbano latino y baja cuando lo reemplaza el regional mexicano, que es menos misógino (H9). Lo que más pesa en la lectura es la cobertura: solo el 12 % de los streams tiene etiqueta, y en 2025 apenas el 6 %.</p>
-<p>La vista <strong>P1b</strong> ordena los estados con <code>RANK</code> y los compara con el promedio estatal. En 2025 la proporción estimada va de 34 % en Guanajuato a 49 % en Sonora. Es una estimación, porque el consumo de cada estado se reparte con Trends; en 2025, en promedio, el 84 % de los streams de cada estado se repartió con el interés del propio artista.</p>
-<p>Las vistas <strong>P2a</strong> y <strong>P2b</strong> comparan mes a mes la proporción misógina con las tasas de violencia y calculan su correlación con <code>CORR</code>. En 132 meses, la correlación más alta es con el homicidio que usamos de control (0.53), seguida del feminicidio (0.39) y las desapariciones (0.22, en 104 meses), y es negativa con la violencia sexual (−0.24), la familiar (−0.12) y la física (−0.10). Que el control tenga la correlación más alta indica que estas cifras reflejan tendencias que comparten las series en el tiempo y no una relación propia de la violencia de género; el modelado tendrá que quitar la tendencia antes de sacar conclusiones.</p>
-<p>La vista <strong>P2c</strong> arma el panel de estados y años y calcula la correlación con <code>CORR</code> como función de ventana. Entre estados la relación es débil en todos los tipos, entre −0.13 con la violencia sexual y 0.11 con las desapariciones. Por el hallazgo H4, esta comparación también refleja cómo registra cada fiscalía.</p>
-<p>La vista <strong>P3</strong> sigue la participación de cada tipo de violencia en la música misógina con una media móvil de 12 meses, usando un marco <code>RANGE</code>. La sexualización domina en todos los años; las letras de odio y de violencia física aparecen poco.</p>
-<p>La vista <strong>P4</strong> compara el orden de los tipos con <code>RANK</code> y <code>UNPIVOT</code>. En la música misógina etiquetada domina la violencia sexual (87 %), seguida de la física (7 %) y la psicológica (6 %). En las carpetas del SESNSP domina la familiar (51 %) y la sexual queda tercera (14 %), mientras que en la ENDIREH 2021 la más frecuente es la psicológica (29.4 %) y le sigue la sexual (23.3 %). La violencia sexual es el único tipo que aparece en las tres fuentes: primera en la música, segunda en la ENDIREH y tercera de cuatro en el SESNSP.</p>
+<p>Ejecutamos las siete vistas de E1 sobre el DW poblado; los resultados completos están en <code>pipeline/data/data-processed/mart/</code>.</p>
+<p>La vista P1a usa <code>ROLLUP</code> y <code>GROUPING</code> para dar la proporción misógina por año y género con sus subtotales. En toda la ventana, el 48 % de los streams de canciones con etiqueta es de canciones misóginas. Por año sube de 38 % en 2015 a un máximo de 63 % en 2017, se mantiene arriba de 56 % entre 2019 y 2021 y baja a entre 35 y 44 % desde 2022. Ese recorrido coincide con las dos olas de H8: la proporción es alta mientras domina el urbano latino y baja cuando lo reemplaza el regional mexicano, que es menos misógino (H9). Lo que más pesa en la lectura es la cobertura: solo el 12 % de los streams tiene etiqueta, y en 2025 apenas el 6 %.</p>
+<p>La vista P1b ordena los estados con <code>RANK</code> y los compara con el promedio estatal. En 2025 la proporción estimada va de 34 % en Guanajuato a 49 % en Sonora. Es una estimación, porque el consumo de cada estado se reparte con Trends; en 2025, en promedio, el 84 % de los streams de cada estado se repartió con el interés del propio artista.</p>
+<p>Las vistas P2a y P2b comparan mes a mes la proporción misógina con las tasas de violencia y calculan su correlación con <code>CORR</code>. En 132 meses, la correlación más alta es con el homicidio que usamos de control (0.53), seguida del feminicidio (0.39) y las desapariciones (0.22, en 104 meses), y es negativa con la violencia sexual (−0.24), la familiar (−0.12) y la física (−0.10). Que el control tenga la correlación más alta indica que estas cifras reflejan tendencias que comparten las series en el tiempo y no una relación propia de la violencia de género; el modelado tendrá que quitar la tendencia antes de sacar conclusiones.</p>
+<p>La vista P2c arma el panel de estados y años y calcula la correlación con <code>CORR</code> como función de ventana. Entre estados la relación es débil en todos los tipos, entre −0.13 con la violencia sexual y 0.11 con las desapariciones, y por H4 también refleja cómo registra cada fiscalía.</p>
+<p>La vista P3 sigue la participación de cada tipo de violencia en la música misógina con una media móvil de 12 meses, usando un marco <code>RANGE</code>. La sexualización domina en todos los años, y las letras de odio y de violencia física aparecen poco.</p>
+<p>La vista P4 compara el orden de los tipos con <code>RANK</code> y <code>UNPIVOT</code>. En la música misógina etiquetada domina la violencia sexual (87 %), seguida de la física (7 %) y la psicológica (6 %). En las carpetas del SESNSP domina la familiar (51 %) y la sexual queda tercera (14 %), mientras que en la ENDIREH 2021 la más frecuente es la psicológica (29.4 %) y le sigue la sexual (23.3 %). La violencia sexual es el único tipo que aparece en las tres fuentes: primera en la música, segunda en la ENDIREH y tercera de cuatro en el SESNSP.</p>
 
 
 </section>

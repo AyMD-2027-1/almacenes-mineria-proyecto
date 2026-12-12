@@ -41,10 +41,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-5db7610fca3ea74ceab0226f71e3f166.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-ca0495cbf0b9bce0b7b33bf2b9083a47.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-6a0cbc7f6a8233d814b7099f353eb51f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -266,8 +266,7 @@ ul.task-list li input[type="checkbox"] {
    
   <ul>
   <li><a href="#cómo-la-obtuvimos" id="toc-cómo-la-obtuvimos" class="nav-link active" data-scroll-target="#cómo-la-obtuvimos">Cómo la obtuvimos</a></li>
-  <li><a href="#qué-encontramos" id="toc-qué-encontramos" class="nav-link" data-scroll-target="#qué-encontramos">Qué encontramos</a></li>
-  <li><a href="#qué-decidimos" id="toc-qué-decidimos" class="nav-link" data-scroll-target="#qué-decidimos">Qué decidimos</a></li>
+  <li><a href="#qué-encontramos-y-qué-decidimos" id="toc-qué-encontramos-y-qué-decidimos" class="nav-link" data-scroll-target="#qué-encontramos-y-qué-decidimos">Qué encontramos y qué decidimos</a></li>
   </ul>
 </nav>
     </div>
@@ -293,74 +292,14 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>La prevalencia de violencia contra las mujeres de 15 años y más es la referencia oficial por tipo de violencia que usa P4. Estaba en el catálogo de E1, pero la agregamos a staging en E2.</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Tabla</th>
-<th>Filas</th>
-<th>Columnas</th>
-<th>Llave natural</th>
-<th>Filas idénticas</th>
-<th>Llaves repetidas</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>stg_endireh_2021_prevalencias</code></td>
-<td>3,960</td>
-<td>6</td>
-<td>entidad, persona agresora, medida, levantamiento y tipo de violencia</td>
-<td>0</td>
-<td>0</td>
-</tr>
-</tbody>
-</table>
+<p>La prevalencia de violencia contra las mujeres de 15 años y más es la referencia oficial por tipo de violencia que usa P4. Estaba en el catálogo de E1, pero la agregamos a staging en E2 como <code>stg_endireh_2021_prevalencias</code>, con 3,960 filas y 6 columnas. Su llave natural es la entidad, la persona agresora, la medida, el levantamiento y el tipo de violencia, y no tiene filas idénticas ni llaves repetidas.</p>
 <section id="cómo-la-obtuvimos" class="level2">
 <h2 class="anchored" data-anchor-id="cómo-la-obtuvimos">Cómo la obtuvimos</h2>
-<p>Tomamos de los tabulados de INEGI el archivo “XXI. Prevalencia de la violencia”, cuadro 21.2, con la violencia de los últimos 12 meses por entidad, tipo de persona agresora y tipo de violencia. El script <code>src/ingestion/collection/endireh.py</code> solo lo pasa del formato de presentación a una tabla larga, sin cambiar ningún valor: 33 entidades (las 32 y la nacional), tres tipos de agresor, cuatro medidas (estimación, coeficiente de variación, error estándar y observaciones), dos levantamientos (2016 y 2021) y cinco tipos de violencia.</p>
+<p>Tomamos de los tabulados de INEGI el cuadro 21.2 del archivo “XXI. Prevalencia de la violencia”, con la violencia de los últimos 12 meses por entidad, tipo de persona agresora y tipo de violencia. El script <code>src/ingestion/collection/endireh.py</code> solo lo pasa del formato de presentación a una tabla larga, sin cambiar ningún valor: 33 entidades, contando la nacional, tres tipos de agresor, cuatro medidas (estimación, coeficiente de variación, error estándar y observaciones), dos levantamientos (2016 y 2021) y cinco tipos de violencia.</p>
 </section>
-<section id="qué-encontramos" class="level2">
-<h2 class="anchored" data-anchor-id="qué-encontramos">Qué encontramos</h2>
-<p>La tabla está completa: no tiene nulos, marcadores ni duplicados, y trae las 32 entidades más la nacional. La prevalencia nacional de 2021 da 42.8 %, la misma que publica INEGI. Su única limitación es que solo hay dos años de dato.</p>
-</section>
-<section id="qué-decidimos" class="level2">
-<h2 class="anchored" data-anchor-id="qué-decidimos">Qué decidimos</h2>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Problema</th>
-<th>Cuánto afecta</th>
-<th>Qué decidimos y por qué</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Solo existe en los años de levantamiento</td>
-<td>1,440 de 1,760 celdas del contexto</td>
-<td>Dejamos vacíos los demás años, porque es una encuesta por levantamiento y P4 la compara en su año, no como serie.</td>
-</tr>
-<tr class="even">
-<td>Varias medidas y tipos de agresor</td>
-<td>—</td>
-<td>Usamos la estimación con agresor “total”, que es la cifra que corresponde a <code>prevalencia_*</code> en el DDL; los coeficientes de variación quedan disponibles.</td>
-</tr>
-</tbody>
-</table>
-<p>Las cifras se reproducen desde <code>pipeline/</code> con <code>python -m src.eda.inspeccion</code> y <code>python -m src.cleaning.limpieza</code>.</p>
+<section id="qué-encontramos-y-qué-decidimos" class="level2">
+<h2 class="anchored" data-anchor-id="qué-encontramos-y-qué-decidimos">Qué encontramos y qué decidimos</h2>
+<p>La tabla está completa, sin nulos, marcadores ni duplicados, y la prevalencia nacional de 2021 da 42.8 %, la misma que publica INEGI. Su única limitación es que solo hay dos años de dato, así que dejamos vacíos los demás años, que son 1,440 de 1,760 celdas del contexto: es una encuesta por levantamiento y P4 la compara en su año, no como serie. De sus medidas usamos la estimación con agresor “total”, que es la cifra que corresponde a <code>prevalencia_*</code> en el DDL; los coeficientes de variación quedan disponibles.</p>
 <p><a href="../../../entregas/E2_eda_preparacion/calidad.html">← Volver a calidad por fuente</a></p>
 
 

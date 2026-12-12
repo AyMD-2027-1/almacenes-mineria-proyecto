@@ -41,10 +41,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-5db7610fca3ea74ceab0226f71e3f166.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-ca0495cbf0b9bce0b7b33bf2b9083a47.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-6a0cbc7f6a8233d814b7099f353eb51f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -265,8 +265,7 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">En esta página</h2>
    
   <ul>
-  <li><a href="#qué-encontramos" id="toc-qué-encontramos" class="nav-link active" data-scroll-target="#qué-encontramos">Qué encontramos</a></li>
-  <li><a href="#qué-decidimos" id="toc-qué-decidimos" class="nav-link" data-scroll-target="#qué-decidimos">Qué decidimos</a></li>
+  <li><a href="#qué-encontramos-y-qué-decidimos" id="toc-qué-encontramos-y-qué-decidimos" class="nav-link active" data-scroll-target="#qué-encontramos-y-qué-decidimos">Qué encontramos y qué decidimos</a></li>
   </ul>
 </nav>
     </div>
@@ -292,75 +291,11 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Son los índices de impunidad por delito y entidad del reporte Hallazgos 2023, extraídos del PDF.</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Tabla</th>
-<th>Filas</th>
-<th>Columnas</th>
-<th>Llave natural</th>
-<th>Filas idénticas</th>
-<th>Llaves repetidas</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>stg_mexico_evalua_12_indices</code></td>
-<td>314</td>
-<td>4</td>
-<td>delito, entidad y año</td>
-<td>0</td>
-<td>0</td>
-</tr>
-</tbody>
-</table>
-<section id="qué-encontramos" class="level2">
-<h2 class="anchored" data-anchor-id="qué-encontramos">Qué encontramos</h2>
-<p>El reporte tiene 12 delitos. Para el feminicidio hay 24 filas, la nacional y 23 estados, así que nueve estados no tienen dato. Los nombres de entidad vienen en mayúsculas y sin acentos (por ejemplo ESTADO DE MEXICO o MICHOACAN), y hay una fila “NACIONAL”. El índice es de un solo año, 2023.</p>
-</section>
-<section id="qué-decidimos" class="level2">
-<h2 class="anchored" data-anchor-id="qué-decidimos">Qué decidimos</h2>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Problema</th>
-<th>Cuánto afecta</th>
-<th>Qué decidimos y por qué</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Nombres en mayúsculas y sin acentos</td>
-<td>23 entidades</td>
-<td>Las unimos por la clave INEGI con la tabla de equivalencias, sin perder filas.</td>
-</tr>
-<tr class="even">
-<td>Estados sin medición</td>
-<td>9 de 32</td>
-<td>Los dejamos vacíos, porque no hay forma de estimarlos.</td>
-</tr>
-<tr class="odd">
-<td>Un solo año</td>
-<td>230 de 352 celdas</td>
-<td>Repetimos 2023 en los demás años. Es la decisión más débil, porque la impunidad puede cambiar más que la pobreza.</td>
-</tr>
-</tbody>
-</table>
-<p>Las cifras se reproducen desde <code>pipeline/</code> con <code>python -m src.eda.inspeccion</code> y <code>python -m src.cleaning.limpieza</code>.</p>
+<p>Son los índices de impunidad por delito y entidad del reporte Hallazgos 2023, extraídos del PDF. En staging están en <code>stg_mexico_evalua_12_indices</code>, con 314 filas y 4 columnas; su llave natural es el delito, la entidad y el año, y no tiene filas idénticas ni llaves repetidas.</p>
+<section id="qué-encontramos-y-qué-decidimos" class="level2">
+<h2 class="anchored" data-anchor-id="qué-encontramos-y-qué-decidimos">Qué encontramos y qué decidimos</h2>
+<p>El reporte tiene 12 delitos. Para el feminicidio hay 24 filas, la nacional y 23 estados, así que nueve estados no tienen dato; los dejamos vacíos, porque no hay forma de estimarlos. Los nombres de entidad vienen en mayúsculas y sin acentos, como ESTADO DE MEXICO o MICHOACAN, y los unimos por la clave INEGI sin perder filas.</p>
+<p>El índice es de un solo año, 2023, así que lo repetimos en los demás años, que son 230 de 352 celdas del contexto. Es la decisión más débil del contexto, porque la impunidad puede cambiar más que la pobreza.</p>
 <p><a href="../../../entregas/E2_eda_preparacion/calidad.html">← Volver a calidad por fuente</a></p>
 
 

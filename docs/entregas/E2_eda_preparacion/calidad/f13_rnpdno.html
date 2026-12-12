@@ -41,10 +41,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-5db7610fca3ea74ceab0226f71e3f166.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-ca0495cbf0b9bce0b7b33bf2b9083a47.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-6a0cbc7f6a8233d814b7099f353eb51f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -292,149 +292,16 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Es la versión pública del Registro Nacional de Personas Desaparecidas y No Localizadas. Al cargar staging quitamos las columnas de nombre y apellido para proteger la identidad de las personas.</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Tabla</th>
-<th>Filas</th>
-<th>Columnas</th>
-<th>Llave natural</th>
-<th>Filas idénticas</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>stg_rnpdno</code></td>
-<td>116,945</td>
-<td>8</td>
-<td>No tiene</td>
-<td>4,354</td>
-</tr>
-</tbody>
-</table>
+<p>Es la versión pública del Registro Nacional de Personas Desaparecidas y No Localizadas. En staging está en <code>stg_rnpdno</code>, con 116,945 filas y 8 columnas; al cargarla quitamos las columnas de nombre y apellido para proteger la identidad de las personas. No tiene llave natural, y 4,354 filas son idénticas.</p>
 <section id="qué-encontramos" class="level2">
 <h2 class="anchored" data-anchor-id="qué-encontramos">Qué encontramos</h2>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Columna</th>
-<th>Nulos</th>
-<th>Marcadores</th>
-<th>%</th>
-<th>Cuáles</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>consecutivo_reportes_por_persona</td>
-<td>5,980</td>
-<td>0</td>
-<td>5.1</td>
-<td></td>
-</tr>
-<tr class="even">
-<td>edad</td>
-<td>8,275</td>
-<td>33,747</td>
-<td>35.9</td>
-<td>ELIMINADO N</td>
-</tr>
-<tr class="odd">
-<td>sexo</td>
-<td>0</td>
-<td>38,076</td>
-<td>32.6</td>
-<td>ELIMINADO N, INDETERMINADO</td>
-</tr>
-<tr class="even">
-<td>nacionalidad</td>
-<td>2</td>
-<td>45,979</td>
-<td>39.3</td>
-<td>ELIMINADO N, SE DESCONOCE</td>
-</tr>
-<tr class="odd">
-<td>fecha_de_desaparicion</td>
-<td>59,597</td>
-<td>33,945</td>
-<td>80.0</td>
-<td>ELIMINADO N</td>
-</tr>
-<tr class="even">
-<td>entidad_de_desaparicion</td>
-<td>0</td>
-<td>38,261</td>
-<td>32.7</td>
-<td>ELIMINADO N, SE DESCONOCE</td>
-</tr>
-<tr class="odd">
-<td>autoridad_que_reporto</td>
-<td>0</td>
-<td>38,024</td>
-<td>32.5</td>
-<td>ELIMINADO N, SE DESCONOCE</td>
-</tr>
-</tbody>
-</table>
-<p>La tabla no tiene un identificador de persona: <code>consecutivo_registro</code> solo toma ocho valores. Por eso las 4,354 filas idénticas no son duplicados demostrables; 3,749 tienen todos sus datos testados y se ven iguales aunque sean personas distintas. En 37,460 registros (32 %) están reservados a la vez el sexo, la entidad y la autoridad. Solo el 20 % tiene fecha válida (23,403), entre 1968 y agosto de 2023, cuando termina la fuente, y de las 18,770 mujeres, 13,151 (70 %) no tienen fecha o entidad. También hay 7 edades mayores a 110 años, con un máximo de 1,832, nombres de entidad en mayúsculas y sin acentos, que unimos por la clave INEGI, y 801 registros con entidad “SE DESCONOCE”.</p>
+<p>La tabla no tiene un identificador de persona, porque <code>consecutivo_registro</code> solo toma ocho valores. Por eso las 4,354 filas idénticas no son duplicados demostrables: 3,749 tienen todos sus datos testados y se ven iguales aunque sean personas distintas.</p>
+<p>Buena parte de los datos está reservada con la leyenda “ELIMINADO N”. En 37,460 registros (32 %) están reservados a la vez el sexo, la entidad y la autoridad, y la fecha de desaparición falta o está reservada en el 80 % de las filas; solo 23,403 tienen fecha válida, entre 1968 y agosto de 2023, cuando termina la fuente. De las 18,770 mujeres, 13,151 (70 %) no tienen fecha o entidad. También faltan o están reservadas la edad en el 35.9 % de las filas y la nacionalidad en el 39.3 %, hay 801 registros con entidad “SE DESCONOCE” y 7 edades mayores a 110 años, con un máximo de 1,832.</p>
 </section>
 <section id="qué-decidimos" class="level2">
 <h2 class="anchored" data-anchor-id="qué-decidimos">Qué decidimos</h2>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Problema</th>
-<th>Cuánto afecta</th>
-<th>Qué decidimos y por qué</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Filas idénticas</td>
-<td>4,354</td>
-<td>Las conservamos, porque sin un identificador no se puede afirmar que sean la misma persona.</td>
-</tr>
-<tr class="even">
-<td>Edades imposibles</td>
-<td>7</td>
-<td>Las dejamos vacías, porque son errores de captura; la fecha y la entidad del registro siguen sirviendo.</td>
-</tr>
-<tr class="odd">
-<td>Datos testados</td>
-<td>37,460</td>
-<td>Los excluimos del conteo de mujeres, porque no se sabe si son mujeres ni dónde desaparecieron.</td>
-</tr>
-<tr class="even">
-<td>Mujeres sin fecha o entidad</td>
-<td>13,151</td>
-<td>Las excluimos y lo reportamos como limitación, porque no se pueden ubicar en el grano.</td>
-</tr>
-<tr class="odd">
-<td>Meses después de agosto de 2023</td>
-<td>28 meses</td>
-<td>No los rellenamos con cero, porque un cero diría que no hubo desapariciones.</td>
-</tr>
-<tr class="even">
-<td>Calidad general</td>
-<td>—</td>
-<td>Usamos el RNPDNO como fuente secundaria de P2, porque con 260 a 640 mujeres por año no sirve como indicador principal.</td>
-</tr>
-</tbody>
-</table>
-<p>Las cifras se reproducen desde <code>pipeline/</code> con <code>python -m src.eda.inspeccion</code> y <code>python -m src.cleaning.limpieza</code>.</p>
+<p>Conservamos las filas idénticas, porque sin un identificador no se puede afirmar que sean la misma persona. Las siete edades imposibles quedan vacías, porque son errores de captura, pero el registro se conserva porque la fecha y la entidad sirven. Los 37,460 registros testados y las 13,151 mujeres sin fecha o entidad quedan fuera del conteo de mujeres, porque no se pueden ubicar en el grano, y lo reportamos como limitación. Los 28 meses posteriores a agosto de 2023 no se rellenan con cero, porque un cero diría que no hubo desapariciones.</p>
+<p>Con 260 a 640 mujeres por año, el RNPDNO no sirve como indicador principal, así que lo usamos como fuente secundaria de P2.</p>
 <p><a href="../../../entregas/E2_eda_preparacion/calidad.html">← Volver a calidad por fuente</a></p>
 
 

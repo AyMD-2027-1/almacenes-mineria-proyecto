@@ -41,10 +41,13 @@ ul.task-list li input[type="checkbox"] {
 <script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-5db7610fca3ea74ceab0226f71e3f166.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-ca0495cbf0b9bce0b7b33bf2b9083a47.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-6a0cbc7f6a8233d814b7099f353eb51f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -267,7 +270,7 @@ ul.task-list li input[type="checkbox"] {
   <ul>
   <li><a href="#decisiones-de-medición" id="toc-decisiones-de-medición" class="nav-link active" data-scroll-target="#decisiones-de-medición">Decisiones de medición</a></li>
   <li><a href="#gini-y-curva-de-lorenz" id="toc-gini-y-curva-de-lorenz" class="nav-link" data-scroll-target="#gini-y-curva-de-lorenz">Gini y curva de Lorenz</a></li>
-  <li><a href="#entropía-normalizada" id="toc-entropía-normalizada" class="nav-link" data-scroll-target="#entropía-normalizada">Entropía normalizada</a></li>
+  <li><a href="#entropia" id="toc-entropia" class="nav-link" data-scroll-target="#entropia">Entropía normalizada</a></li>
   </ul>
 </nav>
     </div>
@@ -295,79 +298,15 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="decisiones-de-medición" class="level2">
 <h2 class="anchored" data-anchor-id="decisiones-de-medición">Decisiones de medición</h2>
-<p>El valor de estas medidas depende de cómo se calculan, así que conviene decirlo antes de leerlas. En violencia la unidad es el estado; con municipios el Gini saldría mayor. En música las unidades son las canciones o los artistas que estuvieron en el chart ese año. Un estado sin carpetas en un año cuenta como una unidad con cero, mientras que las canciones solo cuentan en los años en que tuvieron streams, porque la muestra no tiene canciones fuera del chart.</p>
-<p>Calculamos el Gini con conteos y con tasas, y para comparar estados usamos las tasas, porque el conteo mezcla la violencia con el tamaño de la población. La entropía la normalizamos dividiendo entre log₂ K, ya que crece con el número de categorías, y no agrupamos categorías raras en “otros”. En el macrogénero dejamos fuera a los artistas sin género y reportamos qué parte de los streams sí lo tiene. El Gini que usamos mide concentración de una cantidad entre unidades y no debe confundirse con el Gini <em>impurity</em> de los árboles de decisión.</p>
+<p>El valor del Gini y de la entropía depende de cómo se calculan. En violencia la unidad es el estado; con municipios el Gini saldría mayor. Un estado sin carpetas en un año cuenta como una unidad con cero. En música las unidades son las canciones o los artistas que estuvieron en el chart ese año, porque la fuente no tiene canciones fuera de él. Calculamos el Gini con conteos y con tasas, y para comparar estados usamos las tasas, porque el conteo mezcla la violencia con el tamaño de la población. Este Gini mide la concentración de una cantidad entre unidades y no es el Gini <em>impurity</em> de los árboles de decisión.</p>
+<p>La entropía la normalizamos entre el logaritmo del número de categorías, porque crece con él, y no agrupamos categorías raras en “otros”. En el macrogénero dejamos fuera a los artistas sin género y reportamos qué parte de los streams sí lo tiene. Las series completas por año están en <code>concentracion_gini.parquet</code> y <code>concentracion_entropia.parquet</code>.</p>
 </section>
 <section id="gini-y-curva-de-lorenz" class="level2">
 <h2 class="anchored" data-anchor-id="gini-y-curva-de-lorenz">Gini y curva de Lorenz</h2>
-<div id="tbl-gini" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-tbl figure">
-<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-gini-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tabla&nbsp;1: Coeficiente de Gini por año (antes de limpiar). La serie completa está en <code>concentracion_gini.parquet</code>.
-</figcaption>
-<div aria-describedby="tbl-gini-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Variable</th>
-<th>Unidad</th>
-<th>2015</th>
-<th>2019</th>
-<th>2025</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Streams entre canciones</td>
-<td>canción</td>
-<td>0.74</td>
-<td>0.62</td>
-<td>0.66</td>
-</tr>
-<tr class="even">
-<td>Streams entre artistas</td>
-<td>artista</td>
-<td>0.78</td>
-<td>0.66</td>
-<td><strong>0.80</strong></td>
-</tr>
-<tr class="odd">
-<td>Feminicidio, conteo</td>
-<td>entidad</td>
-<td>0.66</td>
-<td>0.47</td>
-<td>0.40</td>
-</tr>
-<tr class="even">
-<td>Feminicidio, tasa</td>
-<td>entidad</td>
-<td>0.54</td>
-<td>0.28</td>
-<td>0.33</td>
-</tr>
-<tr class="odd">
-<td>Violencia familiar, conteo</td>
-<td>entidad</td>
-<td>0.54</td>
-<td>0.41</td>
-<td>0.47</td>
-</tr>
-<tr class="even">
-<td>Violencia familiar, tasa</td>
-<td>entidad</td>
-<td>0.45</td>
-<td>0.34</td>
-<td>0.34</td>
-</tr>
-</tbody>
-</table>
-</div>
-</figure>
-</div>
 <div id="fig-lorenz" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-lorenz-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="img/concentracion_lorenz.png" class="img-fluid figure-img">
+<a href="img/concentracion_lorenz.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figura&nbsp;1: Curvas de Lorenz: streams entre canciones (2019 y 2025) y feminicidio entre entidades en conteo y en tasa (2025). Cuanto más se aleja la curva de la diagonal, más concentrado."><img src="img/concentracion_lorenz.png" class="img-fluid figure-img"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-lorenz-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;1: Curvas de Lorenz: streams entre canciones (2019 y 2025) y feminicidio entre entidades en conteo y en tasa (2025). Cuanto más se aleja la curva de la diagonal, más concentrado.
@@ -377,95 +316,30 @@ Figura&nbsp;1: Curvas de Lorenz: streams entre canciones (2019 y 2025) y feminic
 <div id="fig-gini-anio" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-gini-anio-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="img/concentracion_gini_anio.png" class="img-fluid figure-img">
+<a href="img/concentracion_gini_anio.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figura&nbsp;2: Gini por año de cada variable."><img src="img/concentracion_gini_anio.png" class="img-fluid figure-img"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-gini-anio-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;2: Gini por año de cada variable.
 </figcaption>
 </figure>
 </div>
-<p>En la música, la concentración entre canciones es alta y estable, con un Gini entre 0.59 y 0.66 desde 2016: en cada año, el 10 % de las canciones reúne entre el 37 y el 47 % de los streams (<a href="#fig-lorenz" class="quarto-xref">Figura&nbsp;1</a>). Entre artistas la concentración es mayor y crece en los últimos años, de 0.66 en 2019 a 0.80 en 2025 (<a href="#fig-gini-anio" class="quarto-xref">Figura&nbsp;2</a>), porque cada vez menos artistas reúnen los streams. El valor alto de 2015 se debe a que ese año el chart tiene más canciones con pocas semanas, que suman muchos artistas pequeños. Para P1 esto significa que la proporción misógina del consumo depende cada vez más de lo que canten unos pocos artistas.</p>
-<p>En la violencia, el feminicidio está más concentrado en conteo que en tasa, con 0.40 frente a 0.33 en 2025. Parte de la concentración se debe a que los estados grandes tienen más casos, no más riesgo, y por eso P2 usa tasas. La caída del Gini entre 2015 y 2019 hay que leerla con cuidado: en 2015 varios estados aparecían con cero feminicidios porque todavía no registraban el delito, lo que infla la desigualdad de ese año; la Parte B lo corrige. La tasa de violencia familiar está poco concentrada (0.34) y se mantiene estable desde 2019.</p>
+<p>En la música, la concentración entre canciones es alta y estable: el Gini queda entre 0.59 y 0.66 desde 2016, y en cada año el 10 % de las canciones reúne entre el 37 y el 47 % de los streams (<a href="#fig-lorenz" class="quarto-xref">Figura&nbsp;1</a>). Entre artistas la concentración es mayor y crece en los últimos años, de 0.66 en 2019 a 0.80 en 2025 (<a href="#fig-gini-anio" class="quarto-xref">Figura&nbsp;2</a>), porque cada vez menos artistas reúnen los streams. Los valores altos de 2015, 0.74 entre canciones y 0.78 entre artistas, se deben a que ese año el chart tiene más canciones con pocas semanas, de muchos artistas pequeños. Para P1, esto significa que la proporción misógina del consumo depende cada vez más de lo que canten unos pocos artistas.</p>
+<p>En la violencia, el feminicidio está más concentrado en conteo que en tasa, con 0.40 frente a 0.33 en 2025: parte de la concentración se debe a que los estados grandes tienen más casos, no más riesgo, y por eso P2 usa tasas. En tasa, su Gini baja de 0.54 en 2015 a 0.28 en 2019, pero en 2015 varios estados aparecían con cero porque todavía no registraban el delito, lo que infla la desigualdad de ese año; la <a href="../../entregas/E2_eda_preparacion/preparacion.html#verificacion">Parte B</a> lo corrige. La tasa de violencia familiar está poco concentrada: su Gini baja de 0.45 en 2015 a 0.34 en 2019 y se mantiene ahí hasta 2025.</p>
 </section>
-<section id="entropía-normalizada" class="level2">
-<h2 class="anchored" data-anchor-id="entropía-normalizada">Entropía normalizada</h2>
-<div id="tbl-entropia" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-tbl figure">
-<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-entropia-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tabla&nbsp;2: Entropía normalizada por año. La serie completa está en <code>concentracion_entropia.parquet</code>.
-</figcaption>
-<div aria-describedby="tbl-entropia-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<table class="caption-top table">
-<colgroup>
-<col style="width: 12%">
-<col style="width: 12%">
-<col style="width: 12%">
-<col style="width: 12%">
-<col style="width: 12%">
-<col style="width: 12%">
-<col style="width: 12%">
-<col style="width: 12%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Año</th>
-<th>2015</th>
-<th>2016</th>
-<th>2018</th>
-<th>2020</th>
-<th>2022</th>
-<th>2024</th>
-<th>2025</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Macrogénero de los streams</td>
-<td>0.89</td>
-<td><strong>0.90</strong></td>
-<td>0.82</td>
-<td>0.69</td>
-<td>0.64</td>
-<td>0.56</td>
-<td><strong>0.47</strong></td>
-</tr>
-<tr class="even">
-<td>Parte de los streams con género</td>
-<td>0.85</td>
-<td>0.85</td>
-<td>0.84</td>
-<td>0.84</td>
-<td>0.77</td>
-<td>0.59</td>
-<td>0.54</td>
-</tr>
-<tr class="odd">
-<td>Tipo de violencia de las carpetas</td>
-<td>0.69</td>
-<td>0.70</td>
-<td>0.71</td>
-<td>0.71</td>
-<td>0.72</td>
-<td>0.72</td>
-<td>0.72</td>
-</tr>
-</tbody>
-</table>
-</div>
-</figure>
-</div>
+<section id="entropia" class="level2">
+<h2 class="anchored" data-anchor-id="entropia">Entropía normalizada</h2>
 <div id="fig-entropia" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-entropia-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="img/concentracion_entropia_anio.png" class="img-fluid figure-img">
+<a href="img/concentracion_entropia_anio.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figura&nbsp;3: Entropía normalizada por año del macrogénero y del tipo de violencia."><img src="img/concentracion_entropia_anio.png" class="img-fluid figure-img"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-entropia-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;3: Entropía normalizada por año del macrogénero y del tipo de violencia.
 </figcaption>
 </figure>
 </div>
-<p>La entropía del macrogénero baja de 0.90 en 2016, cuando el consumo se repartía entre muchos géneros, a 0.47 en 2025, cuando el regional mexicano llegó al 71 % de los streams con género (<a href="#fig-entropia" class="quarto-xref">Figura&nbsp;3</a>). En medio hubo otra ola: el urbano latino llegó al 54 % en 2020 y después cedió su lugar. El consumo se volvió mucho menos diverso, lo que importa para P1 y P3. Hay que leerlo con una precaución: la parte de los streams con género baja de 85 % en los primeros años a 54 % en 2025, porque muchos artistas recientes de regional mexicano no tienen etiquetas en MusicBrainz, así que el peso real de ese género en 2025 probablemente es todavía mayor.</p>
-<p>La mezcla de tipos de violencia casi no cambia, de 0.69 a 0.72, aunque el volumen se haya duplicado: los tipos crecen juntos, y para P4 eso permite usar una sola distribución oficial. Entre estados sí hay diferencias: en 2025 la entropía va de ~0.57–0.58 en Morelos, Nuevo León y la Ciudad de México, donde la violencia familiar es más del 70 % de las carpetas, a ~0.81–0.82 en Campeche y Yucatán y ~0.86 en Tlaxcala, donde ningún tipo pasa del 44 %. La violencia familiar es el tipo predominante en 25 estados, la física en 6 y la sexual en uno (Chiapas).</p>
+<p>La entropía del macrogénero baja de 0.90 en 2016, cuando el consumo se repartía entre muchos géneros, a 0.69 en 2020 y 0.47 en 2025, cuando el regional mexicano llegó al 71 % de los streams con género (<a href="#fig-entropia" class="quarto-xref">Figura&nbsp;3</a>). En medio hubo otra ola: el urbano latino llegó al 54 % en 2020 y después cedió su lugar. El consumo se volvió mucho menos diverso, lo que importa para P1 y P3. Hay una precaución: la parte de los streams con género baja de 85 % en los primeros años a 54 % en 2025, porque muchos artistas recientes de regional mexicano no tienen etiquetas en MusicBrainz, así que el peso real de ese género en 2025 probablemente es todavía mayor.</p>
+<p>La mezcla de tipos de violencia casi no cambia, de 0.69 en 2015 a 0.72 desde 2022, aunque el volumen se duplicó: los tipos crecen juntos, y para P4 eso permite usar una sola distribución oficial. Entre estados sí hay diferencias. En 2025 la entropía va de unos 0.57 en Morelos, Nuevo León y la Ciudad de México, donde la violencia familiar es más del 70 % de las carpetas, a unos 0.82 en Campeche y Yucatán y 0.86 en Tlaxcala, donde ningún tipo pasa del 44 %.</p>
 
 
 </section>
@@ -905,6 +779,38 @@ document.addEventListener("DOMContentLoaded", function () {
     </div>
   </div>
 </footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
 
 
 

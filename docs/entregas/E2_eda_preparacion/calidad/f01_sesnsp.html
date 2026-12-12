@@ -41,10 +41,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-5db7610fca3ea74ceab0226f71e3f166.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-ca0495cbf0b9bce0b7b33bf2b9083a47.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-6a0cbc7f6a8233d814b7099f353eb51f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -292,98 +292,16 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>La incidencia delictiva del fuero común, por entidad, delito y mes, es la fuente principal de violencia para P2 y P4.</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Tabla</th>
-<th>Filas</th>
-<th>Columnas leídas</th>
-<th>Llave natural</th>
-<th>Filas idénticas</th>
-<th>Llaves repetidas</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>stg_sesnsp_delitos</code></td>
-<td>34,496</td>
-<td>19</td>
-<td>año, entidad, bien jurídico, tipo, subtipo y modalidad</td>
-<td>0</td>
-<td>0</td>
-</tr>
-<tr class="even">
-<td><code>stg_sesnsp_victimas</code></td>
-<td>80,960</td>
-<td>21</td>
-<td>la misma, más sexo y rango de edad</td>
-<td>0</td>
-<td>0</td>
-</tr>
-</tbody>
-</table>
+<p>La incidencia delictiva del fuero común, por entidad, delito y mes, es la fuente principal de violencia para P2 y P4. En staging son dos tablas: <code>stg_sesnsp_delitos</code>, con 34,496 filas y 19 columnas leídas, y <code>stg_sesnsp_victimas</code>, con 80,960 filas y 21 columnas. La llave natural es el año, la entidad y la jerarquía del delito, más el sexo y el rango de edad en víctimas, y ninguna de las dos tiene filas idénticas ni llaves repetidas.</p>
 <section id="qué-encontramos" class="level2">
 <h2 class="anchored" data-anchor-id="qué-encontramos">Qué encontramos</h2>
-<p>Las dos tablas cubren de 2015 a 2025, sin duplicados, y sus 32 claves de entidad están completas. Unimos todas las fuentes por la clave INEGI y mostramos los nombres oficiales de las entidades. La modalidad “No especificado” aparece en el 5.1 % de las filas de carpetas y en el 13.5 % de las de víctimas, pero es una categoría válida del delito y no un faltante. En el archivo de víctimas, el 13.9 % de las filas tiene sexo “No identificado”, lo que equivale al 11.3 % de las víctimas de los delitos que analizamos, y el 10.2 % de las mujeres víctimas no tiene edad. Ese archivo además no cubre todos los delitos: trae homicidio, feminicidio y lesiones, pero de los delitos sexuales y la violencia familiar solo hay carpetas. Por último, ocho estados empiezan la serie de feminicidio en cero: Aguascalientes hasta 2018-04, Baja California Sur hasta 2019-10, Chihuahua hasta 2017-11, Nayarit hasta 2017-06, Quintana Roo hasta 2017-03, Hidalgo y Zacatecas hasta 2016-02 y Tamaulipas hasta 2016-03.</p>
+<p>Las dos tablas cubren de 2015 a 2025 y sus 32 claves de entidad están completas. La modalidad “No especificado” aparece en el 5.1 % de las filas de carpetas y en el 13.5 % de las de víctimas, pero es una categoría válida del delito y no un faltante. En el archivo de víctimas, el 13.9 % de las filas tiene sexo “No identificado”, que equivale al 11.3 % de las víctimas de los delitos que analizamos, y el 10.2 % de las mujeres víctimas no tiene edad. Ese archivo además no cubre todos los delitos: trae homicidio, feminicidio y lesiones, pero de los delitos sexuales y la violencia familiar solo hay carpetas. Por último, ocho estados empiezan la serie de feminicidio en cero: Aguascalientes hasta 2018-04, Baja California Sur hasta 2019-10, Chihuahua hasta 2017-11, Nayarit hasta 2017-06, Quintana Roo hasta 2017-03, Hidalgo y Zacatecas hasta 2016-02 y Tamaulipas hasta 2016-03.</p>
 </section>
 <section id="qué-decidimos" class="level2">
 <h2 class="anchored" data-anchor-id="qué-decidimos">Qué decidimos</h2>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Problema</th>
-<th>Cuánto afecta</th>
-<th>Qué decidimos y por qué</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Delitos sin tipo de la LGAMVLV, como robo o fraude</td>
-<td>325,248 de 413,952 filas (78.6 %)</td>
-<td>Los excluimos, porque no responden P2; el mapeo de E1 conserva 12 subtipos.</td>
-</tr>
-<tr class="even">
-<td>Delitos sin archivo de víctimas</td>
-<td>38,016 de 88,704 filas</td>
-<td>Dejamos las víctimas vacías, porque es un faltante estructural y no un cero.</td>
-</tr>
-<tr class="odd">
-<td>Víctimas de sexo no identificado</td>
-<td>11.3 % de las víctimas</td>
-<td>No las asignamos a ningún sexo, porque repartirlas inventaría víctimas; el conteo de mujeres es un mínimo.</td>
-</tr>
-<tr class="even">
-<td>Mujeres sin edad</td>
-<td>10.2 %</td>
-<td>No imputamos la edad, porque su ausencia depende de la fiscalía de cada estado.</td>
-</tr>
-<tr class="odd">
-<td>Feminicidio en cero antes de que se registrara</td>
-<td>900 de 16,896 celdas (5.3 %)</td>
-<td>Convertimos esos ceros en faltantes, porque la fiscalía aún no clasificaba el delito.</td>
-</tr>
-<tr class="even">
-<td>Meses atípicos</td>
-<td>320 dentro de su estado y 625 entre estados</td>
-<td>Los conservamos, porque son picos reales de denuncias y forman parte del fenómeno de P2.</td>
-</tr>
-</tbody>
-</table>
-<p>Las cifras se reproducen desde <code>pipeline/</code> con <code>python -m src.eda.inspeccion</code> y <code>python -m src.cleaning.limpieza</code>.</p>
+<p>Excluimos los delitos sin tipo de violencia de la LGAMVLV, como robo o fraude, que son 325,248 de 413,952 filas (78.6 %), porque no responden P2; el mapeo de E1 conserva 12 subtipos. En las 38,016 de 88,704 filas de delitos sin archivo de víctimas dejamos las víctimas vacías, porque es un faltante estructural y no un cero.</p>
+<p>No asignamos a ningún sexo a las víctimas sin sexo identificado ni imputamos la edad de las mujeres que no la tienen: repartirlas inventaría víctimas, y la ausencia de edad depende de la fiscalía de cada estado. Por eso el conteo de mujeres y el de niñas son mínimos.</p>
+<p>Los ceros de feminicidio anteriores al primer registro, 900 de 16,896 celdas (5.3 %), pasan a faltantes, porque la fiscalía aún no clasificaba el delito. Los meses atípicos, 320 dentro de su estado y 625 entre estados, se conservan, porque son picos reales de denuncias y forman parte del fenómeno de P2.</p>
 <p><a href="../../../entregas/E2_eda_preparacion/calidad.html">← Volver a calidad por fuente</a></p>
 
 

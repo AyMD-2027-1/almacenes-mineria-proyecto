@@ -41,10 +41,13 @@ ul.task-list li input[type="checkbox"] {
 <script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-5db7610fca3ea74ceab0226f71e3f166.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-ca0495cbf0b9bce0b7b33bf2b9083a47.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-6a0cbc7f6a8233d814b7099f353eb51f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -267,17 +270,23 @@ ul.task-list li input[type="checkbox"] {
   <ul>
   <li><a href="#calidad-y-tratamiento-del-ruido" id="toc-calidad-y-tratamiento-del-ruido" class="nav-link active" data-scroll-target="#calidad-y-tratamiento-del-ruido">Calidad y tratamiento del ruido</a>
   <ul class="collapse">
+  <li><a href="#valores-faltantes" id="toc-valores-faltantes" class="nav-link" data-scroll-target="#valores-faltantes">Valores faltantes</a></li>
+  <li><a href="#duplicados" id="toc-duplicados" class="nav-link" data-scroll-target="#duplicados">Duplicados</a></li>
+  <li><a href="#atípicos" id="toc-atípicos" class="nav-link" data-scroll-target="#atípicos">Atípicos</a></li>
+  <li><a href="#categorías-inconsistentes" id="toc-categorías-inconsistentes" class="nav-link" data-scroll-target="#categorías-inconsistentes">Categorías inconsistentes</a></li>
+  <li><a href="#tipos-unidades-y-rangos" id="toc-tipos-unidades-y-rangos" class="nav-link" data-scroll-target="#tipos-unidades-y-rangos">Tipos, unidades y rangos</a></li>
+  <li><a href="#llaves-que-no-coinciden" id="toc-llaves-que-no-coinciden" class="nav-link" data-scroll-target="#llaves-que-no-coinciden">Llaves que no coinciden</a></li>
   <li><a href="#registro-de-limpieza" id="toc-registro-de-limpieza" class="nav-link" data-scroll-target="#registro-de-limpieza">Registro de limpieza</a></li>
   </ul></li>
   <li><a href="#reducción-de-dimensionalidad" id="toc-reducción-de-dimensionalidad" class="nav-link" data-scroll-target="#reducción-de-dimensionalidad">Reducción de dimensionalidad</a>
   <ul class="collapse">
-  <li><a href="#chi-cuadrada-con-v-de-cramér" id="toc-chi-cuadrada-con-v-de-cramér" class="nav-link" data-scroll-target="#chi-cuadrada-con-v-de-cramér">Chi-cuadrada con V de Cramér</a></li>
+  <li><a href="#chi-cuadrada" id="toc-chi-cuadrada" class="nav-link" data-scroll-target="#chi-cuadrada">Chi-cuadrada con V de Cramér</a></li>
   <li><a href="#correlación" id="toc-correlación" class="nav-link" data-scroll-target="#correlación">Correlación</a></li>
   <li><a href="#pca" id="toc-pca" class="nav-link" data-scroll-target="#pca">PCA</a></li>
   <li><a href="#tabla-de-decisión-por-variable" id="toc-tabla-de-decisión-por-variable" class="nav-link" data-scroll-target="#tabla-de-decisión-por-variable">Tabla de decisión por variable</a></li>
   </ul></li>
   <li><a href="#muestreo" id="toc-muestreo" class="nav-link" data-scroll-target="#muestreo">Muestreo</a></li>
-  <li><a href="#verificación-antes-contra-después" id="toc-verificación-antes-contra-después" class="nav-link" data-scroll-target="#verificación-antes-contra-después">Verificación: antes contra después</a></li>
+  <li><a href="#verificacion" id="toc-verificacion" class="nav-link" data-scroll-target="#verificacion">Verificación: antes contra después</a></li>
   </ul>
 </nav>
     </div>
@@ -303,923 +312,498 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>La preparación parte de lo que encontró el <a href="../../entregas/E2_eda_preparacion/eda.html">análisis exploratorio</a>. Cada tratamiento se diagnosticó primero, se aplicó con una regla declarada en <code>pipeline/config.yaml</code> o en el código, y quedó en el <strong>registro de limpieza</strong> con su conteo y su justificación. El pipeline lo vuelve a escribir en cada corrida (<code>pipeline/logs/registro_limpieza.csv</code>).</p>
+<p>La preparación parte de lo que encontró el <a href="../../entregas/E2_eda_preparacion/eda.html">análisis exploratorio</a>. Cada tratamiento se diagnosticó primero, se aplicó con una regla declarada en <code>pipeline/config.yaml</code> o en el código y quedó en el registro de limpieza con su conteo, que el pipeline vuelve a escribir en cada corrida (<code>pipeline/logs/registro_limpieza.csv</code>). El detalle de cada fuente está en <a href="../../entregas/E2_eda_preparacion/calidad.html">Calidad por fuente</a>.</p>
 <section id="calidad-y-tratamiento-del-ruido" class="level2">
 <h2 class="anchored" data-anchor-id="calidad-y-tratamiento-del-ruido">Calidad y tratamiento del ruido</h2>
-<p>La tabla resume los problemas por tipo, en el orden que propone la entrega. El detalle de cada fuente está en <a href="../../entregas/E2_eda_preparacion/calidad.html">Calidad por fuente</a>.</p>
-<div id="tbl-calidad" class="quarto-float quarto-figure quarto-figure-center anchored">
+<section id="valores-faltantes" class="level3">
+<h3 class="anchored" data-anchor-id="valores-faltantes">Valores faltantes</h3>
+<p>El SESNSP no reporta víctimas de delitos sexuales ni de violencia familiar (38,016 filas), el 11.3 % de las víctimas no tiene sexo y el 10.2 % de las mujeres no tiene edad. En el RNPDNO, el 70 % de las mujeres no tiene fecha o entidad y la fuente termina en agosto de 2023, y cada indicador de contexto existe solo en sus años de medición. Distinguimos los ceros estructurales, cuando la fuente no mide el dato, de los faltantes, cuando el dato existe pero no se conoce. No imputamos víctimas, sexo ni edad, porque eso inventaría personas, y no rellenamos con cero los meses sin RNPDNO. En el contexto interpolamos entre mediciones y repetimos la más cercana en los extremos, porque esos indicadores cambian despacio; la ENDIREH queda vacía fuera de 2016 y 2021.</p>
+<p>El caso contrario son los ceros que en realidad faltan: ocho estados empiezan la serie de feminicidio con 12 meses o más en cero, 900 celdas en total. Los convertimos en faltantes, porque la fiscalía todavía no clasificaba el delito y un cero diría que no hubo feminicidios.</p>
+</section>
+<section id="duplicados" class="level3">
+<h3 class="anchored" data-anchor-id="duplicados">Duplicados</h3>
+<p>No hay llaves repetidas en las fuentes que tienen llave, pero hay filas idénticas en el RNPDNO (4,354) y en la ENDUTIH (1,146). Las conservamos, porque ninguna de las dos fuentes trae un identificador de persona, y en el RNPDNO casi todas esas filas están testadas: son personas distintas que se ven iguales. En MiSonGyny, una canción aparece repetida con etiquetas distintas y el corpus no dice cuál es la correcta; usamos la del primer <code>id</code> en orden alfabético para que el resultado no cambie entre corridas.</p>
+</section>
+<section id="atípicos" class="level3">
+<h3 class="anchored" data-anchor-id="atípicos">Atípicos</h3>
+<p>Hay 1,946 meses de streams fuera de las cercas de Tukey, 320 meses de violencia atípicos dentro de su estado (puntaje z robusto mayor a 3.5 en valor absoluto) y 625 fuera de las cercas entre estados. Los conservamos, porque los éxitos y los picos de denuncias son el fenómeno de P1 y P2, y para que no dominen los cálculos comparamos los streams en escala logarítmica, donde solo quedan 806 fuera de las cercas, y la violencia en tasas. Las 7 edades del RNPDNO mayores a 110 años pasan a faltantes, porque una edad de 1,832 años es un error de captura.</p>
+</section>
+<section id="categorías-inconsistentes" class="level3">
+<h3 class="anchored" data-anchor-id="categorías-inconsistentes">Categorías inconsistentes</h3>
+<p>Los nombres de entidad cambian entre fuentes, como ESTADO DE MEXICO, VERACRUZ o DISTRITO FEDERAL, así que unimos las entidades por la clave INEGI con una tabla de equivalencias, sin perder filas, y mostramos los 32 nombres oficiales. Excluimos los 325,248 registros de delitos fuera del mapeo de la LGAMVLV de E1, porque no responden P1–P4.</p>
+</section>
+<section id="tipos-unidades-y-rangos" class="level3">
+<h3 class="anchored" data-anchor-id="tipos-unidades-y-rangos">Tipos, unidades y rangos</h3>
+<p>Todo llega como texto, las celdas de Kworb mezclan posición y streams, y las semanas cruzan de un mes a otro. Convertimos los tipos, separamos la celda y repartimos cada semana entre meses según sus días, lo que conserva exacta la suma de streams.</p>
+</section>
+<section id="llaves-que-no-coinciden" class="level3">
+<h3 class="anchored" data-anchor-id="llaves-que-no-coinciden">Llaves que no coinciden</h3>
+<p>De las 5,177 canciones, 4,795 no están en MiSonGyny, y les dejamos <code>es_misogina</code> vacío porque solo usamos la etiqueta humana. En MusicBrainz, 257 de 1,232 búsquedas devolvieron a otro artista, como Young Miko, que devuelve a Neil Young; descartamos su género, porque un género equivocado es peor que ninguno. La fila <code>MX-X01~</code> de Natural Earth no es un estado y la eliminamos.</p>
+</section>
+<section id="registro-de-limpieza" class="level3">
+<h3 class="anchored" data-anchor-id="registro-de-limpieza">Registro de limpieza</h3>
+<p>La <a href="#tbl-registro" class="quarto-xref">Tabla&nbsp;1</a> resume el registro que escribe el pipeline, y se reproduce con <code>python run_pipeline.py --solo limpieza</code>. Su columna de justificación, que aquí se omite, repite las razones de los apartados anteriores.</p>
+<div id="tbl-registro" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
-<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-calidad-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tabla&nbsp;1: Calidad de los datos y tratamiento por tipo de problema
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-registro-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabla&nbsp;1: Registro de limpieza que escribe el pipeline
 </figcaption>
-<div aria-describedby="tbl-calidad-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div aria-describedby="tbl-registro-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
 </colgroup>
 <thead>
 <tr class="header">
+<th>Tabla y variable</th>
 <th>Problema</th>
-<th>Qué encontramos</th>
-<th>Qué decidimos y por qué</th>
+<th>Afectadas / total</th>
+<th>Decisión</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Valores faltantes</td>
-<td>El SESNSP no reporta víctimas de delitos sexuales ni de violencia familiar (38,016 filas), el 11.3 % de las víctimas no tiene sexo y el 10.2 % de las mujeres no tiene edad. En el RNPDNO, el 70 % de las mujeres no tiene fecha o entidad y la fuente termina en agosto de 2023. Cada indicador de contexto existe solo en sus años de medición.</td>
-<td>Distinguimos los ceros estructurales, cuando la fuente no mide el dato, de los faltantes, cuando el dato existe pero no se conoce. No imputamos víctimas, sexo ni edad porque eso inventaría personas, y no rellenamos con cero los meses sin RNPDNO. En el contexto interpolamos entre mediciones y repetimos la más cercana en los extremos, porque esos indicadores cambian despacio; la ENDIREH queda vacía fuera de 2016 y 2021.</td>
+<td>analitico_consumo.streams</td>
+<td>canción y mes con 0 streams (celdas <code>--</code> de Kworb)</td>
+<td>37,941 / 69,982</td>
+<td>eliminar la fila</td>
 </tr>
 <tr class="even">
-<td>Ceros que en realidad faltan</td>
-<td>Ocho estados empiezan la serie de feminicidio con 12 meses o más en cero (900 celdas).</td>
-<td>Convertimos esos ceros en faltantes, porque la fiscalía todavía no clasificaba el delito y un cero diría que no hubo feminicidios.</td>
+<td>analitico_consumo.macrogenero</td>
+<td>artista sin género en MusicBrainz</td>
+<td>7,638 / 32,041</td>
+<td>dejar como categoría “sin etiqueta”</td>
 </tr>
 <tr class="odd">
-<td>Duplicados</td>
-<td>No hay llaves repetidas en las fuentes que tienen llave. Hay filas idénticas en el RNPDNO (4,354) y en la ENDUTIH (1,146).</td>
-<td>Las conservamos. Ninguna de las dos fuentes trae un identificador de persona, y en el RNPDNO casi todas esas filas están testadas: son personas distintas que se ven iguales.</td>
+<td>analitico_consumo.streams</td>
+<td>fuera de las cercas de Tukey</td>
+<td>1,946 / 32,041</td>
+<td>conservar y usar log10 en las comparaciones</td>
 </tr>
 <tr class="even">
-<td>Atípicos</td>
-<td>Hay 1,946 meses de streams fuera de las cercas de Tukey, 320 meses de violencia atípicos dentro de su estado (|z robusto| &gt; 3.5) y 625 fuera de las cercas entre estados. El RNPDNO tiene 7 edades mayores a 110 años.</td>
-<td>Conservamos los atípicos de streams y de violencia, porque los éxitos y los picos de denuncias son el fenómeno de P1 y P2; comparamos los streams en escala logarítmica y la violencia en tasas. Las edades imposibles pasan a faltantes, porque una edad de 1,832 años es un error de captura.</td>
+<td>analitico_violencia.tipo_lgamvlv</td>
+<td>delito sin tipo de violencia de la LGAMVLV</td>
+<td>325,248 / 413,952</td>
+<td>excluir</td>
 </tr>
 <tr class="odd">
-<td>Categorías inconsistentes</td>
-<td>Los nombres de entidad cambian entre fuentes (ESTADO DE MEXICO, VERACRUZ, DISTRITO FEDERAL), 325,248 filas son delitos sin relación con la violencia de género y el encabezado de MiSonGyny se cargó como dato.</td>
-<td>Unimos las entidades por la clave INEGI con una tabla de equivalencias, sin perder filas, y mostramos los 32 nombres oficiales; excluimos los delitos fuera del mapeo de la LGAMVLV de E1, porque no responden P1–P4, y eliminamos el encabezado.</td>
+<td>analitico_violencia.victimas_mujeres</td>
+<td>delito que el SESNSP no reporta por víctima</td>
+<td>38,016 / 88,704</td>
+<td>dejar nulo</td>
 </tr>
 <tr class="even">
-<td>Tipos, unidades y rangos</td>
-<td>Todo llega como texto, las celdas de Kworb mezclan posición y streams, y las semanas cruzan de un mes a otro.</td>
-<td>Convertimos los tipos, separamos la celda y repartimos cada semana entre meses según sus días, lo que conserva exacta la suma de streams.</td>
+<td>stg_sesnsp_victimas.sexo</td>
+<td>víctimas con sexo no identificado</td>
+<td>251,413 / 2,216,675</td>
+<td>no asignarlas a mujeres ni a hombres</td>
 </tr>
 <tr class="odd">
-<td>Llaves que no coinciden</td>
-<td>4,795 de 5,177 canciones no están en MiSonGyny, 257 de 1,232 búsquedas de MusicBrainz devolvieron a otro artista (por ejemplo, Young Miko devuelve a Neil Young) y la fila <code>MX-X01~</code> de Natural Earth no es un estado.</td>
-<td>Dejamos <code>es_misogina</code> vacío, porque solo usamos la etiqueta humana; descartamos el género de esos 257 artistas, porque un género equivocado es peor que ninguno, y eliminamos la fila.</td>
+<td>stg_sesnsp_victimas.rango_de_edad</td>
+<td>mujeres víctimas sin edad especificada</td>
+<td>77,637 / 763,007</td>
+<td>no imputar</td>
+</tr>
+<tr class="even">
+<td>analitico_violencia.carpetas (feminicidio)</td>
+<td>estados que empiezan la serie con 12 meses o más en cero</td>
+<td>900 / 16,896</td>
+<td>volver nulo, no cero</td>
+</tr>
+<tr class="odd">
+<td>analitico_violencia, tasa mensual</td>
+<td>mes atípico dentro de la serie de su estado</td>
+<td>320 / 20,895</td>
+<td>conservar</td>
+</tr>
+<tr class="even">
+<td>analitico_violencia, tasa mensual</td>
+<td>fuera de las cercas de Tukey entre estados</td>
+<td>625 / 20,895</td>
+<td>conservar y analizar en tasas</td>
+</tr>
+<tr class="odd">
+<td>stg_rnpdno.fila</td>
+<td>registros idénticos en las 8 columnas</td>
+<td>4,354 / 116,945</td>
+<td>conservar</td>
+</tr>
+<tr class="even">
+<td>stg_rnpdno.edad</td>
+<td>edad mayor a 110 años</td>
+<td>7 / 116,945</td>
+<td>volver nula</td>
+</tr>
+<tr class="odd">
+<td>stg_rnpdno.sexo, entidad</td>
+<td>datos testados con la leyenda ELIMINADO</td>
+<td>37,460 / 116,945</td>
+<td>excluir del conteo de mujeres</td>
+</tr>
+<tr class="even">
+<td>stg_rnpdno.fecha_de_desaparicion</td>
+<td>mujeres sin fecha válida o sin entidad</td>
+<td>13,151 / 18,770</td>
+<td>excluir y reportar como límite</td>
+</tr>
+<tr class="odd">
+<td>analitico_violencia.victimas_mujeres (RNPDNO)</td>
+<td>la fuente termina en 2023-08</td>
+<td>28 / 132 meses</td>
+<td>dejar sin filas, no rellenar con cero</td>
+</tr>
+<tr class="even">
+<td>stg_misongyny.fila</td>
+<td>la fila de encabezados se cargó como dato</td>
+<td>1 / 4,913</td>
+<td>eliminar</td>
+</tr>
+<tr class="odd">
+<td>stg_misongyny.label</td>
+<td>canciones de prueba con la etiqueta en otro archivo</td>
+<td>820 / 4,092</td>
+<td>unir por id con TEST_LABELS</td>
+</tr>
+<tr class="even">
+<td>stg_misongyny.label</td>
+<td>canción repetida con etiquetas distintas</td>
+<td>1 / 4,092</td>
+<td>usar la del primer id en orden alfabético</td>
+</tr>
+<tr class="odd">
+<td>dim_cancion.es_misogina</td>
+<td>canción del chart que no está en MiSonGyny</td>
+<td>4,795 / 5,177</td>
+<td>dejar nulo</td>
+</tr>
+<tr class="even">
+<td>analitico_contexto.pct_viviendas_internet</td>
+<td>solo se mide en 2020</td>
+<td>320 / 352</td>
+<td>interpolar y repetir la medición más cercana</td>
+</tr>
+<tr class="odd">
+<td>analitico_contexto.usuarios_internet y pct_usuarios_internet</td>
+<td>falta 2019</td>
+<td>32 / 352</td>
+<td>interpolar</td>
+</tr>
+<tr class="even">
+<td>analitico_contexto.pct_pobreza</td>
+<td>solo se mide en 2016, 2018, 2020 y 2022</td>
+<td>224 / 352</td>
+<td>interpolar y repetir la medición más cercana</td>
+</tr>
+<tr class="odd">
+<td>analitico_contexto.indice_impunidad</td>
+<td>solo se mide en 2023</td>
+<td>230 / 352</td>
+<td>repetir 2023; 9 entidades quedan nulas</td>
+</tr>
+<tr class="even">
+<td>analitico_contexto.prevalencia_*</td>
+<td>la ENDIREH solo se levanta en 2016 y 2021</td>
+<td>1,440 / 1,760</td>
+<td>dejar nulo fuera de esos años</td>
+</tr>
+<tr class="odd">
+<td>stg_naturalearth_mx.iso_3166_2</td>
+<td>fila que no es una entidad (<code>MX-X01~</code>)</td>
+<td>1 / 33</td>
+<td>eliminar</td>
 </tr>
 </tbody>
 </table>
 </div>
 </figure>
 </div>
-<section id="registro-de-limpieza" class="level3">
-<h3 class="anchored" data-anchor-id="registro-de-limpieza">Registro de limpieza</h3>
-<p>La tabla siguiente es el registro tal como lo escribe el pipeline; se reproduce con <code>python run_pipeline.py --solo limpieza</code>.</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Tabla.variable</th>
-<th>Problema</th>
-<th>Afectadas</th>
-<th>Total</th>
-<th>%</th>
-<th>Decisión</th>
-<th>Justificación</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>analitico_consumo.streams</td>
-<td>canción y mes con 0 streams (celdas – de Kworb)</td>
-<td>37,941</td>
-<td>69,982</td>
-<td>54.22</td>
-<td>eliminar la fila</td>
-<td>es un cero estructural: la canción estaba fuera del chart; el hecho de consumo solo guarda lo que se escuchó</td>
-</tr>
-<tr class="even">
-<td>analitico_consumo.macrogenero</td>
-<td>artista sin género en MusicBrainz</td>
-<td>7,638</td>
-<td>32,041</td>
-<td>23.84</td>
-<td>dejar como categoría ‘sin etiqueta’</td>
-<td>son 30% de los streams; asignarles un género inventaría la composición que mide P1</td>
-</tr>
-<tr class="odd">
-<td>analitico_consumo.streams</td>
-<td>fuera de las cercas de Tukey (1.5·IQR)</td>
-<td>1,946</td>
-<td>32,041</td>
-<td>6.07</td>
-<td>conservar y usar log10 en las comparaciones</td>
-<td>son los éxitos del año, el centro de P1; en escala log solo quedan 806 fuera de las cercas</td>
-</tr>
-<tr class="even">
-<td>analitico_violencia.tipo_lgamvlv</td>
-<td>delito sin tipo de violencia de la LGAMVLV</td>
-<td>325,248</td>
-<td>413,952</td>
-<td>78.57</td>
-<td>excluir</td>
-<td>son delitos como robo o fraude que no responden P2; el mapeo de E1 conserva 12 subtipos</td>
-</tr>
-<tr class="odd">
-<td>analitico_violencia.victimas_mujeres</td>
-<td>delito que el SESNSP no reporta por víctima</td>
-<td>38,016</td>
-<td>88,704</td>
-<td>42.86</td>
-<td>dejar nulo</td>
-<td>es un faltante estructural: el archivo de víctimas del SESNSP no cubre delitos sexuales ni violencia familiar, solo carpetas; no es un cero</td>
-</tr>
-<tr class="even">
-<td>stg_sesnsp_victimas.sexo</td>
-<td>víctimas con sexo no identificado</td>
-<td>251,413</td>
-<td>2,216,675</td>
-<td>11.34</td>
-<td>no asignarlas a mujeres ni a hombres</td>
-<td>repartirlas inventaría víctimas; el conteo de mujeres es un mínimo y así se aclara en decisiones</td>
-</tr>
-<tr class="odd">
-<td>stg_sesnsp_victimas.rango_de_edad</td>
-<td>mujeres víctimas sin edad especificada</td>
-<td>77,637</td>
-<td>763,007</td>
-<td>10.18</td>
-<td>no imputar; victimas_mujeres_menores es un mínimo</td>
-<td>la falta de edad depende de la fiscalía de cada estado, así que imputarla movería las diferencias entre estados</td>
-</tr>
-<tr class="even">
-<td>analitico_violencia.carpetas (feminicidio)</td>
-<td>estados que empiezan la serie con 12 meses o más en cero</td>
-<td>900</td>
-<td>16,896</td>
-<td>5.33</td>
-<td>volver nulo, no cero</td>
-<td>la fiscalía todavía no clasificaba el delito como feminicidio, no es que no hubiera; se anulan los meses anteriores al primer registro, en cada una de las 4 modalidades. Primer registro: Aguascalientes desde 2018-04, Baja California Sur desde 2019-10, Chihuahua desde 2017-11, Hidalgo desde 2016-02, Nayarit desde 2017-06, Quintana Roo desde 2017-03, Tamaulipas desde 2016-03, Zacatecas desde 2016-02</td>
-</tr>
-<tr class="odd">
-<td>analitico_violencia.tasa mensual por entidad</td>
-<td>mes atípico dentro de la serie de su estado (|z robusto| &gt; 3.5)</td>
-<td>320</td>
-<td>20,895</td>
-<td>1.53</td>
-<td>conservar</td>
-<td>son picos reales de denuncias (por ejemplo tras cambios de registro o campañas); quitarlos borraría el fenómeno de P2</td>
-</tr>
-<tr class="even">
-<td>analitico_violencia.tasa mensual por entidad</td>
-<td>fuera de las cercas de Tukey (1.5·IQR) entre estados</td>
-<td>625</td>
-<td>20,895</td>
-<td>2.99</td>
-<td>conservar y analizar en tasas, no en conteos</td>
-<td>son estados con tasas altas de forma sostenida, que es justo la diferencia que P2 quiere ver</td>
-</tr>
-<tr class="odd">
-<td>stg_rnpdno.fila</td>
-<td>registros idénticos en las 8 columnas</td>
-<td>4,354</td>
-<td>116,945</td>
-<td>3.72</td>
-<td>conservar</td>
-<td>son personas distintas que se ven iguales: en staging se quitaron las columnas de nombre para proteger su identidad, no queda un identificador de persona (8 valores distintos en consecutivo_registro) y 3,749 de ellas tienen todos sus datos testados</td>
-</tr>
-<tr class="even">
-<td>stg_rnpdno.edad</td>
-<td>edad mayor a 110 años</td>
-<td>7</td>
-<td>116,945</td>
-<td>0.01</td>
-<td>volver nula</td>
-<td>es un error de captura; el registro se conserva porque la fecha y la entidad sí sirven</td>
-</tr>
-<tr class="odd">
-<td>stg_rnpdno.sexo, entidad</td>
-<td>datos testados con la leyenda ELIMINADO</td>
-<td>37,460</td>
-<td>116,945</td>
-<td>32.03</td>
-<td>excluir del conteo de mujeres</td>
-<td>la fuente los oculta por protección de datos; no se puede saber si son mujeres ni dónde desaparecieron</td>
-</tr>
-<tr class="even">
-<td>stg_rnpdno.fecha_de_desaparicion</td>
-<td>mujeres sin fecha válida o sin entidad</td>
-<td>13,151</td>
-<td>18,770</td>
-<td>70.06</td>
-<td>excluir y reportar como límite</td>
-<td>sin mes o sin entidad no se pueden ubicar en el grano; por eso el RNPDNO es solo fuente de contraste para P2</td>
-</tr>
-<tr class="odd">
-<td>analitico_violencia.victimas_mujeres (RNPDNO)</td>
-<td>la fuente termina en 2023-08</td>
-<td>28</td>
-<td>132</td>
-<td>21.21</td>
-<td>dejar sin filas, no rellenar con cero</td>
-<td>son meses que la versión descargada no cubre; un cero diría que no hubo desapariciones</td>
-</tr>
-<tr class="even">
-<td>stg_misongyny.fila</td>
-<td>la fila de encabezados se cargó como dato</td>
-<td>1</td>
-<td>4,913</td>
-<td>0.02</td>
-<td>eliminar</td>
-<td>no es una canción</td>
-</tr>
-<tr class="odd">
-<td>stg_misongyny.label</td>
-<td>canciones de prueba con la etiqueta en otro archivo</td>
-<td>820</td>
-<td>4,092</td>
-<td>20.04</td>
-<td>unir por id con TEST_LABELS</td>
-<td>el corpus publica las respuestas de la partición de prueba por separado</td>
-</tr>
-<tr class="even">
-<td>stg_misongyny.label</td>
-<td>canción repetida en el corpus con etiquetas distintas</td>
-<td>1</td>
-<td>4,092</td>
-<td>0.02</td>
-<td>usar la del primer id en orden alfabético</td>
-<td>el corpus no dice cuál es la correcta; fijar una regla hace que el resultado no cambie entre corridas</td>
-</tr>
-<tr class="odd">
-<td>dim_cancion.es_misogina</td>
-<td>canción del chart que no está en MiSonGyny</td>
-<td>4,795</td>
-<td>5,177</td>
-<td>92.62</td>
-<td>dejar nulo</td>
-<td>solo se usa la etiqueta humana del corpus; las clasificadas suman 12% de los streams y 280 títulos iguales de otro artista no se emparejaron</td>
-</tr>
-<tr class="even">
-<td>analitico_contexto.pct_viviendas_internet</td>
-<td>solo se mide en 2020</td>
-<td>320</td>
-<td>352</td>
-<td>90.91</td>
-<td>interpolar entre mediciones y repetir la más cercana en los extremos</td>
-<td>cambian despacio de un año a otro y la dimensión de contexto necesita un valor por año</td>
-</tr>
-<tr class="odd">
-<td>analitico_contexto.usuarios_internet</td>
-<td>solo se mide en 2015, 2016, 2017, 2018, 2020, 2021, 2022, 2023, 2024, 2025</td>
-<td>32</td>
-<td>352</td>
-<td>9.09</td>
-<td>interpolar entre mediciones y repetir la más cercana en los extremos</td>
-<td>cambian despacio de un año a otro y la dimensión de contexto necesita un valor por año</td>
-</tr>
-<tr class="even">
-<td>analitico_contexto.pct_usuarios_internet</td>
-<td>solo se mide en 2015, 2016, 2017, 2018, 2020, 2021, 2022, 2023, 2024, 2025</td>
-<td>32</td>
-<td>352</td>
-<td>9.09</td>
-<td>interpolar entre mediciones y repetir la más cercana en los extremos</td>
-<td>cambian despacio de un año a otro y la dimensión de contexto necesita un valor por año</td>
-</tr>
-<tr class="odd">
-<td>analitico_contexto.pct_pobreza</td>
-<td>solo se mide en 2016, 2018, 2020, 2022</td>
-<td>224</td>
-<td>352</td>
-<td>63.64</td>
-<td>interpolar entre mediciones y repetir la más cercana en los extremos</td>
-<td>cambian despacio de un año a otro y la dimensión de contexto necesita un valor por año</td>
-</tr>
-<tr class="even">
-<td>analitico_contexto.indice_impunidad</td>
-<td>solo se mide en 2023</td>
-<td>230</td>
-<td>352</td>
-<td>65.34</td>
-<td>interpolar entre mediciones y repetir la más cercana en los extremos</td>
-<td>cambian despacio de un año a otro y la dimensión de contexto necesita un valor por año; 9 entidades sin ninguna medición quedan nulas</td>
-</tr>
-<tr class="odd">
-<td>analitico_contexto.prevalencia_*</td>
-<td>la ENDIREH solo se levanta en 2016, 2021</td>
-<td>1,440</td>
-<td>1,760</td>
-<td>81.82</td>
-<td>dejar nulo fuera de los años de levantamiento</td>
-<td>es una encuesta por levantamiento y E1 la define así; P4 la compara en su año, no como serie</td>
-</tr>
-<tr class="even">
-<td>stg_naturalearth_mx.iso_3166_2</td>
-<td>fila que no es una entidad (clave MX-X01~, sin nombre)</td>
-<td>1</td>
-<td>33</td>
-<td>3.03</td>
-<td>eliminar</td>
-<td>es un polígono menor sin estado asignado en Natural Earth</td>
-</tr>
-</tbody>
-</table>
 </section>
 </section>
 <section id="reducción-de-dimensionalidad" class="level2">
 <h2 class="anchored" data-anchor-id="reducción-de-dimensionalidad">Reducción de dimensionalidad</h2>
 <p>Los criterios están en <code>config.yaml</code>. Una asociación entre categóricas cuenta si su <em>p</em> ajustada por Holm es menor a 0.05 y además su V de Cramér llega a 0.10. Dos variables numéricas son redundantes si su ρ de Spearman llega a 0.85 en valor absoluto, y en ese caso conservamos la más cercana a las preguntas de E0. El PCA busca explicar el 85 % de la varianza.</p>
-<section id="chi-cuadrada-con-v-de-cramér" class="level3">
-<h3 class="anchored" data-anchor-id="chi-cuadrada-con-v-de-cramér">Chi-cuadrada con V de Cramér</h3>
-<div id="tbl-chi2" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-tbl figure">
-<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-chi2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tabla&nbsp;2: Pruebas de independencia. La V de Cramér mide la fuerza de la asociación de 0 (ninguna) a 1 (total). Las categorías raras se agruparon para acercarse a la frecuencia esperada mínima; en las tablas de 2×2 se reporta además la prueba exacta de Fisher. En las pruebas de es_misogina, “resto” y “otros” incluyen 64 canciones sin género, 31 de ellas misóginas.
-</figcaption>
-<div aria-describedby="tbl-chi2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<table class="caption-top table">
-<colgroup>
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Prueba</th>
-<th>n</th>
-<th>V de Cramér</th>
-<th>p (Holm)</th>
-<th>p (Fisher)</th>
-<th>Frecuencia esperada mínima</th>
-<th>¿Asociación relevante?</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>es_misogina × urbano latino o resto</td>
-<td>382</td>
-<td><strong>0.48</strong></td>
-<td>&lt; 0.001</td>
-<td>&lt; 0.001</td>
-<td>61.4</td>
-<td><strong>Sí</strong></td>
-</tr>
-<tr class="even">
-<td>es_misogina × macrogénero (regional, urbano, otros)</td>
-<td>382</td>
-<td><strong>0.50</strong></td>
-<td>&lt; 0.001</td>
-<td>—</td>
-<td>38.9</td>
-<td><strong>Sí</strong></td>
-</tr>
-<tr class="odd">
-<td>es_misogina × país del artista (México u otro)</td>
-<td>304</td>
-<td><strong>0.37</strong></td>
-<td>&lt; 0.001</td>
-<td>&lt; 0.001</td>
-<td>49.4</td>
-<td><strong>Sí</strong></td>
-</tr>
-<tr class="even">
-<td>macrogénero × país del artista</td>
-<td>3,650</td>
-<td><strong>0.55</strong></td>
-<td>&lt; 0.001</td>
-<td>—</td>
-<td>111.3</td>
-<td><strong>Sí</strong></td>
-</tr>
-<tr class="odd">
-<td>tipo de violencia × año</td>
-<td>4,841,209 carpetas</td>
-<td>0.07</td>
-<td>&lt; 0.001</td>
-<td>—</td>
-<td>556.8</td>
-<td>No (efecto despreciable)</td>
-</tr>
-<tr class="even">
-<td>tipo de violencia × entidad (2025)</td>
-<td>511,591 carpetas</td>
-<td><strong>0.20</strong></td>
-<td>&lt; 0.001</td>
-<td>—</td>
-<td>0.2</td>
-<td><strong>Sí</strong></td>
-</tr>
-</tbody>
-</table>
-</div>
-</figure>
-</div>
-<p>Con las 382 canciones etiquetadas, el género se asocia con fuerza a la misoginia: son misóginas 105 de 134 canciones de urbano latino (78 %) y 15 de 85 de regional mexicano (18 %), con V = 0.48 y <em>p</em> &lt; 0.001 aun después de corregir por comparaciones múltiples. Con las 42 canciones de E1 la diferencia no era significativa; el resultado cambió porque ahora hay suficientes casos, no porque cambiara la regla. El país del artista también se asocia con la misoginia (V = 0.37), pero va casi junto con el macrogénero (V = 0.55): entre las etiquetadas, el urbano latino tiene 2 artistas mexicanos de 134 y el regional mexicano 8 extranjeros de 85. Con estos datos no se puede separar el efecto del país del del género, así que sale del análisis y queda como atributo. El tipo de violencia por año es el caso de <em>n</em> enorme: significativo con V = 0.07, sin importancia práctica. En el tipo por entidad la frecuencia esperada mínima es 0.2, pero solo el 3.9 % de las celdas queda por debajo de 5; la regla de Cochran acepta hasta el 20 %, así que la prueba es confiable.</p>
+<section id="chi-cuadrada" class="level3">
+<h3 class="anchored" data-anchor-id="chi-cuadrada">Chi-cuadrada con V de Cramér</h3>
+<p>Para acercarnos a la frecuencia esperada mínima de 5 agrupamos las categorías raras, y en las tablas de 2 × 2 reportamos además la prueba exacta de Fisher. Todas las pruebas dieron <em>p</em> de Holm menor a 0.001:</p>
+<ul>
+<li>La misoginia frente a urbano latino o resto, en 382 canciones, tiene V = 0.48, con frecuencia esperada mínima de 61.4 y <em>p</em> de Fisher menor a 0.001.</li>
+<li>La misoginia frente al macrogénero agrupado en regional, urbano y otros, en 382 canciones, tiene V = 0.50.</li>
+<li>La misoginia frente al país del artista, México u otro, en 304 canciones, tiene V = 0.37.</li>
+<li>El macrogénero frente al país del artista, en 3,650 canciones, tiene V = 0.55.</li>
+<li>El tipo de violencia frente al año, en 4,841,209 carpetas, tiene V = 0.07, por debajo del umbral.</li>
+<li>El tipo de violencia frente a la entidad en 2025, en 511,591 carpetas, tiene V = 0.20.</li>
+</ul>
+<p>En las pruebas de misoginia, el resto y los otros incluyen 64 canciones sin género, 31 de ellas misóginas. Con las 382 canciones etiquetadas, el género se asocia con fuerza a la misoginia: son misóginas 105 de 134 canciones de urbano latino (78 %) y 15 de 85 de regional mexicano (18 %). Con la muestra de E1 la diferencia no era significativa; el resultado cambió porque ahora hay suficientes casos, no porque cambiara la regla.</p>
+<p>El país del artista también se asocia con la misoginia, pero va casi junto con el macrogénero: entre las etiquetadas, el urbano latino tiene 2 artistas mexicanos de 134 y el regional mexicano 8 extranjeros de 85. Con estos datos no se puede separar el efecto del país del del género, así que el país sale del análisis y queda como atributo. El tipo de violencia por año es el caso de <em>n</em> enorme: significativo, pero sin importancia práctica. En el tipo por entidad la frecuencia esperada mínima es 0.2, pero solo el 3.9 % de las celdas queda por debajo de 5, y la regla de Cochran acepta hasta el 20 %, así que la prueba es confiable.</p>
 </section>
 <section id="correlación" class="level3">
 <h3 class="anchored" data-anchor-id="correlación">Correlación</h3>
 <div id="fig-correlacion" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-correlacion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="img/reduccion_correlacion.png" class="img-fluid figure-img">
+<a href="img/reduccion_correlacion.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figura&nbsp;1: Correlación de Spearman entre las variables numéricas del panel entidad × año. Se escribe el valor cuando |ρ| ≥ 0.85."><img src="img/reduccion_correlacion.png" class="img-fluid figure-img"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-correlacion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;1: Correlación de Spearman entre las variables numéricas del panel entidad × año. Se escribe el valor cuando |ρ| ≥ 0.85.
 </figcaption>
 </figure>
 </div>
-<p>Pares redundantes (<a href="#fig-correlacion" class="quarto-xref">Figura&nbsp;1</a>): las cuatro poblaciones (ρ ≈ 1; se queda <code>poblacion_mujeres</code>, denominador de las tasas), la tasa de feminicidio y la de sus víctimas (ρ = 1.00; se queda la de carpetas) y las viviendas con internet frente a la pobreza (ρ = −0.86; se queda la pobreza, medida en más años). Las viviendas con internet solo se miden en 2020 y los demás años repiten ese valor; con una fila por entidad en 2020, ρ = −0.83, todavía muy cerca del umbral, y PC1 resume a las dos variables. Las tasas de los distintos tipos de violencia <strong>no</strong> son redundantes entre sí (la más alta, sexual con familiar, ρ = 0.83): miden cosas distintas.</p>
+<p>La <a href="#fig-correlacion" class="quarto-xref">Figura&nbsp;1</a> muestra tres grupos redundantes. Las cuatro poblaciones tienen ρ ≈ 1, y se queda <code>poblacion_mujeres</code>, el denominador de las tasas. La tasa de feminicidio y la de sus víctimas tienen ρ = 1.00, y se queda la de carpetas. Las viviendas con internet y la pobreza tienen ρ = −0.86, y se queda la pobreza, medida en más años; como las viviendas con internet solo se miden en 2020 y los demás años repiten ese valor, repetimos el cálculo con una fila por entidad en 2020 y dio ρ = −0.83, todavía muy cerca del umbral. Las tasas de los distintos tipos de violencia no son redundantes entre sí, porque la correlación más alta, sexual con familiar, es de 0.83: miden cosas distintas.</p>
 </section>
 <section id="pca" class="level3">
 <h3 class="anchored" data-anchor-id="pca">PCA</h3>
-<p>Se aplicó a los cuatro indicadores de contexto (usuarios de internet, viviendas con internet, pobreza y log de población), estandarizados, con <strong>una fila por entidad</strong> (promedio de la ventana) para no contar 11 veces a cada estado.</p>
+<p>Aplicamos el PCA a los cuatro indicadores de contexto, que son los usuarios de internet, las viviendas con internet, la pobreza y el logaritmo de la población, estandarizados y con una fila por entidad, el promedio de la ventana, para no contar 11 veces a cada estado.</p>
 <div id="fig-pca" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-pca-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="img/reduccion_pca.png" class="img-fluid figure-img">
+<a href="img/reduccion_pca.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figura&nbsp;2: Sedimentación y cargas de las dos primeras componentes."><img src="img/reduccion_pca.png" class="img-fluid figure-img"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pca-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;2: Sedimentación y cargas de las dos primeras componentes.
 </figcaption>
 </figure>
 </div>
-<div id="tbl-pca" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-tbl figure">
-<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-pca-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tabla&nbsp;3: Varianza y cargas del PCA
-</figcaption>
-<div aria-describedby="tbl-pca-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<table class="caption-top table">
-<colgroup>
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Componente</th>
-<th>Varianza explicada</th>
-<th>Acumulada</th>
-<th>Lectura de las cargas</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>PC1</td>
-<td>70 %</td>
-<td>70 %</td>
-<td>Usuarios de internet (+0.58), viviendas con internet (+0.57) y pobreza (−0.57): un eje de desarrollo</td>
-</tr>
-<tr class="even">
-<td>PC2</td>
-<td>25 %</td>
-<td>96 %</td>
-<td>Casi solo la población (+0.98)</td>
-</tr>
-</tbody>
-</table>
-</div>
-</figure>
-</div>
-<p>La <a href="#fig-pca" class="quarto-xref">Figura&nbsp;2</a> muestra el codo después de la segunda componente y que las tres variables de desarrollo cargan casi igual en PC1. Decidimos conservar las variables originales. Dos componentes alcanzan el objetivo de 85 %, pero con cuatro variables eso ahorra muy poco, y la segunda componente es prácticamente la población, que ya está en la dimensión. Las variables originales se interpretan directo y la dimensión de contexto del DW las necesita por separado. Lo que sí deja el PCA es la confirmación de lo que mostró la correlación: entre estados, internet y pobreza miden casi lo mismo.</p>
-<p>Para evitar fuga de información, el PCA y la estandarización se ajustan con todos los estados solo porque E2 no entrena modelos. La función <code>ajustar_pca()</code> recibe la tabla con la que se ajusta, de modo que en el modelado le pasaremos únicamente la partición de entrenamiento y transformaremos las demás con el mismo objeto. Lo mismo vale para la imputación del contexto, que habrá que recalcular con los años de entrenamiento si la partición es temporal.</p>
+<p>La <a href="#fig-pca" class="quarto-xref">Figura&nbsp;2</a> muestra el codo después de la segunda componente. PC1 explica el 70 % de la varianza y es un eje de desarrollo, en el que los usuarios de internet (+0.58), las viviendas con internet (+0.57) y la pobreza (−0.57) cargan casi igual. PC2 explica otro 25 %, para un acumulado de 96 %, y es casi solo la población (+0.98).</p>
+<p>Decidimos conservar las variables originales. Dos componentes alcanzan el objetivo de 85 %, pero con cuatro variables eso ahorra muy poco, la segunda componente es prácticamente la población, que ya está en la dimensión, y las variables originales se interpretan directo y la dimensión de contexto del DW las necesita por separado. Lo que sí deja el PCA es la confirmación de lo que mostró la correlación: entre estados, internet y pobreza miden casi lo mismo.</p>
+<p>Para evitar fuga de información, <code>ajustar_pca()</code> recibe la tabla con la que se ajusta. En E2 la ajustamos con todos los estados porque no se entrena ningún modelo; en el modelado le pasaremos únicamente la partición de entrenamiento y transformaremos las demás con el mismo objeto. Lo mismo vale para la estandarización y para la imputación del contexto, que habrá que recalcular con los años de entrenamiento si la partición es temporal.</p>
 </section>
 <section id="tabla-de-decisión-por-variable" class="level3">
 <h3 class="anchored" data-anchor-id="tabla-de-decisión-por-variable">Tabla de decisión por variable</h3>
-<p>Cada variable del dataset limpio, con la técnica que se usó, la evidencia y la decisión (<code>pipeline/data/data-processed/reduccion/tabla_decision.parquet</code>):</p>
+<p>La <a href="#tbl-decision" class="quarto-xref">Tabla&nbsp;2</a> reúne la decisión sobre cada variable del dataset analítico. La versión completa, con la evidencia numérica de cada variable, está en <code>pipeline/data/data-processed/reduccion/tabla_decision.parquet</code>.</p>
+<div id="tbl-decision" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-decision-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabla&nbsp;2: Decisión por variable del dataset limpio
+</figcaption>
+<div aria-describedby="tbl-decision-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
-<col style="width: 14%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
 </colgroup>
 <thead>
 <tr class="header">
 <th>Variable</th>
-<th>Tabla</th>
 <th>Tipo</th>
 <th>Técnica</th>
-<th>Evidencia</th>
 <th>Decisión</th>
 <th>Justificación</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>cve_ent</td>
-<td>violencia, contexto</td>
-<td>categórica nominal</td>
-<td>ninguna (llave)</td>
-<td></td>
-<td>conservar</td>
-<td>identifica el grano de E1</td>
-</tr>
-<tr class="even">
-<td>fecha</td>
-<td>violencia, consumo</td>
-<td>fecha</td>
-<td>ninguna (llave)</td>
-<td></td>
-<td>conservar</td>
-<td>identifica el grano de E1</td>
-</tr>
-<tr class="odd">
-<td>origen</td>
-<td>violencia</td>
-<td>categórica nominal</td>
+<td>cve_ent, fecha, anio, track_id</td>
+<td>llave</td>
 <td>ninguna</td>
-<td>SESNSP o RNPDNO</td>
 <td>conservar</td>
-<td>separa la fuente principal de la de contraste</td>
+<td>identifican el grano de E1</td>
 </tr>
 <tr class="even">
-<td>bien_juridico_afectado</td>
-<td>violencia</td>
-<td>categórica nominal</td>
-<td>jerarquía</td>
-<td>determinado por subtipo</td>
-<td>combinar en dim_tipo_violencia</td>
-<td>es un nivel superior de la misma jerarquía de delito</td>
+<td>origen</td>
+<td>categórica</td>
+<td>ninguna</td>
+<td>conservar</td>
+<td>separa la fuente principal (SESNSP) de la de contraste (RNPDNO)</td>
 </tr>
 <tr class="odd">
-<td>tipo_de_delito</td>
-<td>violencia</td>
-<td>categórica nominal</td>
+<td>bien_juridico_afectado, tipo_de_delito, subtipo_de_delito, modalidad</td>
+<td>categórica</td>
 <td>jerarquía</td>
-<td>determinado por subtipo</td>
 <td>combinar en dim_tipo_violencia</td>
-<td>es un nivel superior de la misma jerarquía de delito</td>
-</tr>
-<tr class="even">
-<td>subtipo_de_delito</td>
-<td>violencia</td>
-<td>categórica nominal</td>
-<td>jerarquía</td>
-<td>define tipo_lgamvlv</td>
-<td>combinar en dim_tipo_violencia</td>
-<td>se conserva como atributo para auditar el mapeo</td>
-</tr>
-<tr class="odd">
-<td>modalidad</td>
-<td>violencia</td>
-<td>categórica nominal</td>
-<td>jerarquía</td>
-<td>parte de la llave del delito</td>
-<td>combinar en dim_tipo_violencia</td>
-<td>P4 no la usa, pero sin ella se duplicarían carpetas</td>
+<td>son niveles de la misma jerarquía de delito; el subtipo define el tipo de la LGAMVLV y la modalidad evita duplicar carpetas</td>
 </tr>
 <tr class="even">
 <td>tipo_lgamvlv</td>
-<td>violencia</td>
-<td>categórica nominal</td>
+<td>categórica</td>
 <td>χ²</td>
-<td>V = 0.20, p Holm &lt; 0.001, n = 511,591</td>
 <td>conservar</td>
-<td>es la variable de P4; la mezcla de tipos cambia entre estados</td>
+<td>variable de P4; la mezcla de tipos cambia entre estados (V = 0.20)</td>
 </tr>
 <tr class="odd">
 <td>carpetas</td>
-<td>violencia</td>
-<td>numérica (conteo)</td>
+<td>conteo</td>
 <td>correlación</td>
-<td>ρ(tasa_sexual, tasa_familiar_genero) = 0.83</td>
 <td>conservar y transformar a tasa</td>
-<td>medida principal de P2; las tasas de cada tipo no son redundantes entre sí</td>
+<td>medida principal de P2; las tasas por tipo no son redundantes (ρ máximo de 0.83)</td>
 </tr>
 <tr class="even">
 <td>victimas_mujeres</td>
-<td>violencia</td>
-<td>numérica (conteo)</td>
+<td>conteo</td>
 <td>correlación</td>
-<td>ρ(tasa_feminicidio, tasa_victimas_feminicidio) = 1.00</td>
 <td>conservar en el hecho, no en el análisis</td>
-<td>donde existe es redundante con carpetas; se queda porque el RNPDNO solo tiene víctimas</td>
+<td>redundante con carpetas donde existen las dos (ρ = 1.00); el RNPDNO solo tiene víctimas</td>
 </tr>
 <tr class="odd">
 <td>victimas_mujeres_menores</td>
-<td>violencia</td>
-<td>numérica (conteo)</td>
+<td>conteo</td>
 <td>ninguna</td>
-<td>ver registro de limpieza (edad no especificada)</td>
 <td>conservar</td>
-<td>P2 la pide; se aclara que es un mínimo</td>
+<td>P2 la pide; es un mínimo por las edades no especificadas</td>
 </tr>
 <tr class="even">
 <td>victimas_hombres</td>
-<td>violencia</td>
-<td>numérica (conteo)</td>
+<td>conteo</td>
 <td>ninguna</td>
-<td>solo para comparar</td>
 <td>conservar</td>
-<td>referencia de E0 para ver si la violencia es específica contra mujeres</td>
+<td>referencia para ver si la violencia es específica contra mujeres</td>
 </tr>
 <tr class="odd">
-<td>track_id</td>
-<td>consumo, canciones</td>
-<td>identificador</td>
-<td>ninguna (llave)</td>
-<td></td>
-<td>conservar</td>
-<td>identifica el grano de E1</td>
-</tr>
-<tr class="even">
 <td>streams</td>
-<td>consumo</td>
 <td>numérica</td>
 <td>correlación</td>
-<td>ρ(streams, semanas_en_chart) = 0.53</td>
 <td>conservar y usar log10</td>
 <td>medida principal de P1 y P3</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>semanas_en_chart</td>
-<td>consumo</td>
-<td>numérica (conteo)</td>
+<td>conteo</td>
 <td>correlación</td>
-<td>ρ(streams, semanas_en_chart) = 0.53</td>
 <td>conservar</td>
-<td>el DataMart la usa como medida alternativa de P1</td>
-</tr>
-<tr class="even">
-<td>mejor_posicion</td>
-<td>consumo</td>
-<td>numérica (ordinal)</td>
-<td>correlación</td>
-<td>ρ(streams, mejor_posicion) = -0.64</td>
-<td>conservar</td>
-<td>P3 la usa; su relación con streams no llega al umbral</td>
+<td>medida alternativa de P1 en el DataMart; ρ con streams de 0.53</td>
 </tr>
 <tr class="odd">
-<td>artista</td>
-<td>canciones</td>
-<td>categórica nominal</td>
-<td>ninguna</td>
-<td>5177 canciones, 1232 artistas</td>
+<td>mejor_posicion</td>
+<td>ordinal</td>
+<td>correlación</td>
 <td>conservar</td>
-<td>atributo descriptivo de dim_cancion; demasiadas categorías para χ²</td>
+<td>P3 la usa; ρ con streams de −0.64</td>
 </tr>
 <tr class="even">
-<td>titulo</td>
-<td>canciones</td>
+<td>artista, titulo</td>
 <td>texto</td>
 <td>ninguna</td>
-<td>único por canción</td>
 <td>conservar</td>
-<td>atributo descriptivo</td>
+<td>atributos descriptivos de dim_cancion; 1,232 artistas son demasiadas categorías para χ²</td>
 </tr>
 <tr class="odd">
 <td>pais_artista</td>
-<td>canciones</td>
-<td>categórica nominal</td>
+<td>categórica</td>
 <td>χ² + V de Cramér</td>
-<td>con macrogénero: V = 0.55, p Holm &lt; 0.001, n = 3,650; con es_misogina: V = 0.37, p Holm &lt; 0.001, p Fisher &lt; 0.001, n = 304</td>
 <td>descartar del análisis, conservar en la dimensión</td>
-<td>entre las etiquetadas, el urbano latino tiene 2 de 134 artistas mexicanos y el regional mexicano 8 de 85 extranjeros, así que con estos datos no se puede separar el efecto del país del del género; 1527 canciones no tienen país</td>
+<td>va junto con el macrogénero (V = 0.55) y no se puede separar su efecto; 1,527 canciones no tienen país</td>
 </tr>
 <tr class="even">
 <td>macrogenero</td>
-<td>canciones</td>
-<td>categórica nominal</td>
+<td>categórica</td>
 <td>χ²</td>
-<td>V = 0.48, p Holm &lt; 0.001, p Fisher &lt; 0.001, n = 382</td>
 <td>conservar</td>
-<td>es la variable de P1 que se cruza con la misoginia</td>
+<td>variable de P1 que se cruza con la misoginia (V = 0.48)</td>
 </tr>
 <tr class="odd">
-<td>origen_genero</td>
-<td>canciones</td>
-<td>categórica nominal</td>
-<td>ninguna</td>
+<td>origen_genero, etiquetas_fuente</td>
 <td>auditoría</td>
+<td>ninguna</td>
 <td>conservar</td>
-<td>marca qué géneros vienen de MusicBrainz, de corrección o no tienen dato</td>
+<td>dicen de dónde viene el género y permiten rehacerlo</td>
 </tr>
 <tr class="even">
-<td>etiquetas_fuente</td>
-<td>canciones</td>
-<td>texto</td>
-<td>ninguna</td>
-<td>lista de etiquetas</td>
-<td>conservar</td>
-<td>permite rehacer el macrogénero</td>
-</tr>
-<tr class="odd">
 <td>etiqueta_tarea_1</td>
-<td>canciones</td>
-<td>categórica nominal</td>
+<td>categórica</td>
 <td>ninguna</td>
-<td>define es_misogina</td>
 <td>combinar en es_misogina</td>
 <td>M y NM se convierten en verdadero y falso</td>
 </tr>
-<tr class="even">
-<td>etiqueta_tarea_2</td>
-<td>canciones</td>
-<td>categórica nominal</td>
-<td>ninguna</td>
-<td>243 canciones</td>
-<td>conservar como categoria_misoginia</td>
-<td>da el tipo de violencia que P3 y P4 comparan</td>
-</tr>
 <tr class="odd">
-<td>en_corpus_misongyny</td>
-<td>canciones</td>
-<td>binaria</td>
+<td>etiqueta_tarea_2</td>
+<td>categórica</td>
 <td>ninguna</td>
-<td>382 de 5177</td>
-<td>conservar</td>
-<td>mide la cobertura</td>
+<td>conservar como categoria_misoginia</td>
+<td>da el tipo de violencia que comparan P3 y P4; 243 canciones</td>
 </tr>
 <tr class="even">
 <td>es_misogina</td>
-<td>canciones</td>
 <td>binaria</td>
 <td>χ²</td>
-<td>V = 0.48, p Holm &lt; 0.001, p Fisher &lt; 0.001, n = 382</td>
 <td>conservar</td>
-<td>variable objetivo de P1</td>
+<td>variable objetivo de P1 (V = 0.48)</td>
 </tr>
 <tr class="odd">
-<td>origen_etiqueta</td>
-<td>canciones</td>
-<td>categórica nominal</td>
+<td>en_corpus_misongyny, origen_etiqueta</td>
+<td>binaria, categórica</td>
 <td>ninguna</td>
-<td>un solo valor por ahora</td>
 <td>conservar</td>
-<td>en el modelado distinguirá la etiqueta humana de la del clasificador</td>
+<td>miden la cobertura y distinguirán la etiqueta humana de la del clasificador</td>
 </tr>
 <tr class="even">
-<td>poblacion_total</td>
-<td>contexto</td>
-<td>numérica</td>
-<td>correlación</td>
-<td>ρ(poblacion_mujeres, poblacion_total) = 1.00</td>
-<td>descartar del análisis, conservar en la dimensión</td>
-<td>redundante con poblacion_mujeres</td>
-</tr>
-<tr class="odd">
-<td>poblacion_mujeres_15_mas</td>
-<td>contexto</td>
-<td>numérica</td>
-<td>correlación</td>
-<td>ρ(poblacion_mujeres, poblacion_mujeres_15_mas) = 1.00</td>
-<td>descartar del análisis, conservar en la dimensión</td>
-<td>redundante con poblacion_mujeres</td>
-</tr>
-<tr class="even">
-<td>poblacion_hombres</td>
-<td>contexto</td>
-<td>numérica</td>
-<td>correlación</td>
-<td>ρ(poblacion_mujeres, poblacion_hombres) = 1.00</td>
-<td>descartar del análisis, conservar en la dimensión</td>
-<td>redundante con poblacion_mujeres</td>
-</tr>
-<tr class="odd">
 <td>poblacion_mujeres</td>
-<td>contexto</td>
 <td>numérica</td>
 <td>correlación</td>
-<td>ρ(poblacion_mujeres, poblacion_total) = 1.00</td>
 <td>conservar</td>
 <td>denominador de todas las tasas</td>
 </tr>
-<tr class="even">
-<td>pct_usuarios_internet</td>
-<td>contexto</td>
-<td>numérica</td>
-<td>correlación + PCA</td>
-<td>PC1 explica 70%, PC1 y PC2 96%</td>
-<td>conservar originales</td>
-<td>con 4 variables las componentes no ahorran casi nada y PC2 es casi solo la población; los originales se interpretan directo</td>
-</tr>
 <tr class="odd">
-<td>pct_pobreza</td>
-<td>contexto</td>
+<td>poblacion_total, poblacion_hombres, poblacion_mujeres_15_mas</td>
 <td>numérica</td>
-<td>correlación + PCA</td>
-<td>PC1 explica 70%, PC1 y PC2 96%</td>
-<td>conservar originales</td>
-<td>con 4 variables las componentes no ahorran casi nada y PC2 es casi solo la población; los originales se interpretan directo</td>
-</tr>
-<tr class="even">
-<td>pct_viviendas_internet</td>
-<td>contexto</td>
-<td>numérica</td>
-<td>correlación + PCA</td>
-<td>ρ(pct_pobreza, pct_viviendas_internet) = -0.86 en el panel; -0.83 con una fila por entidad en 2020; PC1 explica 70%, PC1 y PC2 96%</td>
+<td>correlación</td>
 <td>descartar del análisis, conservar en la dimensión</td>
-<td>solo se mide en 2020 y los demás años repiten ese valor; con una fila por entidad sigue muy cerca de pct_pobreza, que se mide en más años, y PC1 resume a las dos</td>
+<td>redundantes con poblacion_mujeres (ρ = 1.00)</td>
+</tr>
+<tr class="even">
+<td>pct_usuarios_internet, pct_pobreza</td>
+<td>numérica</td>
+<td>correlación + PCA</td>
+<td>conservar originales</td>
+<td>con cuatro variables las componentes no ahorran casi nada y se interpretan peor</td>
 </tr>
 <tr class="odd">
-<td>anio</td>
-<td>contexto</td>
-<td>entero</td>
-<td>ninguna (llave)</td>
-<td></td>
-<td>conservar</td>
-<td>identifica el grano de E1</td>
+<td>pct_viviendas_internet</td>
+<td>numérica</td>
+<td>correlación + PCA</td>
+<td>descartar del análisis, conservar en la dimensión</td>
+<td>redundante con la pobreza (ρ = −0.86), que se mide en más años</td>
 </tr>
 <tr class="even">
 <td>indice_impunidad</td>
-<td>contexto</td>
 <td>numérica</td>
 <td>correlación</td>
-<td>9 de 32 entidades sin dato</td>
 <td>conservar fuera del PCA</td>
-<td>el PCA no admite nulos; queda como atributo con faltante</td>
+<td>9 de 32 entidades sin dato, y el PCA no admite nulos</td>
 </tr>
 <tr class="odd">
 <td>poblacion_6_mas</td>
-<td>contexto</td>
 <td>numérica</td>
 <td>ninguna</td>
-<td>universo de la ENDUTIH</td>
 <td>conservar como auxiliar</td>
-<td>solo sirve para pasar los usuarios de internet a porcentaje</td>
+<td>universo de la ENDUTIH para pasar los usuarios a porcentaje</td>
 </tr>
 <tr class="even">
 <td>usuarios_internet</td>
-<td>contexto</td>
 <td>numérica</td>
 <td>ninguna</td>
-<td>ENDUTIH 2015–2025, 2019 interpolado</td>
 <td>conservar</td>
-<td>es el factor de usuarios del reparto del consumo de E1</td>
+<td>factor del reparto del consumo de E1</td>
 </tr>
 <tr class="odd">
-<td>prevalencia_total</td>
-<td>contexto</td>
-<td>numérica (%)</td>
+<td>prevalencia_total, _psicologica, _fisica, _sexual, _economica_patrimonial</td>
+<td>porcentaje</td>
 <td>ninguna</td>
-<td>solo 2016 y 2021 (ENDIREH)</td>
 <td>conservar</td>
-<td>es la referencia oficial de P4 por tipo de violencia; con dos levantamientos no entra al panel anual ni al PCA</td>
-</tr>
-<tr class="even">
-<td>prevalencia_psicologica</td>
-<td>contexto</td>
-<td>numérica (%)</td>
-<td>ninguna</td>
-<td>solo 2016 y 2021 (ENDIREH)</td>
-<td>conservar</td>
-<td>es la referencia oficial de P4 por tipo de violencia; con dos levantamientos no entra al panel anual ni al PCA</td>
-</tr>
-<tr class="odd">
-<td>prevalencia_fisica</td>
-<td>contexto</td>
-<td>numérica (%)</td>
-<td>ninguna</td>
-<td>solo 2016 y 2021 (ENDIREH)</td>
-<td>conservar</td>
-<td>es la referencia oficial de P4 por tipo de violencia; con dos levantamientos no entra al panel anual ni al PCA</td>
-</tr>
-<tr class="even">
-<td>prevalencia_sexual</td>
-<td>contexto</td>
-<td>numérica (%)</td>
-<td>ninguna</td>
-<td>solo 2016 y 2021 (ENDIREH)</td>
-<td>conservar</td>
-<td>es la referencia oficial de P4 por tipo de violencia; con dos levantamientos no entra al panel anual ni al PCA</td>
-</tr>
-<tr class="odd">
-<td>prevalencia_economica_patrimonial</td>
-<td>contexto</td>
-<td>numérica (%)</td>
-<td>ninguna</td>
-<td>solo 2016 y 2021 (ENDIREH)</td>
-<td>conservar</td>
-<td>es la referencia oficial de P4 por tipo de violencia; con dos levantamientos no entra al panel anual ni al PCA</td>
+<td>referencia oficial de P4; con dos levantamientos no entran al panel anual ni al PCA</td>
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 </section>
 </section>
 <section id="muestreo" class="level2">
 <h2 class="anchored" data-anchor-id="muestreo">Muestreo</h2>
-<p>El muestreo no aplica. El dataset limpio tiene 89,817 filas de violencia, 32,041 de consumo, 5,177 canciones y 352 de contexto; cabe completo en memoria, el pipeline local corre en segundos y la carga al DW se hace con <em>load jobs</em>, que BigQuery no cobra. Tampoco hay una variable objetivo con clases desbalanceadas ni redundancia fuerte entre registros. La etapa <code>muestreo</code> del pipeline lo comprueba en cada corrida, falla si una tabla pasa de 5 millones de filas y lo anota en el registro de etapas. Lo único que muestreamos es la copia pequeña que se sube al repositorio, en <code>pipeline/data/sample/</code>, con semilla fija.</p>
+<p>El muestreo no aplica. El dataset limpio tiene 89,817 filas de violencia, 32,041 de consumo, 5,177 canciones y 352 de contexto: cabe completo en memoria, el pipeline local corre en segundos y la carga al DW se hace con <em>load jobs</em>, que BigQuery no cobra. Tampoco hay una variable objetivo con clases desbalanceadas ni redundancia fuerte entre registros. La etapa <code>muestreo</code> del pipeline lo comprueba en cada corrida y falla si una tabla pasa de 5 millones de filas. Lo único que muestreamos, con semilla fija, es la copia pequeña que se sube al repositorio en <code>pipeline/data/sample/</code>.</p>
 </section>
-<section id="verificación-antes-contra-después" class="level2">
-<h2 class="anchored" data-anchor-id="verificación-antes-contra-después">Verificación: antes contra después</h2>
-<p>Volvimos a calcular los estadísticos de cuatro variables y los hallazgos principales del EDA sobre el dataset limpio.</p>
+<section id="verificacion" class="level2">
+<h2 class="anchored" data-anchor-id="verificacion">Verificación: antes contra después</h2>
+<p>Volvimos a calcular los estadísticos de cuatro variables (<a href="#tbl-verificacion" class="quarto-xref">Tabla&nbsp;3</a>) y los hallazgos principales del EDA sobre el dataset limpio.</p>
 <div id="tbl-verificacion" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-verificacion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tabla&nbsp;4: Estadísticos antes y después de limpiar, con la prueba de Kolmogorov–Smirnov entre las dos distribuciones
+Tabla&nbsp;3: Estadísticos antes y después de limpiar, con la prueba de Kolmogorov–Smirnov entre las dos distribuciones
 </figcaption>
 <div aria-describedby="tbl-verificacion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -1235,7 +819,7 @@ Tabla&nbsp;4: Estadísticos antes y después de limpiar, con la prueba de Kolmog
 </colgroup>
 <thead>
 <tr class="header">
-<th>Variable</th>
+<th>Variable (antes / después)</th>
 <th>Qué la cambió</th>
 <th>n</th>
 <th>Mediana</th>
@@ -1249,41 +833,41 @@ Tabla&nbsp;4: Estadísticos antes y después de limpiar, con la prueba de Kolmog
 <tr class="odd">
 <td>Streams por canción y mes</td>
 <td>Se quitaron los meses con 0 streams</td>
-<td>69,982 → 32,041</td>
-<td>0 → 2.8 M</td>
-<td>4.6 M → 5.9 M</td>
-<td>2.4 M → 5.0 M</td>
-<td>4.90 → 3.77</td>
+<td>69,982 / 32,041</td>
+<td>0 / 2.8 M</td>
+<td>4.6 M / 5.9 M</td>
+<td>2.4 M / 5.0 M</td>
+<td>4.90 / 3.77</td>
 <td>&lt; 0.001</td>
 </tr>
 <tr class="even">
 <td>Tasa de feminicidio por entidad y año</td>
-<td>Ceros iniciales a nulos; se pierden 24 entidad-año, los años sin ningún registro y el primer año incompleto de cada estado</td>
-<td>352 → 328</td>
-<td>1.14 → 1.18</td>
-<td>0.91 → 0.89</td>
-<td>0.95 → 0.87</td>
-<td>1.68 → 1.84</td>
+<td>Ceros iniciales a nulos</td>
+<td>352 / 328</td>
+<td>1.14 / 1.18</td>
+<td>0.91 / 0.89</td>
+<td>0.95 / 0.87</td>
+<td>1.68 / 1.84</td>
 <td>0.78</td>
 </tr>
 <tr class="odd">
 <td>Tasa familiar y de género por entidad y año</td>
 <td>Nada (control)</td>
-<td>352 → 352</td>
-<td>348.3 → 348.3</td>
-<td>239.0 → 239.0</td>
-<td>380.9 → 380.9</td>
-<td>0.51 → 0.51</td>
+<td>352 / 352</td>
+<td>348.3 / 348.3</td>
+<td>239.0 / 239.0</td>
+<td>380.9 / 380.9</td>
+<td>0.51 / 0.51</td>
 <td>1.00</td>
 </tr>
 <tr class="even">
 <td>Mujeres desaparecidas por entidad y mes</td>
 <td>Edades imposibles a nulo</td>
-<td>1,113 → 1,113</td>
-<td>2 → 2</td>
-<td>4.6 → 4.6</td>
-<td>3 → 3</td>
-<td>3.94 → 3.94</td>
+<td>1,113 / 1,113</td>
+<td>2 / 2</td>
+<td>4.6 / 4.6</td>
+<td>3 / 3</td>
+<td>3.94 / 3.94</td>
 <td>1.00</td>
 </tr>
 </tbody>
@@ -1294,14 +878,14 @@ Tabla&nbsp;4: Estadísticos antes y después de limpiar, con la prueba de Kolmog
 <div id="fig-antes-despues" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-antes-despues-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="img/verificacion_antes_despues.png" class="img-fluid figure-img">
+<a href="img/verificacion_antes_despues.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figura&nbsp;3: Hallazgos del EDA antes y después de limpiar."><img src="img/verificacion_antes_despues.png" class="img-fluid figure-img"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-antes-despues-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figura&nbsp;3: Hallazgos del EDA antes y después de limpiar.
 </figcaption>
 </figure>
 </div>
-<p>La preparación conserva el fenómeno que estudiamos. La entropía del macrogénero y el Gini entre artistas quedan exactamente iguales (<a href="#fig-antes-despues" class="quarto-xref">Figura&nbsp;3</a>); es lo esperado, porque quitar meses con cero streams no cambia ninguna suma. La decisión que sí podría moverlos, dejar fuera a los artistas sin género, se mide aparte con la cobertura de género en <a href="../../entregas/E2_eda_preparacion/eda_concentracion.html">concentración</a>. El cambio en los streams es el esperado: más de la mitad de las filas eran meses fuera del chart, con cero streams, y al quitarlas la mediana deja de ser cero y la distribución queda algo menos sesgada, sin perder un solo stream. El único hallazgo que cambia es la desigualdad del feminicidio entre estados en 2015–2018, cuyo Gini de 2015 baja de 0.54 a 0.38. No es una señal de alerta sino una corrección, porque esos ceros venían de estados que todavía no registraban el delito, y la tendencia se mantiene. El pipeline falla si algún hallazgo cambia de dirección.</p>
+<p>La preparación conserva el fenómeno que estudiamos. En los streams, más de la mitad de las filas eran meses fuera del chart, y al quitarlas la mediana deja de ser cero y la distribución queda algo menos sesgada sin perder un solo stream. Por la misma razón, la entropía del macrogénero y el Gini entre artistas quedan exactamente iguales (<a href="#fig-antes-despues" class="quarto-xref">Figura&nbsp;3</a>); la decisión que sí podría moverlos, dejar fuera a los artistas sin género, se mide aparte con la cobertura de género en <a href="../../entregas/E2_eda_preparacion/eda_concentracion.html#entropia">concentración</a>. En el feminicidio se pierden 24 entidad-año: los años sin ningún registro y el primer año incompleto de cada estado. El único hallazgo que cambia es la desigualdad del feminicidio entre estados en 2015–2018, cuyo Gini de 2015 baja de 0.54 a 0.38. No es una señal de alerta sino una corrección, porque esos ceros venían de estados que todavía no registraban el delito, y la tendencia se mantiene. El pipeline falla si algún hallazgo cambia de dirección.</p>
 
 
 </section>
@@ -1741,6 +1325,38 @@ document.addEventListener("DOMContentLoaded", function () {
     </div>
   </div>
 </footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
 
 
 

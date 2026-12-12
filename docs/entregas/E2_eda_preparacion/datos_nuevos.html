@@ -41,10 +41,13 @@ ul.task-list li input[type="checkbox"] {
 <script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-5db7610fca3ea74ceab0226f71e3f166.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-ca0495cbf0b9bce0b7b33bf2b9083a47.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-6a0cbc7f6a8233d814b7099f353eb51f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -265,8 +268,8 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">En esta página</h2>
    
   <ul>
-  <li><a href="#por-qué-ampliamos-kworb" id="toc-por-qué-ampliamos-kworb" class="nav-link active" data-scroll-target="#por-qué-ampliamos-kworb">Por qué ampliamos Kworb</a></li>
-  <li><a href="#tablas-nuevas-de-staging" id="toc-tablas-nuevas-de-staging" class="nav-link" data-scroll-target="#tablas-nuevas-de-staging">Tablas nuevas de staging</a>
+  <li><a href="#ampliacion-kworb" id="toc-ampliacion-kworb" class="nav-link active" data-scroll-target="#ampliacion-kworb">Por qué ampliamos Kworb</a></li>
+  <li><a href="#tablas-nuevas" id="toc-tablas-nuevas" class="nav-link" data-scroll-target="#tablas-nuevas">Tablas nuevas de staging</a>
   <ul class="collapse">
   <li><a href="#cómo-se-relacionan-con-las-tablas-de-e1" id="toc-cómo-se-relacionan-con-las-tablas-de-e1" class="nav-link" data-scroll-target="#cómo-se-relacionan-con-las-tablas-de-e1">Cómo se relacionan con las tablas de E1</a></li>
   </ul></li>
@@ -297,229 +300,120 @@ ul.task-list li input[type="checkbox"] {
 
 
 <p>El análisis exploratorio mostró huecos en los datos con los que cerramos E1, y algunos limitaban directamente lo que podemos responder en P1–P4. Para cubrirlos agregamos o ampliamos varias fuentes. Todas entraron a staging como tablas nuevas, de modo que las tablas de E1 siguen intactas.</p>
-<section id="por-qué-ampliamos-kworb" class="level2">
-<h2 class="anchored" data-anchor-id="por-qué-ampliamos-kworb">Por qué ampliamos Kworb</h2>
-<p>En E1 cargamos el historial de las 300 canciones con más streams acumulados en el chart semanal de México. Al compararlas con el Top 200 diario de Kaggle, que sí trae todas las canciones de cada día entre 2017 y 2021, vimos que esas 300 canciones explicaban muy poco del consumo real.</p>
-<div id="tbl-cobertura" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-tbl figure">
-<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-cobertura-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tabla&nbsp;1: Cobertura de Kworb frente al Top 200 diario de Kaggle, con las 300 canciones de E1 y con el catálogo completo
-</figcaption>
-<div aria-describedby="tbl-cobertura-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<table class="caption-top table">
-<colgroup>
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Año</th>
-<th>Canciones en el Top 200</th>
-<th>Con las 300 de E1</th>
-<th>Parte de los streams</th>
-<th>Con el catálogo completo</th>
-<th>Parte de los streams</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>2017</td>
-<td>1,041</td>
-<td>19</td>
-<td>5.7 %</td>
-<td>543</td>
-<td>81.1 %</td>
-</tr>
-<tr class="even">
-<td>2018</td>
-<td>1,163</td>
-<td>27</td>
-<td>6.5 %</td>
-<td>681</td>
-<td>84.4 %</td>
-</tr>
-<tr class="odd">
-<td>2019</td>
-<td>949</td>
-<td>39</td>
-<td>16.6 %</td>
-<td>607</td>
-<td>87.9 %</td>
-</tr>
-<tr class="even">
-<td>2020</td>
-<td>1,051</td>
-<td>53</td>
-<td>23.0 %</td>
-<td>682</td>
-<td>90.8 %</td>
-</tr>
-<tr class="odd">
-<td>2021</td>
-<td>905</td>
-<td>63</td>
-<td>26.4 %</td>
-<td>598</td>
-<td>89.2 %</td>
-</tr>
-</tbody>
-</table>
+<section id="ampliacion-kworb" class="level2">
+<h2 class="anchored" data-anchor-id="ampliacion-kworb">Por qué ampliamos Kworb</h2>
+<p>En E1 cargamos el historial de las 300 canciones con más streams acumulados en el chart semanal de México. Al compararlas con el Top 200 diario de Kaggle, que trae todas las canciones de cada día entre 2017 y 2021, vimos que explicaban muy poco del consumo real: en 2017 eran 19 de las 1,041 canciones del Top 200 y sumaban el 5.7 % de los streams, y en 2021 eran 63 de 905 y sumaban el 26.4 %. La muestra además se cargaba hacia los años recientes, con 15 canciones en 2015 y 246 en 2025, así que cualquier medida de los primeros años dependía de un puñado de canciones.</p>
+<p>Los streams de Kworb en sí son confiables: para las mismas canciones coinciden con los de Kaggle, con una razón entre 0.98 y 1.12 desde 2018. El problema era cuántas canciones teníamos, no cómo estaban medidas, así que descargamos el Top 200 semanal completo, algo que E1 ya había dejado planeado para esta etapa. Con el catálogo completo, cada año tiene entre 884 y 1,276 canciones, y la cobertura frente a Kaggle sube a 81.1 % en 2017, 84.4 % en 2018, 87.9 % en 2019, 90.8 % en 2020 y 89.2 % en 2021. Lo que falta son canciones que estuvieron en el Top 200 diario pero nunca en el semanal.</p>
+</section>
+<section id="tablas-nuevas" class="level2">
+<h2 class="anchored" data-anchor-id="tablas-nuevas">Tablas nuevas de staging</h2>
+<p>En E2 agregamos ocho tablas a <code>misoginia_staging</code>. Como se puede ver en la <a href="#fig-bq-staging" class="quarto-xref">Figura&nbsp;1</a>, conviven con las de E1: las de E1 se crearon el 10 de octubre y las de E2 el 15 y 16 de noviembre. Debajo de cada tabla va su vista previa en BigQuery, con el total de filas en la esquina inferior derecha.</p>
+<div id="fig-bq-staging" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-bq-staging-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="img/bq_staging_tablas_24.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figura&nbsp;1: Las 24 tablas de misoginia_staging en BigQuery; las ocho de E2 tienen fecha de creación de noviembre."><img src="img/bq_staging_tablas_24.png" class="img-fluid figure-img" style="width:90.0%"></a>
 </div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bq-staging-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;1: Las 24 tablas de <code>misoginia_staging</code> en BigQuery; las ocho de E2 tienen fecha de creación de noviembre.
+</figcaption>
 </figure>
 </div>
-<p>La muestra además se cargaba hacia los años recientes, con 15 canciones en 2015 y 246 en 2025, así que cualquier medida de los primeros años dependía de un puñado de canciones. Los streams de Kworb en sí son confiables: para las mismas canciones coinciden con los de Kaggle, con una razón entre 0.98 y 1.12 desde 2018. El problema era cuántas canciones teníamos, no cómo estaban medidas, así que descargamos el Top 200 semanal completo, algo que E1 ya había dejado planeado para esta etapa. Con el catálogo completo la cobertura sube a entre 81 y 91 % de los streams, y cada año tiene entre 884 y 1,276 canciones. Lo que falta son canciones que estuvieron en el Top 200 diario pero nunca en el semanal.</p>
-</section>
-<section id="tablas-nuevas-de-staging" class="level2">
-<h2 class="anchored" data-anchor-id="tablas-nuevas-de-staging">Tablas nuevas de staging</h2>
-<div id="tbl-nuevas" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-tbl figure">
-<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-nuevas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tabla&nbsp;2: Fuentes agregadas o ampliadas en E2
-</figcaption>
-<div aria-describedby="tbl-nuevas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<table class="caption-top table">
-<colgroup>
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Tabla</th>
-<th>Filas</th>
-<th>Para qué la usamos</th>
-<th>Cómo la obtuvimos</th>
-<th>Cómo la validamos</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>stg_kworb_catalogo_completo</code></td>
-<td>5,177</td>
-<td>Es el catálogo de todas las canciones que han estado en el Top 200 semanal de México.</td>
-<td>Leímos la lista <code>mx_weekly_totals</code> de Kworb con <code>src/ingestion/collection/kworb.py</code>.</td>
-<td>Contiene exactamente las 300 canciones de E1, con el mismo artista y título.</td>
-</tr>
-<tr class="even">
-<td><code>stg_kworb_mx_semanal_completo</code></td>
-<td>298,179</td>
-<td>Es el historial semanal de cada una de esas canciones.</td>
-<td>Descargamos la página de cada canción y tomamos la columna de México, con 1.5 segundos entre páginas y reintentos ante cortes de red.</td>
-<td>Tiene el mismo formato que la tabla de E1, y para las mismas canciones coincide con Kaggle (Spearman de 0.93 a 0.97). De 5,177 canciones, 55 no tienen historial: 54 sin columna de México y una cuya página ya no existe.</td>
-</tr>
-<tr class="odd">
-<td><code>stg_musicbrainz_tags_completo</code></td>
-<td>1,120</td>
-<td>Da el género de los artistas que no estaban en E1.</td>
-<td>Buscamos cada artista en MusicBrainz con el mismo método de E1 (<code>src/ingestion/collection/musicbrainz.py</code>).</td>
-<td>Ninguna búsqueda devolvió error.</td>
-</tr>
-<tr class="even">
-<td><code>stg_trends_macrogenero_anio</code></td>
-<td>2,464</td>
-<td>Permite repartir entre estados el consumo de los artistas sin datos propios.</td>
-<td>Descargamos de Google Trends el interés por estado de un tema por macrogénero, una vez por año de 2015 a 2025.</td>
-<td>El reguetón de 2021 coincide con la descarga de E1 (Spearman de 0.99).</td>
-</tr>
-<tr class="odd">
-<td><code>stg_trends_artista_anio</code></td>
-<td>11,840</td>
-<td>Es la base principal del reparto por estado que definió E1.</td>
-<td>Descargamos el tema de cada artista del top 50 de cada año con las 300 canciones de E1: 109 artistas y 370 descargas.</td>
-<td>356 de las 370 descargas tienen valor en al menos 28 estados.</td>
-</tr>
-<tr class="even">
-<td><code>stg_trends_artista_anio_completo</code></td>
-<td>9,376</td>
-<td>Completa el reparto para los artistas que entraron al top 50 de algún año al ampliar Kworb.</td>
-<td>Con el mismo script descargamos los 293 artista-año que faltaban, de 173 artistas. Revisamos el tema que eligió el autocompletado y corregimos cuatro que eran otra cosa (un álbum, un musical, una tienda y otra cantante).</td>
-<td>273 de las 293 descargas tienen valor en al menos 28 estados. Mora, MAGIC!, OMI y Los Legendarios no se usan, porque su nombre es una palabra común y la búsqueda mide otra cosa.</td>
-</tr>
-<tr class="odd">
-<td><code>stg_endireh_2021_prevalencias</code></td>
-<td>3,960</td>
-<td>Aporta las prevalencias oficiales por tipo de violencia que compara P4.</td>
-<td>Pasamos a formato largo el cuadro 21.2 de los tabulados de INEGI, sin cambiar ningún valor (<code>src/ingestion/collection/endireh.py</code>).</td>
-<td>La prevalencia nacional de 2021 es 42.8 %, igual a la publicada.</td>
-</tr>
-<tr class="even">
-<td><code>stg_endutih_usuarios_entidad_anio</code></td>
-<td>330</td>
-<td>Da los usuarios de internet de cada año; en E1 solo teníamos 2024.</td>
-<td>Tomamos los tabulados anuales de INEGI de 2015 a 2025 (<code>src/ingestion/collection/endutih.py</code>). INEGI no publica 2019, que interpolamos.</td>
-<td>En cada año la suma de los estados da el total nacional.</td>
-</tr>
-</tbody>
-</table>
+<p><code>stg_kworb_catalogo_completo</code> (5,177 filas) es el catálogo de todas las canciones que han estado en el Top 200 semanal de México. La obtuvimos de la lista <code>mx_weekly_totals</code> de Kworb con <code>src/ingestion/collection/kworb.py</code>, y comprobamos que contiene exactamente las 300 canciones de E1, con el mismo artista y título.</p>
+<div id="fig-bq-stg-kworb-catalogo-completo" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-bq-stg-kworb-catalogo-completo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="img/bq_stg_kworb_catalogo_completo_vista.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figura&nbsp;2: Vista previa de stg_kworb_catalogo_completo en BigQuery."><img src="img/bq_stg_kworb_catalogo_completo_vista.png" class="img-fluid figure-img" style="width:90.0%"></a>
 </div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bq-stg-kworb-catalogo-completo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;2: Vista previa de <code>stg_kworb_catalogo_completo</code> en BigQuery.
+</figcaption>
+</figure>
+</div>
+<p><code>stg_kworb_mx_semanal_completo</code> (298,179 filas) es el historial semanal de cada una de esas canciones. Descargamos la página de cada canción y tomamos la columna de México, con 1.5 segundos entre páginas y reintentos ante cortes de red. Tiene el mismo formato que la tabla de E1 y, para las mismas canciones, coincide con Kaggle con un Spearman de 0.93 a 0.97; 55 canciones no tienen historial, 54 porque su página no trae la columna de México y una porque la página ya no existe.</p>
+<div id="fig-bq-stg-kworb-mx-semanal-completo" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-bq-stg-kworb-mx-semanal-completo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="img/bq_stg_kworb_mx_semanal_completo_vista.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figura&nbsp;3: Vista previa de stg_kworb_mx_semanal_completo en BigQuery."><img src="img/bq_stg_kworb_mx_semanal_completo_vista.png" class="img-fluid figure-img" style="width:90.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bq-stg-kworb-mx-semanal-completo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;3: Vista previa de <code>stg_kworb_mx_semanal_completo</code> en BigQuery.
+</figcaption>
+</figure>
+</div>
+<p><code>stg_musicbrainz_tags_completo</code> (1,120 filas) da el género de los artistas del catálogo completo que E1 no había buscado. Los buscamos en MusicBrainz con el mismo método de E1 (<code>src/ingestion/collection/musicbrainz.py</code>), y ninguna búsqueda devolvió error.</p>
+<div id="fig-bq-stg-musicbrainz-tags-completo" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-bq-stg-musicbrainz-tags-completo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="img/bq_stg_musicbrainz_tags_completo_vista.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figura&nbsp;4: Vista previa de stg_musicbrainz_tags_completo en BigQuery."><img src="img/bq_stg_musicbrainz_tags_completo_vista.png" class="img-fluid figure-img" style="width:90.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bq-stg-musicbrainz-tags-completo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;4: Vista previa de <code>stg_musicbrainz_tags_completo</code> en BigQuery.
+</figcaption>
+</figure>
+</div>
+<p><code>stg_trends_macrogenero_anio</code> (2,464 filas) permite repartir entre estados el consumo de los artistas sin datos propios. Descargamos de Google Trends el interés por estado de un tema por macrogénero, una vez por año de 2015 a 2025, y el reguetón de 2021 coincide con la descarga de E1, con un Spearman de 0.99.</p>
+<div id="fig-bq-stg-trends-macrogenero-anio" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-bq-stg-trends-macrogenero-anio-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="img/bq_stg_trends_macrogenero_anio_vista.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figura&nbsp;5: Vista previa de stg_trends_macrogenero_anio en BigQuery."><img src="img/bq_stg_trends_macrogenero_anio_vista.png" class="img-fluid figure-img" style="width:90.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bq-stg-trends-macrogenero-anio-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;5: Vista previa de <code>stg_trends_macrogenero_anio</code> en BigQuery.
+</figcaption>
+</figure>
+</div>
+<p><code>stg_trends_artista_anio</code> (11,840 filas) es la base principal del reparto por estado que definió E1. Descargamos el tema de cada artista del top 50 de cada año, calculado con las 300 canciones de E1: 109 artistas y 370 descargas, de las que 356 tienen valor en al menos 28 estados.</p>
+<div id="fig-bq-stg-trends-artista-anio" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-bq-stg-trends-artista-anio-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="img/bq_stg_trends_artista_anio_vista.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Figura&nbsp;6: Vista previa de stg_trends_artista_anio en BigQuery."><img src="img/bq_stg_trends_artista_anio_vista.png" class="img-fluid figure-img" style="width:90.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bq-stg-trends-artista-anio-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;6: Vista previa de <code>stg_trends_artista_anio</code> en BigQuery.
+</figcaption>
+</figure>
+</div>
+<p><code>stg_trends_artista_anio_completo</code> (9,376 filas) completa el reparto con los 293 artista-año, de 173 artistas, que entraron al top 50 al ampliar Kworb. Usamos el mismo script, revisamos el tema que eligió el autocompletado y corregimos cuatro que eran otra cosa; 273 de las 293 descargas tienen valor en al menos 28 estados. Mora, MAGIC!, OMI y Los Legendarios no se usan, porque su nombre es una palabra común y la búsqueda mide otra cosa.</p>
+<div id="fig-bq-stg-trends-artista-anio-completo" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-bq-stg-trends-artista-anio-completo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="img/bq_stg_trends_artista_anio_completo_vista.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="Figura&nbsp;7: Vista previa de stg_trends_artista_anio_completo en BigQuery."><img src="img/bq_stg_trends_artista_anio_completo_vista.png" class="img-fluid figure-img" style="width:90.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bq-stg-trends-artista-anio-completo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;7: Vista previa de <code>stg_trends_artista_anio_completo</code> en BigQuery.
+</figcaption>
+</figure>
+</div>
+<p><code>stg_endireh_2021_prevalencias</code> (3,960 filas) aporta las prevalencias oficiales por tipo de violencia que compara P4. Pasamos a formato largo el cuadro 21.2 de los tabulados de INEGI, sin cambiar ningún valor (<code>src/ingestion/collection/endireh.py</code>), y la prevalencia nacional de 2021 da 42.8 %, igual a la publicada.</p>
+<div id="fig-bq-stg-endireh-2021-prevalencias" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-bq-stg-endireh-2021-prevalencias-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="img/bq_stg_endireh_2021_prevalencias_vista.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="Figura&nbsp;8: Vista previa de stg_endireh_2021_prevalencias en BigQuery."><img src="img/bq_stg_endireh_2021_prevalencias_vista.png" class="img-fluid figure-img" style="width:90.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bq-stg-endireh-2021-prevalencias-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;8: Vista previa de <code>stg_endireh_2021_prevalencias</code> en BigQuery.
+</figcaption>
+</figure>
+</div>
+<p><code>stg_endutih_usuarios_entidad_anio</code> (330 filas) da los usuarios de internet de cada año, cuando en E1 solo teníamos 2024. Tomamos los tabulados anuales de INEGI de 2015 a 2025 (<code>src/ingestion/collection/endutih.py</code>), interpolamos 2019, que INEGI no publica, y comprobamos que en cada año la suma de los estados da el total nacional.</p>
+<div id="fig-bq-stg-endutih-usuarios-entidad-anio" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-bq-stg-endutih-usuarios-entidad-anio-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="img/bq_stg_endutih_usuarios_entidad_anio_vista.png" class="lightbox" data-gallery="quarto-lightbox-gallery-9" title="Figura&nbsp;9: Vista previa de stg_endutih_usuarios_entidad_anio en BigQuery."><img src="img/bq_stg_endutih_usuarios_entidad_anio_vista.png" class="img-fluid figure-img" style="width:90.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bq-stg-endutih-usuarios-entidad-anio-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;9: Vista previa de <code>stg_endutih_usuarios_entidad_anio</code> en BigQuery.
+</figcaption>
 </figure>
 </div>
 <section id="cómo-se-relacionan-con-las-tablas-de-e1" class="level3">
 <h3 class="anchored" data-anchor-id="cómo-se-relacionan-con-las-tablas-de-e1">Cómo se relacionan con las tablas de E1</h3>
-<p>Las tablas de E2 no reemplazan a las de E1: staging guarda cada carga tal como llegó, para que E1 se pueda reproducir y se sepa de dónde viene cada dato. La unión se hace en el pipeline, que lee las tablas que lista <code>config.yaml</code>. El sufijo <code>_completo</code> no significa lo mismo en todas las fuentes:</p>
-<div id="tbl-relacion-e1" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-tbl figure">
-<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-relacion-e1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tabla&nbsp;3: Relación entre las tablas de E1 y las de E2
-</figcaption>
-<div aria-describedby="tbl-relacion-e1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<table class="caption-top table">
-<colgroup>
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Fuente</th>
-<th>Tabla de E1</th>
-<th>Tabla de E2</th>
-<th>Relación</th>
-<th>Qué usa el pipeline</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Kworb</td>
-<td><code>stg_kworb_catalogo_canciones</code> y <code>stg_kworb_mx_semanal</code> (300 canciones)</td>
-<td><code>stg_kworb_catalogo_completo</code> y <code>stg_kworb_mx_semanal_completo</code> (5,177 canciones)</td>
-<td>La de E2 contiene a la de E1: tiene las mismas 300 canciones, y sus 41,817 semanas en común traen valores idénticos. Solo cambian los totales acumulados, porque la descarga es más reciente.</td>
-<td>Solo la de E2.</td>
-</tr>
-<tr class="even">
-<td>MusicBrainz</td>
-<td><code>stg_musicbrainz_tags</code> (112 artistas)</td>
-<td><code>stg_musicbrainz_tags_completo</code> (1,120 artistas)</td>
-<td>Se complementan: no comparten ningún artista, y juntas cubren a los 1,232 del catálogo.</td>
-<td>Las dos, unidas en <code>src/ingestion/generos.py</code>.</td>
-</tr>
-<tr class="odd">
-<td>Google Trends por artista</td>
-<td><code>stg_trends_artista_anio</code> (370 descargas)</td>
-<td><code>stg_trends_artista_anio_completo</code> (293 descargas)</td>
-<td>Se complementan: la de E2 solo trae los artista-año que faltaban.</td>
-<td>Las dos, unidas en <code>src/loading/pesos.py</code>.</td>
-</tr>
-</tbody>
-</table>
-</div>
-</figure>
-</div>
-<p>Los scripts con los que obtuvimos estas tablas están en <code>pipeline/src/ingestion/collection/</code>, separados de los módulos que corren en cada ejecución del pipeline.</p>
+<p>Las tablas de E2 no reemplazan a las de E1: staging guarda cada carga tal como llegó, para que E1 se pueda reproducir y se sepa de dónde viene cada dato. La unión se hace en el pipeline, que lee las tablas que lista <code>config.yaml</code>, y el sufijo <code>_completo</code> no significa lo mismo en todas las fuentes. En Kworb, la tabla de E2 contiene a la de E1: tiene las mismas 300 canciones, sus 41,817 semanas en común traen valores idénticos y solo cambian los totales acumulados, porque la descarga es más reciente; el pipeline usa solo la de E2. En MusicBrainz y en Google Trends por artista, las dos tablas se complementan: no comparten ningún artista ni artista-año, y el pipeline las une en <code>src/ingestion/generos.py</code> (112 y 1,120 artistas, que cubren a los 1,232 del catálogo) y en <code>src/loading/pesos.py</code> (370 y 293 descargas). Los scripts de recopilación están en <code>pipeline/src/ingestion/collection/</code>, separados de los módulos que corren en cada ejecución.</p>
 </section>
 </section>
 <section id="qué-cambió-en-el-reparto-por-estado" class="level2">
 <h2 class="anchored" data-anchor-id="qué-cambió-en-el-reparto-por-estado">Qué cambió en el reparto por estado</h2>
 <p>Con los usuarios de internet de cada año, y no los de 2024 para toda la década, los pesos de los primeros años cambian bastante: en 2015 el de Chiapas baja cerca de 27 % y el de la Ciudad de México sube cerca de 37 %, porque el acceso a internet creció mucho más rápido en el sur. Con el catálogo completo, el 75 % de los streams se reparte con el interés del propio artista, el 15 % con el de su género y el 9.5 % solo con los usuarios de internet. El reparto por artista cubre a los 50 más escuchados de cada año; el resto son artistas con menos streams, a los que E1 ya asignaba el género como respaldo.</p>
-<p>La calidad de cada fuente está descrita en <a href="../../entregas/E2_eda_preparacion/calidad.html">Calidad por fuente</a>.</p>
 
 
 </section>
@@ -959,6 +853,38 @@ document.addEventListener("DOMContentLoaded", function () {
     </div>
   </div>
 </footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
 
 
 

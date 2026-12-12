@@ -41,10 +41,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-5db7610fca3ea74ceab0226f71e3f166.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-ca0495cbf0b9bce0b7b33bf2b9083a47.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-6a0cbc7f6a8233d814b7099f353eb51f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -293,7 +293,7 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Extendimos la matriz de <a href="../../entregas/E1_arquitectura_dw/trazabilidad.html">E1</a> con lo que encontramos en el análisis exploratorio, las decisiones de preparación y el estado actualizado de cada pregunta. Los hallazgos citados (H1 a H9) están en <a href="../../entregas/E2_eda_preparacion/hallazgos.html">Hallazgos</a> y las decisiones en <a href="../../entregas/E2_eda_preparacion/preparacion.html">Preparación</a>.</p>
+<p>Extendimos la matriz de <a href="../../entregas/E1_arquitectura_dw/trazabilidad.html">E1</a> (<a href="#tbl-preguntas" class="quarto-xref">Tabla&nbsp;1</a>) con lo que encontramos en el análisis exploratorio, las decisiones de preparación y el estado actualizado de cada pregunta. Los hallazgos citados (H1 a H9) están en <a href="../../entregas/E2_eda_preparacion/hallazgos.html">Hallazgos</a> y las decisiones en <a href="../../entregas/E2_eda_preparacion/preparacion.html">Preparación</a>.</p>
 <section id="preguntas" class="level2">
 <h2 class="anchored" data-anchor-id="preguntas">Preguntas</h2>
 <div id="tbl-preguntas" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -314,39 +314,39 @@ Tabla&nbsp;1: Estado de las preguntas de E0 después de E2
 <tr class="header">
 <th>Pregunta</th>
 <th>Variables y métrica</th>
-<th>Lo que mostró el EDA</th>
-<th>Lo que decidimos</th>
+<th>Hallazgo del EDA</th>
+<th>Decisión de preparación</th>
 <th>Estado</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><strong>P1.</strong> Proporción de contenido misógino en la música más escuchada en Spotify México, por género musical y por entidad (estimada).</td>
-<td>La proporción misógina de <code>streams_estimados</code>, con <code>es_misogina</code> y <code>macrogenero</code> de <code>dim_cancion</code> y el peso de cada estado (<code>peso_entidad</code>, <code>origen_peso</code>).</td>
-<td>El consumo pasó por una ola de urbano latino hasta 2020 y otra de regional mexicano después, con menos artistas (H8). Con 382 canciones etiquetadas, el urbano latino es mucho más misógino que el regional mexicano (78 contra 18 %, H9). Las 300 canciones de E1 cubrían entre 6 y 26 % del consumo, y el catálogo completo entre 81 y 91 %.</td>
-<td>Ampliamos Kworb al Top 200 completo, dejamos <code>es_misogina</code> vacío fuera de MiSonGyny y calculamos los pesos por estado con Trends por año y los usuarios de internet de cada año.</td>
-<td>Parcial. La etiqueta humana cubre el 12 % de los streams y la respuesta completa depende del clasificador del modelado; por estado sigue siendo una estimación, con el 75 % de los streams repartido por el Trends del propio artista.</td>
+<td>P1. Proporción de contenido misógino en la música más escuchada en Spotify México, por género y por entidad (estimada)</td>
+<td>Proporción misógina de <code>streams_estimados</code>, con <code>es_misogina</code>, <code>macrogenero</code> y <code>peso_entidad</code></td>
+<td>Dos olas de un solo género (H8); el urbano latino es mucho más misógino que el regional mexicano, 78 contra 18 % (H9)</td>
+<td>Kworb ampliado al Top 200 completo; <code>es_misogina</code> vacío fuera de MiSonGyny; pesos por estado con Trends y usuarios de internet de cada año</td>
+<td>Parcial: la etiqueta humana cubre el 12 % de los streams y el resto depende del clasificador; por estado es una estimación, con el 75 % de los streams repartido por el Trends del propio artista</td>
 </tr>
 <tr class="even">
-<td><strong>P2.</strong> Correlación entre la misoginia musical y los indicadores oficiales de violencia de género, mensual nacional y por entidad y año.</td>
-<td>La proporción misógina frente a las tasas por 100 mil mujeres (carpetas, y víctimas mujeres en la violencia física), con la población, el acceso a internet, la pobreza y la impunidad como controles.</td>
-<td>La violencia familiar y la sexual crecen hasta 2023 (H1, H2), las carpetas de lesiones son mayoritariamente de hombres (H3), las diferencias entre estados reflejan también el registro (H4) y el feminicidio de 2015–2017 no es comparable (H5).</td>
-<td>Usamos tasas en lugar de conteos, medimos la violencia física con víctimas mujeres también en el DataMart, convertimos los ceros iniciales de feminicidio en faltantes y dejamos el RNPDNO como contraste.</td>
-<td>Parcial. El diseño es asociativo y no causal, y las series comparten tendencia: en el DataMart la correlación mensual más alta es con el homicidio de control (0.53). La comparación entre estados está afectada por el registro.</td>
+<td>P2. Correlación entre la misoginia musical y los indicadores oficiales de violencia de género, mensual nacional y por entidad y año</td>
+<td>Proporción misógina frente a tasas por 100 mil mujeres; población, internet, pobreza e impunidad como controles</td>
+<td>La familiar y la sexual crecen hasta 2023 (H1, H2); las lesiones son sobre todo de hombres (H3); las diferencias entre estados reflejan el registro (H4); el feminicidio de 2015–2017 no es comparable (H5)</td>
+<td>Tasas en lugar de conteos; violencia física con víctimas mujeres; ceros iniciales de feminicidio como faltantes; RNPDNO como contraste</td>
+<td>Parcial: el diseño es asociativo, y la correlación mensual más alta es con el homicidio de control (0.53), señal de tendencia compartida</td>
 </tr>
 <tr class="odd">
-<td><strong>P3.</strong> Evolución de la misoginia en la música consumida, 2015–2025, por tipo de violencia.</td>
-<td>La participación de cada tipo en los streams de la música misógina, con su media móvil de 12 meses.</td>
-<td>Las 175 canciones misóginas etiquetadas tienen categoría de MiSonGyny, y la sexualización es el 87 % de sus streams y domina en todos los años.</td>
-<td>Mapeamos las categorías de MiSonGyny a la LGAMVLV con la regla de E1 y ampliamos Kworb para tener más canciones por año.</td>
-<td>Parcial. La serie ya tiene canciones en todos los años, pero la cobertura de la etiqueta baja a 6 % en 2025 y la respuesta depende del clasificador.</td>
+<td>P3. Evolución de la misoginia en la música consumida, 2015–2025, por tipo de violencia</td>
+<td>Participación de cada tipo en los streams de la música misógina, con media móvil de 12 meses</td>
+<td>Las 175 canciones misóginas tienen categoría, y la sexualización es el 87 % de sus streams en todos los años</td>
+<td>Categorías de MiSonGyny mapeadas a la LGAMVLV con la regla de E1; Kworb ampliado para tener canciones en todos los años</td>
+<td>Parcial: la cobertura de la etiqueta baja a 6 % en 2025 y la respuesta depende del clasificador</td>
 </tr>
 <tr class="even">
-<td><strong>P4.</strong> Tipos de violencia que predominan en la música y si coinciden con los más reportados oficialmente.</td>
-<td>La participación por tipo en la música misógina, en las carpetas del SESNSP y en las prevalencias de la ENDIREH 2021.</td>
-<td>La mezcla de tipos oficiales es estable (H7), y la violencia sexual es la única que aparece alta en las tres fuentes.</td>
-<td>Incorporamos la ENDIREH a staging y medimos la violencia física con víctimas mujeres.</td>
-<td>Parcial. La violencia económica, patrimonial y mediática no tiene una fuente mensual, y el mapeo del clasificador a la LGAMVLV es aproximado.</td>
+<td>P4. Tipos de violencia que predominan en la música y si coinciden con los más reportados</td>
+<td>Participación por tipo en la música misógina, en las carpetas del SESNSP y en la ENDIREH 2021</td>
+<td>La mezcla oficial es estable (H7); la violencia sexual es la única alta en las tres fuentes</td>
+<td>ENDIREH incorporada a staging; violencia física con víctimas mujeres</td>
+<td>Parcial: la violencia económica, patrimonial y mediática no tiene fuente mensual, y el mapeo del clasificador es aproximado</td>
 </tr>
 </tbody>
 </table>
@@ -357,135 +357,14 @@ Tabla&nbsp;1: Estado de las preguntas de E0 después de E2
 <section id="variables-conservadas-y-la-pregunta-que-responden" class="level2">
 <h2 class="anchored" data-anchor-id="variables-conservadas-y-la-pregunta-que-responden">Variables conservadas y la pregunta que responden</h2>
 <p>Ninguna variable conservada queda sin pregunta. Las que la reducción sacó del análisis siguen en el DW como atributos, por si alguna consulta las necesita.</p>
-<div id="tbl-variables" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-tbl figure">
-<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-variables-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tabla&nbsp;2: Variables del DW y la pregunta que responden
-</figcaption>
-<div aria-describedby="tbl-variables-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<table class="caption-top table">
-<colgroup>
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Tabla del DW</th>
-<th>Variables</th>
-<th>Pregunta</th>
-<th>Situación en E2</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>fact_consumo_musical</code></td>
-<td><code>streams_estimados</code>, <code>peso_entidad</code>, <code>origen_peso</code>, <code>interes_busqueda</code></td>
-<td>P1, P2, P3</td>
-<td>Se conservan.</td>
-</tr>
-<tr class="even">
-<td><code>fact_consumo_musical</code></td>
-<td><code>semanas_en_chart_nacional</code>, <code>mejor_posicion_nacional</code></td>
-<td>P1, P3</td>
-<td>Se conservan, porque no son redundantes con los streams.</td>
-</tr>
-<tr class="odd">
-<td><code>fact_violencia</code></td>
-<td><code>carpetas</code>, <code>victimas_mujeres</code></td>
-<td>P2, P4</td>
-<td>Se conservan; la violencia física se mide con <code>victimas_mujeres</code>.</td>
-</tr>
-<tr class="even">
-<td><code>fact_violencia</code></td>
-<td><code>victimas_mujeres_menores</code>, <code>victimas_hombres</code></td>
-<td>P2</td>
-<td>Se conservan como mínimo de niñas víctimas y como comparación.</td>
-</tr>
-<tr class="odd">
-<td><code>dim_cancion</code></td>
-<td><code>es_misogina</code>, <code>categoria_misoginia</code>, <code>etiqueta_misongyny</code>, <code>origen_etiqueta</code>, <code>en_corpus_misongyny</code></td>
-<td>P1, P3, P4</td>
-<td>Se conservan.</td>
-</tr>
-<tr class="even">
-<td><code>dim_cancion</code></td>
-<td><code>macrogenero</code>, <code>genero</code>, <code>etiquetas_fuente</code>, <code>termino_trends</code></td>
-<td>P1, P2</td>
-<td>Se conservan.</td>
-</tr>
-<tr class="odd">
-<td><code>dim_cancion</code></td>
-<td><code>pais_artista</code></td>
-<td>P1</td>
-<td>Sale del análisis porque lo explica en buena parte el macrogénero (V = 0.55), pero se conserva como atributo.</td>
-</tr>
-<tr class="even">
-<td><code>dim_cancion</code></td>
-<td><code>tiene_letra</code>, <code>score_misoginia</code>, <code>version_modelo</code></td>
-<td>P1, P3</td>
-<td>Quedan vacías hasta el modelado.</td>
-</tr>
-<tr class="odd">
-<td><code>dim_tipo_violencia</code></td>
-<td><code>tipo_lgamvlv</code>, <code>ambito_lgamvlv</code>, la jerarquía del delito y <code>es_control</code></td>
-<td>P2, P3, P4</td>
-<td>Se conservan.</td>
-</tr>
-<tr class="even">
-<td><code>dim_contexto_entidad</code></td>
-<td><code>poblacion_mujeres</code></td>
-<td>P2</td>
-<td>Se conserva como denominador de las tasas.</td>
-</tr>
-<tr class="odd">
-<td><code>dim_contexto_entidad</code></td>
-<td><code>poblacion_total</code>, <code>poblacion_hombres</code>, <code>poblacion_mujeres_15_mas</code></td>
-<td>P2</td>
-<td>Salen del análisis porque son redundantes (ρ ≈ 1), pero se conservan para tasas específicas.</td>
-</tr>
-<tr class="even">
-<td><code>dim_contexto_entidad</code></td>
-<td><code>pct_usuarios_internet</code>, <code>usuarios_internet_estimados</code></td>
-<td>P1, P2</td>
-<td>Se conservan para el reparto del consumo y como control.</td>
-</tr>
-<tr class="odd">
-<td><code>dim_contexto_entidad</code></td>
-<td><code>pct_pobreza</code></td>
-<td>P2</td>
-<td>Se conserva como control.</td>
-</tr>
-<tr class="even">
-<td><code>dim_contexto_entidad</code></td>
-<td><code>pct_viviendas_internet</code></td>
-<td>P2</td>
-<td>Sale del análisis porque es redundante con la pobreza (ρ = −0.86).</td>
-</tr>
-<tr class="odd">
-<td><code>dim_contexto_entidad</code></td>
-<td><code>indice_impunidad</code></td>
-<td>P2</td>
-<td>Se conserva, con nueve estados sin dato.</td>
-</tr>
-<tr class="even">
-<td><code>dim_contexto_entidad</code></td>
-<td><code>prevalencia_*</code></td>
-<td>P4</td>
-<td>Se conservan, solo para 2016 y 2021.</td>
-</tr>
-<tr class="odd">
-<td><code>dim_entidad</code>, <code>dim_fecha</code></td>
-<td>Llaves, nombres, región, geometría y calendario</td>
-<td>P1–P4</td>
-<td>Se conservan.</td>
-</tr>
-</tbody>
-</table>
-</div>
-</figure>
-</div>
+<ul>
+<li>En <code>fact_consumo_musical</code>, <code>streams_estimados</code>, <code>peso_entidad</code>, <code>origen_peso</code> e <code>interes_busqueda</code> responden P1, P2 y P3. <code>semanas_en_chart_nacional</code> y <code>mejor_posicion_nacional</code> responden P1 y P3, y se conservan porque no son redundantes con los streams.</li>
+<li>En <code>fact_violencia</code>, <code>carpetas</code> y <code>victimas_mujeres</code> responden P2 y P4, y la violencia física se mide con <code>victimas_mujeres</code>. <code>victimas_mujeres_menores</code> y <code>victimas_hombres</code> responden P2, como mínimo de niñas víctimas y como comparación.</li>
+<li>En <code>dim_cancion</code>, <code>es_misogina</code>, <code>categoria_misoginia</code>, <code>etiqueta_misongyny</code>, <code>origen_etiqueta</code> y <code>en_corpus_misongyny</code> responden P1, P3 y P4, y <code>macrogenero</code>, <code>genero</code>, <code>etiquetas_fuente</code> y <code>termino_trends</code> responden P1 y P2. <code>pais_artista</code> sale del análisis porque lo explica en buena parte el macrogénero (V = 0.55), y <code>tiene_letra</code>, <code>score_misoginia</code> y <code>version_modelo</code> quedan vacías hasta el modelado.</li>
+<li>En <code>dim_tipo_violencia</code>, <code>tipo_lgamvlv</code>, <code>ambito_lgamvlv</code>, la jerarquía del delito y <code>es_control</code> responden P2, P3 y P4.</li>
+<li>En <code>dim_contexto_entidad</code>, la población y los controles responden P2. <code>poblacion_mujeres</code> es el denominador de las tasas, y <code>poblacion_total</code>, <code>poblacion_hombres</code> y <code>poblacion_mujeres_15_mas</code> salen del análisis por redundantes (ρ ≈ 1), pero se conservan para tasas específicas. <code>pct_usuarios_internet</code> y <code>usuarios_internet_estimados</code> también sirven al reparto de P1; <code>pct_pobreza</code> e <code>indice_impunidad</code>, este con nueve estados sin dato, son controles, y <code>pct_viviendas_internet</code> sale del análisis por redundante con la pobreza (ρ = −0.86). Las <code>prevalencia_*</code> responden P4, solo para 2016 y 2021.</li>
+<li><code>dim_entidad</code> y <code>dim_fecha</code>, con llaves, nombres, región, geometría y calendario, sirven a P1–P4.</li>
+</ul>
 
 
 </section>

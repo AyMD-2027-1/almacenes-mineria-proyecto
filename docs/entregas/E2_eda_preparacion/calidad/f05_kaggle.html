@@ -41,10 +41,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-5db7610fca3ea74ceab0226f71e3f166.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-ca0495cbf0b9bce0b7b33bf2b9083a47.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-6a0cbc7f6a8233d814b7099f353eb51f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -265,8 +265,7 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">En esta página</h2>
    
   <ul>
-  <li><a href="#qué-encontramos" id="toc-qué-encontramos" class="nav-link active" data-scroll-target="#qué-encontramos">Qué encontramos</a></li>
-  <li><a href="#qué-decidimos" id="toc-qué-decidimos" class="nav-link" data-scroll-target="#qué-decidimos">Qué decidimos</a></li>
+  <li><a href="#qué-encontramos-y-qué-decidimos" id="toc-qué-encontramos-y-qué-decidimos" class="nav-link active" data-scroll-target="#qué-encontramos-y-qué-decidimos">Qué encontramos y qué decidimos</a></li>
   </ul>
 </nav>
     </div>
@@ -292,70 +291,10 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Los charts diarios de Spotify (Top 200 y Viral 50) de 2017 a 2021 sirven para validar Kworb y medir su cobertura; no entran al almacén.</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Tabla</th>
-<th>Filas</th>
-<th>Columnas</th>
-<th>Llave natural</th>
-<th>Filas idénticas</th>
-<th>Llaves repetidas</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>stg_kaggle_charts_mx</code></td>
-<td>448,832</td>
-<td>7</td>
-<td>chart, fecha y posición</td>
-<td>0</td>
-<td>0</td>
-</tr>
-</tbody>
-</table>
-<section id="qué-encontramos" class="level2">
-<h2 class="anchored" data-anchor-id="qué-encontramos">Qué encontramos</h2>
-<p>El Top 200 tiene 358,343 filas del 1 de enero de 2017 al 30 de noviembre de 2021, todas con streams. El Viral 50 tiene 90,489 filas hasta diciembre de 2021, pero no publica streams, y de ahí sale el 20.2 % de nulos de esa columna. El identificador de Spotify de cada canción viene dentro de su URL.</p>
-</section>
-<section id="qué-decidimos" class="level2">
-<h2 class="anchored" data-anchor-id="qué-decidimos">Qué decidimos</h2>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Problema</th>
-<th>Cuánto afecta</th>
-<th>Qué decidimos y por qué</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Viral 50 sin streams</td>
-<td>90,489 filas</td>
-<td>Lo excluimos, porque no sirve para medir consumo.</td>
-</tr>
-<tr class="even">
-<td>Solo cubre 2017–2021</td>
-<td>—</td>
-<td>La usamos solo para validar Kworb y medir su cobertura, porque mezclarla con Kworb rompería la serie.</td>
-</tr>
-</tbody>
-</table>
-<p>Las cifras se reproducen desde <code>pipeline/</code> con <code>python -m src.eda.inspeccion</code> y <code>python -m src.cleaning.limpieza</code>.</p>
+<p>Los charts diarios de Spotify, Top 200 y Viral 50, de 2017 a 2021, sirven para validar Kworb y medir su cobertura; no entran al almacén. En staging están en <code>stg_kaggle_charts_mx</code>, con 448,832 filas y 7 columnas; su llave natural es el chart, la fecha y la posición, y no tiene filas idénticas ni llaves repetidas.</p>
+<section id="qué-encontramos-y-qué-decidimos" class="level2">
+<h2 class="anchored" data-anchor-id="qué-encontramos-y-qué-decidimos">Qué encontramos y qué decidimos</h2>
+<p>El Top 200 tiene 358,343 filas del 1 de enero de 2017 al 30 de noviembre de 2021, todas con streams, y el identificador de Spotify de cada canción viene dentro de su URL. El Viral 50 tiene 90,489 filas hasta diciembre de 2021, pero no publica streams, y de ahí sale el 20.2 % de nulos de esa columna; lo excluimos, porque no sirve para medir consumo. Como la fuente solo cubre 2017–2021, la usamos únicamente para validar Kworb: mezclar las dos fuentes rompería la serie.</p>
 <p><a href="../../../entregas/E2_eda_preparacion/calidad.html">← Volver a calidad por fuente</a></p>
 
 

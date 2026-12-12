@@ -41,10 +41,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-5db7610fca3ea74ceab0226f71e3f166.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-ca0495cbf0b9bce0b7b33bf2b9083a47.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-6a0cbc7f6a8233d814b7099f353eb51f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -285,127 +285,24 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Antes de limpiar revisamos cada tabla de staging tal como llega de BigQuery, a su granularidad original. Cada ficha cuenta lo que encontramos y lo que decidimos. Cada fuente escribe los nombres de entidad a su manera; las unimos todas por la clave INEGI con la tabla de equivalencias de <code>config.yaml</code>, y en el DW, las figuras y las páginas usamos los 32 nombres oficiales (Coahuila, Estado de México, Michoacán, Veracruz). El diagnóstico lo produce <code>python -m src.eda.inspeccion</code>, y cada tratamiento queda con su conteo en el registro de limpieza (<code>pipeline/logs/registro_limpieza.csv</code>).</p>
-<div id="tbl-fuentes" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-tbl figure">
-<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-fuentes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tabla&nbsp;1: Resumen de la calidad por fuente
-</figcaption>
-<div aria-describedby="tbl-fuentes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Fuente</th>
-<th>Tablas en staging</th>
-<th>Filas</th>
-<th>Problema principal</th>
-<th>Qué decidimos</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><a href="../../entregas/E2_eda_preparacion/calidad/f01_sesnsp.html">F1. SESNSP</a></td>
-<td>2</td>
-<td>115,456</td>
-<td>Ocho estados tienen feminicidio en cero antes de registrarlo, y hay víctimas sin sexo o sin edad.</td>
-<td>Convertimos esos ceros en faltantes y no imputamos sexo ni edad.</td>
-</tr>
-<tr class="even">
-<td><a href="../../entregas/E2_eda_preparacion/calidad/f02_endireh.html">F2. ENDIREH 2021</a></td>
-<td>1, nueva en E2</td>
-<td>3,960</td>
-<td>Solo existe para 2016 y 2021.</td>
-<td>Dejamos vacíos los demás años.</td>
-</tr>
-<tr class="odd">
-<td><a href="../../entregas/E2_eda_preparacion/calidad/f03_conapo.html">F3. CONAPO</a></td>
-<td>1</td>
-<td>77,440</td>
-<td>Los nombres de entidad vienen en mayúsculas y sin acentos.</td>
-<td>Las unimos por la clave INEGI con la tabla de equivalencias.</td>
-</tr>
-<tr class="even">
-<td><a href="../../entregas/E2_eda_preparacion/calidad/f04_kworb.html">F4. Kworb</a></td>
-<td>2, más 2 en E2</td>
-<td>346,073</td>
-<td>La muestra de 300 canciones cubría entre 6 y 26 % del consumo (<a href="../../entregas/E2_eda_preparacion/datos_nuevos.html">detalle</a>).</td>
-<td>Ampliamos la fuente al Top 200 completo, que cubre entre 81 y 91 %.</td>
-</tr>
-<tr class="odd">
-<td><a href="../../entregas/E2_eda_preparacion/calidad/f05_kaggle.html">F5. Kaggle</a></td>
-<td>1</td>
-<td>448,832</td>
-<td>El Viral 50 no trae streams y solo cubre 2017–2021.</td>
-<td>La usamos solo para validar Kworb.</td>
-</tr>
-<tr class="even">
-<td><a href="../../entregas/E2_eda_preparacion/calidad/f06_misongyny.html">F6. MiSonGyny</a></td>
-<td>1</td>
-<td>4,913</td>
-<td>El encabezado se cargó como dato y las etiquetas de prueba vienen aparte.</td>
-<td>Eliminamos el encabezado y unimos las etiquetas por <code>id</code>.</td>
-</tr>
-<tr class="odd">
-<td><a href="../../entregas/E2_eda_preparacion/calidad/f08_musicbrainz.html">F8. MusicBrainz</a></td>
-<td>1, más 1 en E2</td>
-<td>1,232</td>
-<td>En 257 búsquedas el resultado es otro artista.</td>
-<td>Descartamos esos géneros y los dejamos “sin etiqueta”.</td>
-</tr>
-<tr class="even">
-<td><a href="../../entregas/E2_eda_preparacion/calidad/f11_google_trends.html">F11. Google Trends</a></td>
-<td>1, más 3 en E2</td>
-<td>23,712</td>
-<td>Solo teníamos el reguetón de 2021.</td>
-<td>Descargamos el interés por género y por artista de cada año, y corregimos los temas que el autocompletado eligió mal.</td>
-</tr>
-<tr class="odd">
-<td><a href="../../entregas/E2_eda_preparacion/calidad/f13_rnpdno.html">F13. RNPDNO</a></td>
-<td>1</td>
-<td>116,945</td>
-<td>El 32 % está testado, el 80 % no tiene fecha y no hay identificador de persona.</td>
-<td>Lo usamos como fuente secundaria y no eliminamos filas iguales.</td>
-</tr>
-<tr class="even">
-<td><a href="../../entregas/E2_eda_preparacion/calidad/f14_censo_iter.html">F14. Censo 2020</a></td>
-<td>1</td>
-<td>33</td>
-<td>Es de un solo año.</td>
-<td>Lo repetimos en los demás años y lo sacamos del análisis por redundante.</td>
-</tr>
-<tr class="odd">
-<td><a href="../../entregas/E2_eda_preparacion/calidad/f15_coneval.html">F15. CONEVAL</a></td>
-<td>1</td>
-<td>1,062</td>
-<td>Conserva el formato de presentación.</td>
-<td>Tomamos solo la fila de pobreza e interpolamos los años intermedios.</td>
-</tr>
-<tr class="even">
-<td><a href="../../entregas/E2_eda_preparacion/calidad/f16_endutih.html">F16. ENDUTIH</a></td>
-<td>1, más 1 en E2</td>
-<td>58,410</td>
-<td>En E1 solo teníamos 2024, e INEGI no publica 2019.</td>
-<td>Usamos los tabulados de 2015 a 2025 e interpolamos 2019.</td>
-</tr>
-<tr class="odd">
-<td><a href="../../entregas/E2_eda_preparacion/calidad/f17_mexico_evalua.html">F17. México Evalúa</a></td>
-<td>1</td>
-<td>314</td>
-<td>Nueve estados no tienen dato y solo existe 2023.</td>
-<td>Los dejamos vacíos y repetimos 2023 en los demás años.</td>
-</tr>
-<tr class="even">
-<td><a href="../../entregas/E2_eda_preparacion/calidad/f18_natural_earth.html">F18. Natural Earth</a></td>
-<td>1</td>
-<td>33</td>
-<td>Tiene una fila, <code>MX-X01~</code>, que no es un estado.</td>
-<td>La eliminamos.</td>
-</tr>
-</tbody>
-</table>
-</div>
-</figure>
-</div>
+<p>Antes de limpiar revisamos cada tabla de staging tal como llega de BigQuery, a su granularidad original. Cada fuente escribe los nombres de entidad a su manera, así que todas se unen por la clave INEGI con la tabla de equivalencias de <code>config.yaml</code>, y en el DW, las figuras y las páginas usamos los 32 nombres oficiales. El diagnóstico se reproduce desde <code>pipeline/</code> con <code>python -m src.eda.inspeccion</code>, y cada tratamiento queda con su conteo en el registro de limpieza (<code>python -m src.cleaning.limpieza</code>, que escribe <code>pipeline/logs/registro_limpieza.csv</code>).</p>
+<p>Cada ficha cuenta lo que encontramos y lo que decidimos. Este es el problema principal de cada fuente:</p>
+<ul>
+<li><a href="../../entregas/E2_eda_preparacion/calidad/f01_sesnsp.html">F1. SESNSP</a>, 115,456 filas: ocho estados tienen el feminicidio en cero antes de registrarlo, y hay víctimas sin sexo o sin edad. Convertimos esos ceros en faltantes y no imputamos sexo ni edad.</li>
+<li><a href="../../entregas/E2_eda_preparacion/calidad/f02_endireh.html">F2. ENDIREH 2021</a>, 3,960 filas, nueva en E2: solo existe para 2016 y 2021, así que dejamos vacíos los demás años.</li>
+<li><a href="../../entregas/E2_eda_preparacion/calidad/f03_conapo.html">F3. CONAPO</a>, 77,440 filas: está completa; solo los nombres de entidad vienen en mayúsculas y sin acentos.</li>
+<li><a href="../../entregas/E2_eda_preparacion/calidad/f04_kworb.html">F4. Kworb</a>, 346,073 filas: la muestra de E1 era demasiado pequeña, así que la ampliamos al Top 200 completo (<a href="../../entregas/E2_eda_preparacion/datos_nuevos.html">datos nuevos</a>).</li>
+<li><a href="../../entregas/E2_eda_preparacion/calidad/f05_kaggle.html">F5. Kaggle</a>, 448,832 filas: el Viral 50 no trae streams y solo cubre 2017–2021, así que la usamos solo para validar Kworb.</li>
+<li><a href="../../entregas/E2_eda_preparacion/calidad/f06_misongyny.html">F6. MiSonGyny</a>, 4,913 filas: el encabezado se cargó como dato y las etiquetas de prueba vienen aparte. Eliminamos el encabezado y unimos las etiquetas por <code>id</code>.</li>
+<li><a href="../../entregas/E2_eda_preparacion/calidad/f08_musicbrainz.html">F8. MusicBrainz</a>, 1,232 filas: en 257 búsquedas el resultado es otro artista, cuyo género descartamos.</li>
+<li><a href="../../entregas/E2_eda_preparacion/calidad/f11_google_trends.html">F11. Google Trends</a>, 23,712 filas: solo teníamos el reguetón de 2021. Descargamos el interés por género y por artista de cada año y corregimos los temas mal elegidos.</li>
+<li><a href="../../entregas/E2_eda_preparacion/calidad/f13_rnpdno.html">F13. RNPDNO</a>, 116,945 filas: el 32 % está testado, el 80 % no tiene fecha y no hay identificador de persona, así que queda como fuente secundaria.</li>
+<li><a href="../../entregas/E2_eda_preparacion/calidad/f14_censo_iter.html">F14. Censo 2020</a>, 33 filas: es de un solo año y resultó redundante con la pobreza.</li>
+<li><a href="../../entregas/E2_eda_preparacion/calidad/f15_coneval.html">F15. CONEVAL</a>, 1,062 filas: conserva el formato de presentación. Tomamos solo la fila de pobreza e interpolamos los años intermedios.</li>
+<li><a href="../../entregas/E2_eda_preparacion/calidad/f16_endutih.html">F16. ENDUTIH</a>, 58,410 filas: en E1 solo teníamos 2024. Usamos los tabulados de 2015 a 2025 e interpolamos 2019, que INEGI no publica.</li>
+<li><a href="../../entregas/E2_eda_preparacion/calidad/f17_mexico_evalua.html">F17. México Evalúa</a>, 314 filas: nueve estados no tienen dato y solo existe 2023.</li>
+<li><a href="../../entregas/E2_eda_preparacion/calidad/f18_natural_earth.html">F18. Natural Earth</a>, 33 filas: una fila, <code>MX-X01~</code>, no es un estado y la eliminamos.</li>
+</ul>
 
 
 

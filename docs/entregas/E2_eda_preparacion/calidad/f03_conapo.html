@@ -41,10 +41,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-5db7610fca3ea74ceab0226f71e3f166.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-ca0495cbf0b9bce0b7b33bf2b9083a47.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-6a0cbc7f6a8233d814b7099f353eb51f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -265,8 +265,7 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">En esta página</h2>
    
   <ul>
-  <li><a href="#qué-encontramos" id="toc-qué-encontramos" class="nav-link active" data-scroll-target="#qué-encontramos">Qué encontramos</a></li>
-  <li><a href="#qué-decidimos" id="toc-qué-decidimos" class="nav-link" data-scroll-target="#qué-decidimos">Qué decidimos</a></li>
+  <li><a href="#qué-encontramos-y-qué-decidimos" id="toc-qué-encontramos-y-qué-decidimos" class="nav-link active" data-scroll-target="#qué-encontramos-y-qué-decidimos">Qué encontramos y qué decidimos</a></li>
   </ul>
 </nav>
     </div>
@@ -292,70 +291,10 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Las proyecciones de población por entidad, año, sexo y edad dan el denominador de todas las tasas y la base del contexto por entidad y año.</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Tabla</th>
-<th>Filas</th>
-<th>Columnas leídas</th>
-<th>Llave natural</th>
-<th>Filas idénticas</th>
-<th>Llaves repetidas</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>stg_conapo_poblacion</code></td>
-<td>77,440</td>
-<td>6</td>
-<td>año, entidad, edad y sexo</td>
-<td>0</td>
-<td>0</td>
-</tr>
-</tbody>
-</table>
-<section id="qué-encontramos" class="level2">
-<h2 class="anchored" data-anchor-id="qué-encontramos">Qué encontramos</h2>
-<p>La tabla está completa y sin marcadores: sus 77,440 filas son 11 años por 32 entidades por 2 sexos por 110 edades. La leímos ya filtrada a 2015–2025 en BigQuery, para no escanear años que no usamos. Los nombres de entidad vienen en mayúsculas y sin acentos, así que la unión con las demás fuentes se hace por la clave INEGI.</p>
-</section>
-<section id="qué-decidimos" class="level2">
-<h2 class="anchored" data-anchor-id="qué-decidimos">Qué decidimos</h2>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Problema</th>
-<th>Cuánto afecta</th>
-<th>Qué decidimos y por qué</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Nombres en mayúsculas y sin acentos</td>
-<td>32 entidades</td>
-<td>Las unimos por la clave INEGI con la tabla de equivalencias de <code>config.yaml</code>, sin perder filas, y en el DW se muestran con su nombre oficial.</td>
-</tr>
-<tr class="even">
-<td>Base del contexto</td>
-<td>352 filas</td>
-<td>La usamos como base del contexto, porque es la única fuente con todas las entidades en todos los años.</td>
-</tr>
-</tbody>
-</table>
-<p>Las cifras se reproducen desde <code>pipeline/</code> con <code>python -m src.eda.inspeccion</code> y <code>python -m src.cleaning.limpieza</code>.</p>
+<p>Las proyecciones de población por entidad, año, sexo y edad dan el denominador de todas las tasas y la base del contexto por entidad y año. En staging están en <code>stg_conapo_poblacion</code>, con 77,440 filas y 6 columnas leídas; su llave natural es el año, la entidad, la edad y el sexo, y no tiene filas idénticas ni llaves repetidas.</p>
+<section id="qué-encontramos-y-qué-decidimos" class="level2">
+<h2 class="anchored" data-anchor-id="qué-encontramos-y-qué-decidimos">Qué encontramos y qué decidimos</h2>
+<p>La tabla está completa y sin marcadores: sus 77,440 filas son 11 años por 32 entidades por 2 sexos por 110 edades. La leímos ya filtrada a 2015–2025 en BigQuery, para no escanear años que no usamos. Los nombres de las 32 entidades vienen en mayúsculas y sin acentos, así que la unimos a las demás fuentes por la clave INEGI, sin perder filas. Es la base de las 352 filas del contexto, porque es la única fuente con todas las entidades en todos los años.</p>
 <p><a href="../../../entregas/E2_eda_preparacion/calidad.html">← Volver a calidad por fuente</a></p>
 
 
