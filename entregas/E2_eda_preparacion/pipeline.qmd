@@ -65,7 +65,7 @@ cuando el pipeline corre desde el principio.
 
 ### Reproducibilidad
 
-Todos los parámetros están en `config.yaml`: el proyecto y los datasets de BigQuery, el tope de bytes, la semilla
+Los parámetros principales están en `config.yaml`: el proyecto y los datasets de BigQuery, el tope de bytes, la semilla
 (42), la ventana de análisis, las columnas que se leen de cada tabla, las equivalencias de nombres de entidad, el
 mapeo de la LGAMVLV, las reglas de macrogénero, los umbrales de limpieza y de reducción y la regla de los pesos. Las
 rutas están en `config/rutas.py` y son relativas a la carpeta del proyecto, y las versiones de las librerías están
