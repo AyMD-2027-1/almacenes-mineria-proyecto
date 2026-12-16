@@ -79,7 +79,7 @@ consultar.
 
 ## Configuración
 
-Todos los parámetros están en `config.yaml`: proyecto y datasets, tope de bytes, semilla (42), ventana
+Los parámetros principales están en `config.yaml`: proyecto y datasets, tope de bytes, semilla (42), ventana
 (2015-01 a 2025-12), columnas de cada tabla de staging, equivalencias de entidad, mapeo LGAMVLV, reglas de
 macrogénero, umbrales de limpieza y reducción, y la regla de los pesos. Las rutas están en `config/rutas.py` y son
 relativas a la carpeta del proyecto.
@@ -113,8 +113,9 @@ La carga usa `WRITE_EMPTY`: si la tabla ya existe en staging no se toca.
 pipeline/
 ├── run_pipeline.py      punto de entrada
 ├── config.yaml          parámetros
-├── config/              rutas y lectura de parámetros
+├── config/              rutas, lectura y validación de parámetros
 ├── requirements.txt     versiones fijadas
+├── tests/               pruebas de las validaciones (`python -m unittest -v`)
 ├── src/
 │   ├── registro.py      registro de etapas
 │   ├── ingestion/       copia de staging, entidades, géneros y ensamblado
