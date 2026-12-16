@@ -21,6 +21,11 @@ de 1,832.
 
 ## Qué decidimos
 
+Usamos la versión pública oficial completa, con corte en agosto de 2023. Data Cívica publica además dos
+[reconstrucciones](https://volveradesaparecer.datacivica.org/datos-abiertos) que no usamos. La de registros de 2017 a
+2024 no incluye el sexo, así que no permite contar mujeres. La de nombres borrados entre agosto y diciembre de 2023
+reúne a personas que en su mayoría ya están en la versión pública, y sumarla las contaría dos veces.
+
 Conservamos las filas idénticas, porque sin un identificador no se puede afirmar que sean la misma persona. Las siete
 edades imposibles quedan vacías, porque son errores de captura, pero el registro se conserva porque la fecha y la
 entidad sirven. Los 37,460 registros testados y las 13,151 mujeres sin fecha o entidad quedan fuera del conteo de

@@ -28,6 +28,31 @@ Los usuarios de internet eran solo los del microdato de 2024, pero el acceso cre
 La ENDIREH estaba en el catálogo de E1 pero no en staging. Agregamos el cuadro 21.2 de los tabulados de INEGI, que
 llena las columnas `prevalencia_*` que el DDL ya tenía previstas para P4.
 
+## Capa silver
+
+E1 dejó la capa silver para esta entrega, en el dataset `misoginia_silver`. La limpieza se hace en Python, y el
+pipeline sube el resultado a BigQuery con los nombres de E1, como se puede ver en la @tbl-silver. Se respeta la regla
+de E1 de que cada nivel solo lee del anterior: el esquema estrella se arma únicamente con estas tablas, leídas de
+BigQuery después de subirlas. Con `--sin-carga`, que no se conecta para escribir, se usa la copia local de las mismas
+tablas.
+
+| Tabla | Una fila es | Alimenta en el DW |
+|:--|:--|:--|
+| `slv_cat_entidades` | Una forma de escribir el nombre de una entidad | Une las fuentes por clave INEGI |
+| `slv_entidades` | Una entidad, con su geometría y su nombre en Trends | `dim_entidad` |
+| `slv_charts_mes` | Una canción y un mes, a nivel nacional | `fact_consumo_musical` |
+| `slv_canciones` | Una canción | `dim_cancion` |
+| `slv_pesos_trends` | Un artista, un año y una entidad | `fact_consumo_musical` |
+| `slv_contexto_entidad_anio` | Una entidad y un año | `dim_contexto_entidad` |
+| `slv_endireh_nacional` | Un levantamiento de la ENDIREH, a nivel nacional | `dim_contexto_entidad` |
+| `slv_violencia_mes` | Una entidad, un delito o registro y un mes | `fact_violencia` y `dim_tipo_violencia` |
+
+: Tablas de `misoginia_silver` {#tbl-silver}
+
+Hay dos diferencias con el diseño de E1. Agregamos `slv_entidades` y `slv_endireh_nacional`, porque el catálogo tiene
+varias filas por entidad y la prevalencia nacional no corresponde a ninguna. Y no creamos `slv_tipos_violencia`, porque
+el mapeo a la LGAMVLV está en `config.yaml` y llega a `dim_tipo_violencia` por `slv_violencia_mes`.
+
 ## Consultas del DataMart
 
 La vista `p3_tendencia_tipo_violencia` no se podía ejecutar, porque una CTE y una columna se llamaban
