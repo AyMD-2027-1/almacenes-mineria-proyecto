@@ -94,10 +94,30 @@ def extraer(cliente: bigquery.Client, sql: str) -> pl.DataFrame:
     return pl.from_arrow(cliente.query(sql, job_config=config).to_arrow())
 
 
+def validar_copia_local(tabla: str, locales: list[str], declaradas: list[str]) -> None:
+    """Comprueba que una copia local tenga las columnas que declara config.yaml.
+
+    Args:
+        tabla (str): nombre de la tabla de staging.
+        locales (list[str]): columnas del archivo Parquet local.
+        declaradas (list[str]): columnas declaradas en config.yaml.
+
+    Raises:
+        ValueError: si las columnas difieren, porque la copia es de otra configuración.
+    """
+    if set(locales) != set(declaradas):
+        raise ValueError(
+            f"{tabla}: la copia local no coincide con config.yaml; "
+            f"faltan {sorted(set(declaradas) - set(locales))} y sobran {sorted(set(locales) - set(declaradas))}. "
+            "Hay que borrar esa copia y repetir la ingesta"
+        )
+
+
 def ejecutar_ingesta(solo_estimar: bool = False) -> pl.DataFrame:
     """Copia a data/data-raw/ cada tabla de staging declarada en config.yaml.
 
-    Las tablas que ya tienen copia local no se vuelven a consultar.
+    Las tablas que ya tienen copia local no se vuelven a consultar. La ingesta
+    se detiene si una copia no coincide con config.yaml o si falta una tabla.
 
     Args:
         solo_estimar (bool): si es True, solo reporta cuánto escanearía cada
@@ -116,6 +136,7 @@ def ejecutar_ingesta(solo_estimar: bool = False) -> pl.DataFrame:
         archivo = ruta_raw(tabla)
 
         if USAR_CACHE_LOCAL and archivo.exists() and not solo_estimar:
+            validar_copia_local(tabla, pl.read_parquet_schema(archivo).names(), spec["columnas"])
             filas = pl.scan_parquet(archivo).select(pl.len()).collect().item()
             print(f"{tabla:<32} copia local   {filas:>9,} filas")
             resumen.append({"tabla": tabla, "origen": "cache", "mb_escaneados": 0.0, "filas": filas})
@@ -123,10 +144,8 @@ def ejecutar_ingesta(solo_estimar: bool = False) -> pl.DataFrame:
 
         try:
             cliente.get_table(f"{PROYECTO_GCP}.{DATASETS['staging']}.{tabla}")
-        except NotFound:
-            print(f"{tabla:<32} no existe todavía en staging; se omite")
-            resumen.append({"tabla": tabla, "origen": "no existe", "mb_escaneados": 0.0, "filas": None})
-            continue
+        except NotFound as error:
+            raise ValueError(f"{tabla}: está en config.yaml pero no existe en staging") from error
 
         sql = construir_sql(tabla, spec["columnas"], spec.get("filtro"))
         mb = megabytes_estimados(cliente, sql)

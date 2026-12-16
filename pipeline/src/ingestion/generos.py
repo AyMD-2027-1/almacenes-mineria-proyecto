@@ -13,12 +13,14 @@ import polars as pl
 
 sys.path.append(str(Path(__file__).resolve().parent.parent.parent))
 
-from config.parametros import MACROGENERO_CORREGIDO, MACROGENEROS, TABLAS_MUSICBRAINZ  # noqa: E402
+from config.parametros import (  # noqa: E402
+    ETIQUETAS_USADAS,
+    MACROGENERO_CORREGIDO,
+    MACROGENEROS,
+    TABLAS_MUSICBRAINZ,
+)
 from config.rutas import ruta_raw  # noqa: E402
 from src.ingestion.entidades import normalizar_nombre  # noqa: E402
-
-# Solo cuentan las etiquetas más votadas: las de pocos votos suelen ser ruido.
-ETIQUETAS_USADAS = 5
 
 # Palabras iniciales que una fuente incluye y otra no ("Grupo Marca Registrada" y
 # "Marca Registrada" son el mismo artista).

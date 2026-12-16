@@ -30,7 +30,13 @@ from sklearn.preprocessing import StandardScaler
 
 sys.path.append(str(Path(__file__).resolve().parent.parent.parent))
 
-from config.parametros import ALFA, CRAMER_V_MIN, PCA_VARIANZA_OBJETIVO, RHO_REDUNDANCIA  # noqa: E402
+from config.parametros import (  # noqa: E402
+    ALFA,
+    CRAMER_V_MIN,
+    ESPERADA_MINIMA,
+    PCA_VARIANZA_OBJETIVO,
+    RHO_REDUNDANCIA,
+)
 from config.rutas import (  # noqa: E402
     RUTA_LIMPIO_CANCIONES,
     RUTA_LIMPIO_CONSUMO,
@@ -41,9 +47,6 @@ from config.rutas import (  # noqa: E402
 from src.eda.estilo import COLORES, REFERENCIA, TINTA_SECUNDARIA, aplicar_estilo, estilo_serie, guardar  # noqa: E402
 from src.eda.vistas import POR_CADA  # noqa: E402
 from src.registro import seccion  # noqa: E402
-
-# Frecuencia esperada mínima por celda para confiar en la aproximación de chi-cuadrada.
-ESPERADA_MINIMA = 5
 
 # Tipos de violencia del panel y nombre corto de su tasa.
 TASAS = {
