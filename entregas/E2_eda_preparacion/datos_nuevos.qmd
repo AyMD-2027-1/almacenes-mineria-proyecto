@@ -85,7 +85,7 @@ Pasamos a formato largo el cuadro 21.2 de los tabulados de INEGI, sin cambiar ni
 Las tablas de E2 no reemplazan a las de E1: staging guarda cada carga tal como llegó, para que E1 se pueda reproducir
 y se sepa de dónde viene cada dato. La unión se hace en el pipeline, que lee las tablas que lista `config.yaml`, y
 el sufijo `_completo` no significa lo mismo en todas las fuentes. En Kworb, la tabla de E2 contiene a la de E1: tiene
-las mismas 300 canciones, sus 41,817 semanas en común traen valores idénticos y solo cambian los totales acumulados,
+las mismas 300 canciones, sus 41,755 semanas en común traen valores idénticos y solo cambian los totales acumulados,
 porque la descarga es más reciente; el pipeline usa solo la de E2. En MusicBrainz y en Google Trends por artista, las
 dos tablas se complementan: no comparten ningún artista ni artista-año, y el pipeline las une en
 `src/ingestion/generos.py` (112 y 1,120 artistas, que cubren a los 1,232 del catálogo) y en `src/loading/pesos.py`
