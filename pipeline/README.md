@@ -1,8 +1,33 @@
 # Pipeline de E2: de staging al DW
 
 Lleva los datos de la capa de staging en BigQuery (`misoginia_staging`) hasta el esquema estrella poblado
-(`misoginia_dw`) y ejecuta las vistas del DataMart (`misoginia_mart`). La descripción completa, con las decisiones y
-los resultados, está en el sitio: E2 · EDA y preparación.
+(`misoginia_dw`) y ejecuta las vistas del DataMart (`misoginia_mart`). Las tablas limpias
+intermedias se cargan a `misoginia_silver`, de donde sale el esquema estrella. La descripción completa, con las
+decisiones y los resultados, está en el sitio: E2 · EDA y preparación.
+
+## Flujo
+
+```mermaid
+flowchart TB
+  F["Fuentes<br/>SESNSP, Kworb, Trends, INEGI, MusicBrainz…"] -->|carga única| B[("misoginia_staging<br/>datos crudos")]
+  B -->|ingesta| R["data-raw<br/>copia local de staging"]
+  R -->|calidad · ensamblado| A["dataset analítico<br/>sin limpiar"]
+  A -->|eda| H["tablas y figuras del EDA"]
+  A -->|limpieza| L["dataset limpio"]
+  L -->|reduccion · muestreo| T["tabla de decisión<br/>y muestra del repositorio"]
+  A --> V["verificacion<br/>antes contra después"]
+  L --> V
+  L -->|pesos · silver| P["tablas slv_<br/>en local"]
+  R -->|Trends y ENDIREH nacional| P
+  P -->|carga_silver| S[("misoginia_silver<br/>datos limpios")]
+  S -->|estrella| E["esquema estrella<br/>en local"]
+  E -->|carga| G[("misoginia_dw<br/>5 dimensiones y 2 hechos")]
+  G -->|vistas SQL| M[("misoginia_mart<br/>7 vistas P1–P4")]
+```
+
+Los cilindros están en BigQuery y los rectángulos son archivos locales o revisiones. El texto de cada flecha es la
+etapa de `run_pipeline.py` que hace ese paso, salvo la carga de las fuentes a staging, que se hizo una sola vez. Con
+`--sin-carga` se omiten `carga_silver` y `carga`, y la estrella usa la copia local de silver.
 
 ## Requisitos
 
@@ -50,6 +75,8 @@ python run_pipeline.py --solo eda
 | `muestreo` | Comprueba que no hace falta muestrear y escribe `data/sample/` | No |
 | `verificacion` | Antes contra después | No |
 | `pesos` | Reparto del consumo nacional entre entidades | No |
+| `silver` | Tablas `slv_`, única entrada del esquema estrella | No |
+| `carga_silver` | Sube silver a `misoginia_silver` y la vuelve a leer | **Sí** |
 | `estrella` | Dimensiones y hechos con el esquema del DDL | No |
 | `carga` | Carga al DW, valida, recrea y ejecuta el DataMart | **Sí** |
 
@@ -62,7 +89,8 @@ Cada etapa también se puede correr sola, por ejemplo `python -m src.cleaning.li
 al DW son *load jobs*, que BigQuery no cobra. La primera ingesta queda guardada en `data/data-raw/` y no se vuelve a
 consultar.
 
-**Idempotencia.** La etapa `carga` vacía las tablas del DW y las vuelve a llenar, y las vistas se crean con
+**Idempotencia.** La etapa `carga_silver` reemplaza sus tablas completas. La etapa `carga` vacía las tablas del DW y
+las vuelve a llenar, y las vistas se crean con
 `CREATE OR REPLACE`: correr el pipeline dos veces deja el mismo resultado.
 
 ## Salidas
@@ -125,7 +153,7 @@ pipeline/
 │   ├── reduction/       χ², correlación, PCA
 │   ├── sampling/        muestreo
 │   ├── verification/    antes contra después
-│   └── loading/         pesos, esquema estrella y carga al DW
+│   └── loading/         pesos, capa silver, esquema estrella y carga al DW
 ├── data/
 │   ├── descargas/       fuentes descargadas de un sitio, una carpeta por fuente (no se sube)
 │   └── sample/          muestra que se sube al repositorio
