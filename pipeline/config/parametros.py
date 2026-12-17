@@ -73,3 +73,7 @@ TRENDS_EXCLUIDOS = PARAMETROS["pesos"]["trends_excluidos"]
 
 REGIONES_BANXICO = PARAMETROS["regiones_banxico"]
 CATEGORIAS_MISONGYNY = PARAMETROS["categorias_misongyny"]
+
+# Reglas de asociación y clasificación de E3.
+REGLAS = PARAMETROS["reglas"]
+CLASIFICACION = PARAMETROS["clasificacion"]

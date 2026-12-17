@@ -19,3 +19,7 @@ __pycache__/
 *.json
 # Los temas de Trends revisados a mano sí se versionan, para repetir la descarga igual.
 !pipeline/src/ingestion/collection/trends_temas_revisados.json
+
+# Resultados del modelado de E3 que leen las páginas del sitio
+!entregas/E3_entrega_final/resultados/*.csv
+!entregas/E3_entrega_final/resultados/*.json

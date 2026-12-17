@@ -265,3 +265,49 @@ muestreo:
 verificacion:
   # Diferencia en entropía o Gini por debajo de la cual un hallazgo se considera igual.
   tolerancia: 0.01
+
+# Reglas de asociación (E3). Cada transacción es una canción del chart con etiqueta
+# de misoginia y cada ítem, una de sus características.
+reglas:
+  # Combinaciones de soporte y confianza mínimos que se comparan.
+  combinaciones:
+    - {soporte: 0.10, confianza: 0.60}
+    - {soporte: 0.05, confianza: 0.60}
+    - {soporte: 0.05, confianza: 0.70}
+    - {soporte: 0.03, confianza: 0.60}
+  # La que se usa para las reglas del reporte.
+  soporte_minimo: 0.05
+  confianza_minima: 0.60
+  items_maximos: 4
+  # Una regla más larga solo se conserva si sube la confianza al menos esto
+  # frente a cualquier regla más corta con el mismo consecuente.
+  mejora_minima: 0.05
+  # Primer año de cada época según las dos olas de E2 (H8).
+  epocas: {"2015-2018": 2015, "2019-2021": 2019, "2022-2025": 2022}
+  # Última posición y últimas semanas de cada nivel; lo que pasa del último va aparte.
+  posiciones: {"top 10": 10, "top 11-50": 50}
+  permanencias: {"hasta 4 semanas": 4, "5 a 26 semanas": 26}
+
+# Clasificador de misoginia en letras (E3).
+clasificacion:
+  # Parte de los artistas que se aparta para la prueba final: 1 de cada 5 grupos.
+  pliegues_prueba: 5
+  pliegues_validacion: 5
+  # Dos letras con esta similitud coseno o más son la misma canción (versiones y
+  # covers) y van siempre juntas en la partición.
+  similitud_duplicado: 0.80
+  palabras_minimas: 20
+  # Vocabulario TF-IDF: palabras y pares que aparecen en al menos tantas letras.
+  frecuencia_minima: 3
+  ngramas: 2
+  rasgos_maximos: 20000
+  # Búsqueda acotada de hiperparámetros.
+  regresion_logistica_c: [0.3, 1, 3, 10]
+  bosque_hojas_minimas: [1, 3, 5]
+  bosque_arboles: 300
+  # Cuánto cuesta cada error: señalar sin razón a una canción pesa el doble que
+  # dejar pasar una misógina. El umbral es el que minimiza el costo total.
+  costo_falso_positivo: 2
+  costo_falso_negativo: 1
+  # Canciones de la muestra del repositorio (solo huellas de palabras, sin letra).
+  canciones_muestra: 500
