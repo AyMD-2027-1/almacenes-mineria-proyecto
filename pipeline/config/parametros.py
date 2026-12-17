@@ -5,9 +5,11 @@ Parámetros del pipeline, leídos de config.yaml.
 import yaml
 
 from config.rutas import RUTA_CONFIG
+from config.validacion import validar_parametros
 
 with open(RUTA_CONFIG, encoding="utf-8") as f:
     PARAMETROS = yaml.safe_load(f)
+validar_parametros(PARAMETROS)
 
 PROYECTO_GCP = PARAMETROS["proyecto_gcp"]
 UBICACION = PARAMETROS["ubicacion"]
@@ -40,6 +42,8 @@ MAPEO_LGAMVLV = PARAMETROS["mapeo_lgamvlv"]
 DELITO_IMPUNIDAD = PARAMETROS["delito_impunidad"]
 MACROGENEROS = PARAMETROS["macrogeneros"]
 MACROGENERO_CORREGIDO = PARAMETROS["macrogenero_corregido"]
+# Etiquetas más votadas de cada artista que deciden su macrogénero.
+ETIQUETAS_USADAS = PARAMETROS["genero"]["etiquetas_usadas"]
 
 # Umbrales de la limpieza.
 Z_ROBUSTO_UMBRAL = PARAMETROS["limpieza"]["z_robusto_umbral"]
@@ -52,6 +56,14 @@ ALFA = PARAMETROS["reduccion"]["alfa"]
 CRAMER_V_MIN = PARAMETROS["reduccion"]["cramer_v_min"]
 RHO_REDUNDANCIA = PARAMETROS["reduccion"]["rho_redundancia"]
 PCA_VARIANZA_OBJETIVO = PARAMETROS["reduccion"]["pca_varianza_objetivo"]
+ESPERADA_MINIMA = PARAMETROS["reduccion"]["esperada_minima"]
+
+# Límite de filas para muestrear y tamaño de la muestra del repositorio.
+FILAS_LIMITE = PARAMETROS["muestreo"]["filas_limite"]
+CANCIONES_MUESTRA = PARAMETROS["muestreo"]["canciones_muestra"]
+
+# Diferencia por debajo de la cual un hallazgo se considera igual.
+TOLERANCIA_HALLAZGOS = PARAMETROS["verificacion"]["tolerancia"]
 
 # Reparto del consumo nacional entre entidades.
 ARTISTAS_POR_ANIO = PARAMETROS["pesos"]["artistas_por_anio"]

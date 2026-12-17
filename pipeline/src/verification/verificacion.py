@@ -24,6 +24,7 @@ from scipy import stats
 
 sys.path.append(str(Path(__file__).resolve().parent.parent.parent))
 
+from config.parametros import TOLERANCIA_HALLAZGOS  # noqa: E402
 from config.rutas import (  # noqa: E402
     RUTA_LIMPIO_CANCIONES,
     RUTA_LIMPIO_CONSUMO,
@@ -43,9 +44,6 @@ pl.Config.set_tbl_width_chars(200)
 pl.Config.set_float_precision(3)
 
 ESTADISTICOS = ["n", "media", "mediana", "desv_estandar", "iqr", "asimetria"]
-
-# Diferencia en entropía o Gini por debajo de la cual un hallazgo se considera igual.
-TOLERANCIA = 0.01
 
 
 def consumo_despues() -> pl.DataFrame:
@@ -214,11 +212,11 @@ def conclusion(hallazgos: pl.DataFrame) -> pl.DataFrame:
             pl.col("antes").last().alias("ultimo_antes"),
             pl.col("despues").last().alias("ultimo_despues"),
             pl.col("diferencia").abs().max().alias("mayor_diferencia"),
-            pl.col("anio").filter(pl.col("diferencia").abs() >= TOLERANCIA).cast(pl.String).str.join(", ")
+            pl.col("anio").filter(pl.col("diferencia").abs() >= TOLERANCIA_HALLAZGOS).cast(pl.String).str.join(", ")
             .alias("anios_que_cambian"),
         )
         .with_columns(
-            pl.when(pl.col("mayor_diferencia") < TOLERANCIA).then(pl.lit("se conserva igual"))
+            pl.when(pl.col("mayor_diferencia") < TOLERANCIA_HALLAZGOS).then(pl.lit("se conserva igual"))
             .when((pl.col("ultimo_despues") - pl.col("primero_despues")).sign()
                   == (pl.col("ultimo_antes") - pl.col("primero_antes")).sign())
             .then(pl.lit("se conserva la tendencia; cambia la magnitud en algunos años"))

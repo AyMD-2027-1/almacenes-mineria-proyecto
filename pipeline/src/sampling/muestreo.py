@@ -19,7 +19,7 @@ import polars as pl
 
 sys.path.append(str(Path(__file__).resolve().parent.parent.parent))
 
-from config.parametros import SEMILLA  # noqa: E402
+from config.parametros import CANCIONES_MUESTRA, FILAS_LIMITE, SEMILLA  # noqa: E402
 from config.rutas import (  # noqa: E402
     RUTA_DATA_SAMPLE,
     RUTA_LIMPIO_CANCIONES,
@@ -29,13 +29,9 @@ from config.rutas import (  # noqa: E402
 )
 from src.registro import registrar_etapa, seccion  # noqa: E402
 
-# Un dataset se muestrearía si pasara de este número de filas.
-FILAS_LIMITE = 5_000_000
-
 # Entidades y año de la muestra del repositorio: una del centro y una del sur.
 ENTIDADES_MUESTRA = [9, 7]
 ANIO_MUESTRA = 2023
-CANCIONES_MUESTRA = 20
 
 
 def decidir_muestreo() -> dict[str, int]:

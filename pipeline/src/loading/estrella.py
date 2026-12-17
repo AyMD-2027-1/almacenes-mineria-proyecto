@@ -1,6 +1,6 @@
 """
-Arma en local las tablas del esquema estrella de E1 a partir del dataset
-limpio, con las llaves sustitutas y las columnas y tipos exactos del DDL
+Arma en local las tablas del esquema estrella de E1 a partir de la capa
+silver, su única entrada de datos, con las llaves sustitutas y las columnas y tipos exactos del DDL
 (sql/ddl_dw.sql). No se conecta a BigQuery: deja un Parquet por tabla en
 data/data-processed/estrella/, listo para cargarse con un load job.
 
@@ -8,7 +8,8 @@ Tablas:
     dim_fecha, dim_entidad, dim_cancion, dim_tipo_violencia,
     dim_contexto_entidad, fact_violencia y fact_consumo_musical.
 El hecho de consumo reparte los streams nacionales de cada canción entre las
-32 entidades con los pesos de src/loading/pesos.py, que hay que correr antes.
+32 entidades con los pesos de slv_pesos_trends. Antes hay que correr la etapa
+silver (src/loading/silver.py).
 
 Este script se ejecuta desde pipeline/ con:
     python -m src.loading.estrella
@@ -25,23 +26,13 @@ from config.parametros import (  # noqa: E402
     CATEGORIAS_MISONGYNY,
     MAPEO_LGAMVLV,
     REGIONES_BANXICO,
-    TABLAS_TRENDS_ARTISTA,
     VENTANA_FIN,
     VENTANA_INICIO,
 )
-from config.rutas import (  # noqa: E402
-    RUTA_ESTRELLA,
-    RUTA_LIMPIO_CANCIONES,
-    RUTA_LIMPIO_CONSUMO,
-    RUTA_LIMPIO_CONTEXTO,
-    RUTA_LIMPIO_ENTIDADES,
-    RUTA_LIMPIO_VIOLENCIA,
-    RUTA_PESOS_ENTIDAD,
-    ruta_raw,
-)
-from src.ingestion.ensamblado import LLAVE_DELITO, PREVALENCIAS  # noqa: E402
+from config.rutas import RUTA_ESTRELLA  # noqa: E402
+from src.ingestion.ensamblado import LLAVE_DELITO  # noqa: E402
 from src.ingestion.generos import comparable  # noqa: E402
-from src.loading.pesos import leer_trends  # noqa: E402
+from src.loading.silver import leer_silver  # noqa: E402
 from src.registro import registrar_etapa, seccion  # noqa: E402
 
 MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
@@ -165,10 +156,8 @@ def dim_entidad() -> pl.DataFrame:
         [(cve, nombre) for nombre, claves in REGIONES_BANXICO.items() for cve in claves],
         schema={"cve_ent": pl.Int64, "region": pl.String}, orient="row",
     )
-    trends = pl.read_parquet(ruta_raw("stg_trends_macrogenero_anio"), columns=["geo_code", "region_trends"]).unique()
     return (
-        pl.read_parquet(RUTA_LIMPIO_ENTIDADES)
-        .join(trends.rename({"geo_code": "iso_3166_2", "region_trends": "nombre_trends"}), on="iso_3166_2", how="left")
+        leer_silver("slv_entidades")
         .join(region, on="cve_ent", how="left")
         .with_columns(pl.col("iso_3166_2").replace(ISO_ANTERIOR))
         .sort("cve_ent")
@@ -186,13 +175,8 @@ def dim_cancion() -> pl.DataFrame:
         pl.DataFrame: una fila por canción del catálogo de Kworb.
     """
     categorias = {codigo: v["categoria"] for codigo, v in CATEGORIAS_MISONGYNY.items()}
-    temas = pl.DataFrame(schema={"artista": pl.String, "termino_trends": pl.String})
-    if any(ruta_raw(t).exists() for t in TABLAS_TRENDS_ARTISTA):
-        temas = (leer_trends(TABLAS_TRENDS_ARTISTA).select("artista", "titulo_tema", "tema_trends")
-                 .unique("artista").select("artista", pl.format("{} ({})", "titulo_tema", "tema_trends").alias("termino_trends")))
     return (
-        pl.read_parquet(RUTA_LIMPIO_CANCIONES)
-        .join(temas, on="artista", how="left")
+        leer_silver("slv_canciones")
         .with_columns(
             pl.col("track_id").alias("spotify_id"),
             pl.format("{}|{}", comparable(pl.col("artista")), comparable(pl.col("titulo"))).alias("clave_cancion"),
@@ -260,16 +244,8 @@ def dim_contexto_entidad() -> pl.DataFrame:
     Returns:
         pl.DataFrame: una fila por entidad (o nacional) y año.
     """
-    estatal = pl.read_parquet(RUTA_LIMPIO_CONTEXTO).with_columns(pl.col("anio").cast(pl.Int64), pl.lit(False).alias("es_nacional"))
+    estatal = leer_silver("slv_contexto_entidad_anio").with_columns(pl.col("anio").cast(pl.Int64), pl.lit(False).alias("es_nacional"))
     ponderado = lambda c: (pl.col(c) * pl.col("poblacion_total")).sum() / pl.col("poblacion_total").filter(pl.col(c).is_not_null()).sum()  # noqa: E731
-    nacional_endireh = (
-        pl.read_parquet(ruta_raw("stg_endireh_2021_prevalencias"))
-        .filter((pl.col("entidad") == "Estados Unidos Mexicanos") & (pl.col("persona_agresora") == "total")
-                & (pl.col("medida") == "estimacion"))
-        .select(pl.col("levantamiento").cast(pl.Int64).alias("anio"), pl.col("tipo_violencia").replace_strict(PREVALENCIAS),
-                pl.col("valor").cast(pl.Float64))
-        .pivot(on="tipo_violencia", index="anio", values="valor")
-    )
     nacional = (
         estatal.group_by("anio")
         .agg(
@@ -277,7 +253,7 @@ def dim_contexto_entidad() -> pl.DataFrame:
                                         "poblacion_6_mas", "usuarios_internet"]],
             *[ponderado(c).alias(c) for c in ["pct_viviendas_internet", "pct_pobreza"]],
         )
-        .join(nacional_endireh, on="anio", how="left")
+        .join(leer_silver("slv_endireh_nacional"), on="anio", how="left")
         .with_columns((pl.col("usuarios_internet") / pl.col("poblacion_6_mas") * 100).alias("pct_usuarios_internet"))
         .with_columns(pl.lit(0, dtype=pl.Int64).alias("cve_ent"), pl.lit(True).alias("es_nacional"))
     )
@@ -343,8 +319,8 @@ def fact_consumo_musical(canciones: pl.DataFrame, tipos: pl.DataFrame, entidades
     Returns:
         pl.DataFrame: una fila por canción, entidad y mes.
     """
-    consumo = pl.read_parquet(RUTA_LIMPIO_CONSUMO)
-    pesos = pl.read_parquet(RUTA_PESOS_ENTIDAD)
+    consumo = leer_silver("slv_charts_mes")
+    pesos = leer_silver("slv_pesos_trends")
     tipo_letra = tipos.filter(pl.col("origen") == "clasificador").select("tipo_violencia_key", pl.col("categoria_origen").alias("categoria_misoginia"))
     llaves_cancion = (
         canciones.join(tipo_letra, on="categoria_misoginia", how="left")
@@ -385,7 +361,7 @@ def ejecutar_estrella() -> dict[str, pl.DataFrame]:
     """
     seccion("Esquema estrella en local")
     RUTA_ESTRELLA.mkdir(parents=True, exist_ok=True)
-    violencia = pl.read_parquet(RUTA_LIMPIO_VIOLENCIA)
+    violencia = leer_silver("slv_violencia_mes")
     entidades = dim_entidad()
     tipos = dim_tipo_violencia(violencia)
     contexto = dim_contexto_entidad()

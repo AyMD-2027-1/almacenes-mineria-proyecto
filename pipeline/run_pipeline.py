@@ -12,6 +12,8 @@ Etapas, en orden (cada una lee lo que dejó la anterior):
     muestreo       decide si se muestrea (no aplica) y deja la muestra del repositorio
     verificacion   comparación antes y después de la preparación
     pesos          reparto del consumo nacional entre entidades
+    silver         capa silver en local, única entrada de la estrella
+    carga_silver   sube silver a BigQuery y la vuelve a leer
     estrella       dimensiones y hechos con el esquema del DDL
     carga          carga al DW, validación, consistencia y DataMart
 
@@ -23,9 +25,9 @@ Uso, desde pipeline/:
     python run_pipeline.py                     corre todas las etapas
     python run_pipeline.py --desde limpieza    empieza en una etapa
     python run_pipeline.py --solo ingesta      corre una sola etapa
-    python run_pipeline.py --sin-carga         todo menos la carga al DW
+    python run_pipeline.py --sin-carga         todo menos las cargas a silver y al DW
 
-La carga vacía y vuelve a llenar las tablas del DW, así que correr el
+Las cargas reemplazan las tablas de silver y del DW, así que correr el
 pipeline dos veces deja el mismo resultado.
 """
 
@@ -46,8 +48,10 @@ from src.eda.descriptiva import ejecutar_descriptiva
 from src.ingestion.ensamblado import ejecutar_ensamblado
 from src.ingestion.ingesta import ejecutar_ingesta
 from src.loading.carga_dw import ejecutar_carga_dw
+from src.loading.carga_silver import ejecutar_carga_silver
 from src.loading.estrella import ejecutar_estrella
 from src.loading.pesos import ejecutar_pesos
+from src.loading.silver import ejecutar_silver
 from src.reduction.reduccion import ejecutar_reduccion
 from src.registro import seccion
 from src.sampling.muestreo import ejecutar_muestreo
@@ -76,9 +80,14 @@ ETAPAS: dict[str, Callable[[], object]] = {
     "muestreo": ejecutar_muestreo,
     "verificacion": ejecutar_verificacion,
     "pesos": ejecutar_pesos,
+    "silver": ejecutar_silver,
+    "carga_silver": ejecutar_carga_silver,
     "estrella": ejecutar_estrella,
     "carga": carga,
 }
+
+# Etapas que escriben en BigQuery; se omiten con --sin-carga.
+ETAPAS_BIGQUERY = {"carga_silver", "carga"}
 
 
 def fijar_semilla(semilla: int) -> None:
@@ -97,7 +106,7 @@ def elegir_etapas(desde: str | None, solo: str | None, sin_carga: bool = False) 
     Args:
         desde (str | None): primera etapa a correr; None empieza desde el inicio.
         solo (str | None): única etapa a correr; tiene prioridad sobre `desde`.
-        sin_carga (bool): omitir la carga al DW.
+        sin_carga (bool): omitir las etapas que escriben en BigQuery.
 
     Returns:
         list[str]: nombres de las etapas, en orden.
@@ -106,7 +115,7 @@ def elegir_etapas(desde: str | None, solo: str | None, sin_carga: bool = False) 
     if solo:
         return [solo]
     elegidas = nombres[nombres.index(desde):] if desde else nombres
-    return [e for e in elegidas if not (sin_carga and e == "carga")]
+    return [e for e in elegidas if not (sin_carga and e in ETAPAS_BIGQUERY)]
 
 
 def ejecutar_pipeline(etapas: list[str]) -> None:
@@ -138,6 +147,6 @@ if __name__ == "__main__":
     grupo = parser.add_mutually_exclusive_group()
     grupo.add_argument("--desde", choices=list(ETAPAS), help="empieza en esta etapa")
     grupo.add_argument("--solo", choices=list(ETAPAS), help="corre solo esta etapa")
-    parser.add_argument("--sin-carga", action="store_true", help="no carga al DW (no escribe en BigQuery)")
+    parser.add_argument("--sin-carga", action="store_true", help="omite carga_silver y carga (no escribe en BigQuery)")
     args = parser.parse_args()
     ejecutar_pipeline(elegir_etapas(args.desde, args.solo, args.sin_carga))

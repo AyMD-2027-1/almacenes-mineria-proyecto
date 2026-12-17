@@ -5,20 +5,30 @@ title: "Parte C · Pipeline y carga al DW"
 ## Arquitectura
 
 ```{mermaid}
+%%| label: fig-flujo
+%%| fig-cap: "Cada capa lee solo de la anterior: staging, silver, DW y DataMart. Los cilindros están en BigQuery."
 %%{init: {'theme': 'neutral'}}%%
-flowchart LR
-  A["Fuentes descargadas<br/>Kworb, Trends, INEGI,<br/>MusicBrainz"] -->|carga_staging| B[("misoginia_staging<br/>BigQuery, datos crudos")]
-  B -->|ingesta| C["data-raw/<br/>copia local en Parquet"]
-  C --> D["calidad<br/>ensamblado · eda"]
-  D --> E["limpieza · reducción<br/>muestreo · verificación"]
-  E --> F["pesos · estrella<br/>7 tablas del DDL"]
-  F -->|carga| G[("misoginia_dw<br/>esquema estrella")]
-  G --> H[("misoginia_mart<br/>7 vistas P1–P4")]
+flowchart TB
+  F["Fuentes<br/>SESNSP, Kworb, Trends, INEGI, MusicBrainz…"] -->|carga única| B[("misoginia_staging<br/>datos crudos")]
+  B -->|ingesta| R["data-raw<br/>copia local de staging"]
+  R -->|calidad · ensamblado| A["dataset analítico<br/>sin limpiar"]
+  A -->|eda| H["tablas y figuras del EDA"]
+  A -->|limpieza| L["dataset limpio"]
+  L -->|reduccion · muestreo| T["tabla de decisión<br/>y muestra del repositorio"]
+  A --> V["verificacion<br/>antes contra después"]
+  L --> V
+  L -->|pesos · silver| P["tablas slv_<br/>en local"]
+  R -->|Trends y ENDIREH nacional| P
+  P -->|carga_silver| S[("misoginia_silver<br/>datos limpios")]
+  S -->|estrella| E["esquema estrella<br/>en local"]
+  E -->|carga| G[("misoginia_dw<br/>5 dimensiones y 2 hechos")]
+  G -->|vistas SQL| M[("misoginia_mart<br/>7 vistas P1–P4")]
 ```
 
-El pipeline está en `pipeline/` y se ejecuta con un solo comando. Lee staging una sola vez y guarda una copia local;
-a partir de ahí todas las transformaciones se hacen en la computadora con polars, y al final el esquema estrella se
-carga al DW. La capa de staging nunca se modifica.
+El pipeline está en `pipeline/` y se ejecuta con un solo comando. Como se puede ver en la @fig-flujo, lee staging una
+sola vez y guarda una copia local; a partir de ahí todas las transformaciones se hacen en la computadora con polars.
+Las tablas limpias se cargan a silver, el esquema estrella se arma solo con esa capa y al final se carga al DW. La
+capa de staging nunca se modifica.
 
 ```bash
 cd pipeline
@@ -34,7 +44,8 @@ Las etapas corren en este orden, y cada una se detiene con un error si falla su 
 
 1. `ingesta` (`src/ingestion/ingesta.py`) copia a Parquet, en `data/data-raw/`, las tablas de staging declaradas en
    `config.yaml`, leyendo solo las columnas necesarias y con un tope de bytes facturados. Comprueba que cada consulta
-   devuelva filas y omite con un aviso las tablas que todavía no existen.
+   devuelva filas, y se detiene si una tabla declarada no existe en staging o si una copia local no tiene las columnas
+   declaradas.
 2. `calidad` (`src/eda/inspeccion.py`) revisa cada tabla antes de limpiar y produce el diagnóstico de
    [Calidad por fuente](calidad.qmd).
 3. `ensamblado` (`src/ingestion/ensamblado.py`) arma el dataset analítico al grano de E1: 415,065 filas de violencia,
@@ -52,11 +63,15 @@ Las etapas corren en este orden, y cada una se detiene con un error si falla su 
    hallazgo del EDA cambia de dirección.
 9. `pesos` (`src/loading/pesos.py`) calcula los 94,176 pesos para repartir el consumo nacional entre estados, y
    comprueba que haya 32 estados por artista y año y que sus pesos sumen 1.
-10. `estrella` (`src/loading/estrella.py`) arma las cinco dimensiones y los dos hechos. Comprueba que las columnas y
-    los tipos sean los del DDL, que las llaves primarias no se repitan, que todo hecho tenga su dimensión, que el
+10. `silver` (`src/loading/silver.py`) arma las ocho tablas `slv_` de la capa silver y comprueba que sus llaves no se
+    repitan.
+11. `carga_silver` (`src/loading/carga_silver.py`) las sube a `misoginia_silver`, las vuelve a leer y se detiene si lo
+    que quedó en BigQuery no es igual a lo local.
+12. `estrella` (`src/loading/estrella.py`) lee solo la capa silver y arma las cinco dimensiones y los dos
+    hechos. Comprueba que las columnas y los tipos sean los del DDL, que las llaves primarias no se repitan, que todo hecho tenga su dimensión, que el
     reparto conserve los streams nacionales y que los valores estén en rango: pesos entre 0 y 1, conteos no negativos,
     porcentajes entre 0 y 100 y meses de 1 a 12.
-11. `carga` (`src/loading/carga_dw.py`) carga el DW y recrea y ejecuta el DataMart. Comprueba que el esquema sea el del
+13. `carga` (`src/loading/carga_dw.py`) carga el DW y recrea y ejecuta el DataMart. Comprueba que el esquema sea el del
     DW, que no haya nulos en columnas obligatorias, que las filas y las sumas coincidan con lo local, y que en el DW el
     grano sea único y no haya llaves huérfanas.
 
@@ -65,14 +80,14 @@ cuando el pipeline corre desde el principio.
 
 ### Reproducibilidad
 
-Todos los parámetros están en `config.yaml`: el proyecto y los datasets de BigQuery, el tope de bytes, la semilla
+Los parámetros principales están en `config.yaml`: el proyecto y los datasets de BigQuery, el tope de bytes, la semilla
 (42), la ventana de análisis, las columnas que se leen de cada tabla, las equivalencias de nombres de entidad, el
 mapeo de la LGAMVLV, las reglas de macrogénero, los umbrales de limpieza y de reducción y la regla de los pesos. Las
 rutas están en `config/rutas.py` y son relativas a la carpeta del proyecto, y las versiones de las librerías están
 fijadas en `requirements.txt`.
 
-El pipeline es idempotente: la ingesta reutiliza la copia local, la carga vacía las tablas del DW y las vuelve a
-llenar, y las vistas se crean con `CREATE OR REPLACE VIEW`, así que correrlo dos veces deja el mismo resultado. Entre
+El pipeline es idempotente: la ingesta reutiliza la copia local, la carga de silver reemplaza sus tablas, la
+carga del DW vacía las suyas y las vuelve a llenar, y las vistas se crean con `CREATE OR REPLACE VIEW`, así que correrlo dos veces deja el mismo resultado. Entre
 staging y el DW no hay pasos manuales. Las fuentes que se descargan de un sitio se suben a staging una sola vez, con
 los scripts de `src/ingestion/collection/` descritos en el README. Las credenciales son las de aplicación por defecto
 de `gcloud`, y en el repositorio no hay ningún archivo de llaves.

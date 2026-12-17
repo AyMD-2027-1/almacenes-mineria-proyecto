@@ -266,6 +266,7 @@ ul.task-list li input[type="checkbox"] {
    
   <ul>
   <li><a href="#fuentes-agregadas-a-staging" id="toc-fuentes-agregadas-a-staging" class="nav-link active" data-scroll-target="#fuentes-agregadas-a-staging">Fuentes agregadas a staging</a></li>
+  <li><a href="#capa-silver" id="toc-capa-silver" class="nav-link" data-scroll-target="#capa-silver">Capa silver</a></li>
   <li><a href="#consultas-del-datamart" id="toc-consultas-del-datamart" class="nav-link" data-scroll-target="#consultas-del-datamart">Consultas del DataMart</a></li>
   <li><a href="#uso-de-las-fuentes" id="toc-uso-de-las-fuentes" class="nav-link" data-scroll-target="#uso-de-las-fuentes">Uso de las fuentes</a></li>
   <li><a href="#presentación-de-las-entidades-y-del-sitio" id="toc-presentación-de-las-entidades-y-del-sitio" class="nav-link" data-scroll-target="#presentación-de-las-entidades-y-del-sitio">Presentación de las entidades y del sitio</a></li>
@@ -302,6 +303,76 @@ ul.task-list li input[type="checkbox"] {
 <p>Google Trends solo tenía el reguetón de 2021. Agregamos el interés por estado de 7 géneros en 11 años y el de los artistas del top 50 de cada año, incluidos los que entraron a ese top al ampliar Kworb. Es el reparto por estado que definió E1; solo faltaban los datos para aplicarlo.</p>
 <p>Los usuarios de internet eran solo los del microdato de 2024, pero el acceso creció de 56 a 87 % en la década, y con 2024 para toda la década el peso de Chiapas en 2015 quedaba 36 % inflado. Agregamos los tabulados de 2015 a 2025, con 2019 interpolado.</p>
 <p>La ENDIREH estaba en el catálogo de E1 pero no en staging. Agregamos el cuadro 21.2 de los tabulados de INEGI, que llena las columnas <code>prevalencia_*</code> que el DDL ya tenía previstas para P4.</p>
+</section>
+<section id="capa-silver" class="level2">
+<h2 class="anchored" data-anchor-id="capa-silver">Capa silver</h2>
+<p>E1 dejó la capa silver para esta entrega, en el dataset <code>misoginia_silver</code>. La limpieza se hace en Python, y el pipeline sube el resultado a BigQuery con los nombres de E1, como se puede ver en la <a href="#tbl-silver" class="quarto-xref">Tabla&nbsp;1</a>. Se respeta la regla de E1 de que cada nivel solo lee del anterior: el esquema estrella se arma únicamente con estas tablas, leídas de BigQuery después de subirlas. Con <code>--sin-carga</code>, que no se conecta para escribir, se usa la copia local de las mismas tablas.</p>
+<div id="tbl-silver" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-silver-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabla&nbsp;1: Tablas de <code>misoginia_silver</code>
+</figcaption>
+<div aria-describedby="tbl-silver-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Tabla</th>
+<th style="text-align: left;">Una fila es</th>
+<th style="text-align: left;">Alimenta en el DW</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>slv_cat_entidades</code></td>
+<td style="text-align: left;">Una forma de escribir el nombre de una entidad</td>
+<td style="text-align: left;">Une las fuentes por clave INEGI</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>slv_entidades</code></td>
+<td style="text-align: left;">Una entidad, con su geometría y su nombre en Trends</td>
+<td style="text-align: left;"><code>dim_entidad</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>slv_charts_mes</code></td>
+<td style="text-align: left;">Una canción y un mes, a nivel nacional</td>
+<td style="text-align: left;"><code>fact_consumo_musical</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>slv_canciones</code></td>
+<td style="text-align: left;">Una canción</td>
+<td style="text-align: left;"><code>dim_cancion</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>slv_pesos_trends</code></td>
+<td style="text-align: left;">Un artista, un año y una entidad</td>
+<td style="text-align: left;"><code>fact_consumo_musical</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>slv_contexto_entidad_anio</code></td>
+<td style="text-align: left;">Una entidad y un año</td>
+<td style="text-align: left;"><code>dim_contexto_entidad</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>slv_endireh_nacional</code></td>
+<td style="text-align: left;">Un levantamiento de la ENDIREH, a nivel nacional</td>
+<td style="text-align: left;"><code>dim_contexto_entidad</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>slv_violencia_mes</code></td>
+<td style="text-align: left;">Una entidad, un delito o registro y un mes</td>
+<td style="text-align: left;"><code>fact_violencia</code> y <code>dim_tipo_violencia</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Hay dos diferencias con el diseño de E1. Agregamos <code>slv_entidades</code> y <code>slv_endireh_nacional</code>, porque el catálogo tiene varias filas por entidad y la prevalencia nacional no corresponde a ninguna. Y no creamos <code>slv_tipos_violencia</code>, porque el mapeo a la LGAMVLV está en <code>config.yaml</code> y llega a <code>dim_tipo_violencia</code> por <code>slv_violencia_mes</code>.</p>
 </section>
 <section id="consultas-del-datamart" class="level2">
 <h2 class="anchored" data-anchor-id="consultas-del-datamart">Consultas del DataMart</h2>

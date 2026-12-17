@@ -30,6 +30,8 @@ RUTA_LIMPIO_CANCIONES = RUTA_DATA_PROCESSED / "limpio_canciones.parquet"
 RUTA_LIMPIO_ENTIDADES = RUTA_DATA_PROCESSED / "limpio_entidades.parquet"
 # Peso de cada entidad para repartir el consumo nacional de cada artista y año.
 RUTA_PESOS_ENTIDAD = RUTA_DATA_PROCESSED / "pesos_entidad.parquet"
+# Tablas de la capa silver, única entrada del esquema estrella.
+RUTA_SILVER = RUTA_DATA_PROCESSED / "silver"
 # Tablas del esquema estrella de E1, listas para cargarse al almacén.
 RUTA_ESTRELLA = RUTA_DATA_PROCESSED / "estrella"
 # Tablas de resultados del EDA (descriptiva, concentración y heterogeneidad).

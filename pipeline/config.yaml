@@ -193,6 +193,11 @@ macrogeneros:
 macrogenero_corregido:
   Plan B: urbano latino
 
+genero:
+  # Solo cuentan las etiquetas más votadas de MusicBrainz: las de pocos votos
+  # suelen ser ruido.
+  etiquetas_usadas: 5
+
 # Indicador de México Evalúa que se usa como impunidad de cada entidad.
 delito_impunidad: feminicidio
 
@@ -241,3 +246,15 @@ reduccion:
   cramer_v_min: 0.10
   rho_redundancia: 0.85
   pca_varianza_objetivo: 0.85
+  # Frecuencia esperada mínima por celda para confiar en la aproximación de chi-cuadrada.
+  esperada_minima: 5
+
+muestreo:
+  # Un dataset se muestrearía si llegara a este número de filas.
+  filas_limite: 5000000
+  # Canciones de la muestra que se sube al repositorio.
+  canciones_muestra: 20
+
+verificacion:
+  # Diferencia en entropía o Gini por debajo de la cual un hallazgo se considera igual.
+  tolerancia: 0.01

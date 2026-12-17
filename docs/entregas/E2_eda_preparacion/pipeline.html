@@ -339,25 +339,37 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="arquitectura">Arquitectura</h2>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
+<div id="fig-flujo" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-flujo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div>
-<p></p><figure class="figure"><p></p>
-<div>
-<pre class="mermaid mermaid-js">%%{init: {'theme': 'neutral'}}%%
-flowchart LR
-  A["Fuentes descargadas&lt;br/&gt;Kworb, Trends, INEGI,&lt;br/&gt;MusicBrainz"] --&gt;|carga_staging| B[("misoginia_staging&lt;br/&gt;BigQuery, datos crudos")]
-  B --&gt;|ingesta| C["data-raw/&lt;br/&gt;copia local en Parquet"]
-  C --&gt; D["calidad&lt;br/&gt;ensamblado · eda"]
-  D --&gt; E["limpieza · reducción&lt;br/&gt;muestreo · verificación"]
-  E --&gt; F["pesos · estrella&lt;br/&gt;7 tablas del DDL"]
-  F --&gt;|carga| G[("misoginia_dw&lt;br/&gt;esquema estrella")]
-  G --&gt; H[("misoginia_mart&lt;br/&gt;7 vistas P1–P4")]
+<pre class="mermaid mermaid-js" data-label="fig-flujo">%%{init: {'theme': 'neutral'}}%%
+flowchart TB
+  F["Fuentes&lt;br/&gt;SESNSP, Kworb, Trends, INEGI, MusicBrainz…"] --&gt;|carga única| B[("misoginia_staging&lt;br/&gt;datos crudos")]
+  B --&gt;|ingesta| R["data-raw&lt;br/&gt;copia local de staging"]
+  R --&gt;|calidad · ensamblado| A["dataset analítico&lt;br/&gt;sin limpiar"]
+  A --&gt;|eda| H["tablas y figuras del EDA"]
+  A --&gt;|limpieza| L["dataset limpio"]
+  L --&gt;|reduccion · muestreo| T["tabla de decisión&lt;br/&gt;y muestra del repositorio"]
+  A --&gt; V["verificacion&lt;br/&gt;antes contra después"]
+  L --&gt; V
+  L --&gt;|pesos · silver| P["tablas slv_&lt;br/&gt;en local"]
+  R --&gt;|Trends y ENDIREH nacional| P
+  P --&gt;|carga_silver| S[("misoginia_silver&lt;br/&gt;datos limpios")]
+  S --&gt;|estrella| E["esquema estrella&lt;br/&gt;en local"]
+  E --&gt;|carga| G[("misoginia_dw&lt;br/&gt;5 dimensiones y 2 hechos")]
+  G --&gt;|vistas SQL| M[("misoginia_mart&lt;br/&gt;7 vistas P1–P4")]
 </pre>
 </div>
-<p></p></figure><p></p>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-flujo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;1: Cada capa lee solo de la anterior: staging, silver, DW y DataMart. Los cilindros están en BigQuery.
+</figcaption>
+</figure>
 </div>
 </div>
 </div>
-<p>El pipeline está en <code>pipeline/</code> y se ejecuta con un solo comando. Lee staging una sola vez y guarda una copia local; a partir de ahí todas las transformaciones se hacen en la computadora con polars, y al final el esquema estrella se carga al DW. La capa de staging nunca se modifica.</p>
+<p>El pipeline está en <code>pipeline/</code> y se ejecuta con un solo comando. Como se puede ver en la <a href="#fig-flujo" class="quarto-xref">Figura&nbsp;1</a>, lee staging una sola vez y guarda una copia local; a partir de ahí todas las transformaciones se hacen en la computadora con polars. Las tablas limpias se cargan a silver, el esquema estrella se arma solo con esa capa y al final se carga al DW. La capa de staging nunca se modifica.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> pipeline</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> run_pipeline.py              <span class="co"># todas las etapas, de staging al DataMart</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> run_pipeline.py <span class="at">--sin-carga</span>  <span class="co"># todo menos la escritura en BigQuery</span></span>
@@ -368,7 +380,7 @@ flowchart LR
 <h2 class="anchored" data-anchor-id="etapas">Etapas</h2>
 <p>Las etapas corren en este orden, y cada una se detiene con un error si falla su validación:</p>
 <ol type="1">
-<li><code>ingesta</code> (<code>src/ingestion/ingesta.py</code>) copia a Parquet, en <code>data/data-raw/</code>, las tablas de staging declaradas en <code>config.yaml</code>, leyendo solo las columnas necesarias y con un tope de bytes facturados. Comprueba que cada consulta devuelva filas y omite con un aviso las tablas que todavía no existen.</li>
+<li><code>ingesta</code> (<code>src/ingestion/ingesta.py</code>) copia a Parquet, en <code>data/data-raw/</code>, las tablas de staging declaradas en <code>config.yaml</code>, leyendo solo las columnas necesarias y con un tope de bytes facturados. Comprueba que cada consulta devuelva filas, y se detiene si una tabla declarada no existe en staging o si una copia local no tiene las columnas declaradas.</li>
 <li><code>calidad</code> (<code>src/eda/inspeccion.py</code>) revisa cada tabla antes de limpiar y produce el diagnóstico de <a href="../../entregas/E2_eda_preparacion/calidad.html">Calidad por fuente</a>.</li>
 <li><code>ensamblado</code> (<code>src/ingestion/ensamblado.py</code>) arma el dataset analítico al grano de E1: 415,065 filas de violencia, 69,982 de consumo y 352 de contexto. Comprueba que el grano no se repita, que ninguna víctima quede sin su delito, que estén las 32 entidades en cada fuente y que las sumas de carpetas, víctimas, streams y semanas coincidan con lo crudo.</li>
 <li><code>eda</code> (<code>src/eda/</code>) calcula la descriptiva, el Gini, la entropía y la cobertura, y dibuja las figuras.</li>
@@ -377,14 +389,16 @@ flowchart LR
 <li><code>muestreo</code> (<code>src/sampling/muestreo.py</code>) comprueba que ninguna tabla pase de 5 millones de filas y escribe la muestra del repositorio en <code>data/sample/</code>.</li>
 <li><code>verificación</code> (<code>src/verification/verificacion.py</code>) compara los datos antes y después de limpiar y falla si un hallazgo del EDA cambia de dirección.</li>
 <li><code>pesos</code> (<code>src/loading/pesos.py</code>) calcula los 94,176 pesos para repartir el consumo nacional entre estados, y comprueba que haya 32 estados por artista y año y que sus pesos sumen 1.</li>
-<li><code>estrella</code> (<code>src/loading/estrella.py</code>) arma las cinco dimensiones y los dos hechos. Comprueba que las columnas y los tipos sean los del DDL, que las llaves primarias no se repitan, que todo hecho tenga su dimensión, que el reparto conserve los streams nacionales y que los valores estén en rango: pesos entre 0 y 1, conteos no negativos, porcentajes entre 0 y 100 y meses de 1 a 12.</li>
+<li><code>silver</code> (<code>src/loading/silver.py</code>) arma las ocho tablas <code>slv_</code> de la capa silver y comprueba que sus llaves no se repitan.</li>
+<li><code>carga_silver</code> (<code>src/loading/carga_silver.py</code>) las sube a <code>misoginia_silver</code>, las vuelve a leer y se detiene si lo que quedó en BigQuery no es igual a lo local.</li>
+<li><code>estrella</code> (<code>src/loading/estrella.py</code>) lee solo la capa silver y arma las cinco dimensiones y los dos hechos. Comprueba que las columnas y los tipos sean los del DDL, que las llaves primarias no se repitan, que todo hecho tenga su dimensión, que el reparto conserve los streams nacionales y que los valores estén en rango: pesos entre 0 y 1, conteos no negativos, porcentajes entre 0 y 100 y meses de 1 a 12.</li>
 <li><code>carga</code> (<code>src/loading/carga_dw.py</code>) carga el DW y recrea y ejecuta el DataMart. Comprueba que el esquema sea el del DW, que no haya nulos en columnas obligatorias, que las filas y las sumas coincidan con lo local, y que en el DW el grano sea único y no haya llaves huérfanas.</li>
 </ol>
 <p>Cada etapa anota en <code>logs/registro_etapas.csv</code> cuántas filas entran y salen de cada tabla; ese registro se reinicia cuando el pipeline corre desde el principio.</p>
 <section id="reproducibilidad" class="level3">
 <h3 class="anchored" data-anchor-id="reproducibilidad">Reproducibilidad</h3>
-<p>Todos los parámetros están en <code>config.yaml</code>: el proyecto y los datasets de BigQuery, el tope de bytes, la semilla (42), la ventana de análisis, las columnas que se leen de cada tabla, las equivalencias de nombres de entidad, el mapeo de la LGAMVLV, las reglas de macrogénero, los umbrales de limpieza y de reducción y la regla de los pesos. Las rutas están en <code>config/rutas.py</code> y son relativas a la carpeta del proyecto, y las versiones de las librerías están fijadas en <code>requirements.txt</code>.</p>
-<p>El pipeline es idempotente: la ingesta reutiliza la copia local, la carga vacía las tablas del DW y las vuelve a llenar, y las vistas se crean con <code>CREATE OR REPLACE VIEW</code>, así que correrlo dos veces deja el mismo resultado. Entre staging y el DW no hay pasos manuales. Las fuentes que se descargan de un sitio se suben a staging una sola vez, con los scripts de <code>src/ingestion/collection/</code> descritos en el README. Las credenciales son las de aplicación por defecto de <code>gcloud</code>, y en el repositorio no hay ningún archivo de llaves.</p>
+<p>Los parámetros principales están en <code>config.yaml</code>: el proyecto y los datasets de BigQuery, el tope de bytes, la semilla (42), la ventana de análisis, las columnas que se leen de cada tabla, las equivalencias de nombres de entidad, el mapeo de la LGAMVLV, las reglas de macrogénero, los umbrales de limpieza y de reducción y la regla de los pesos. Las rutas están en <code>config/rutas.py</code> y son relativas a la carpeta del proyecto, y las versiones de las librerías están fijadas en <code>requirements.txt</code>.</p>
+<p>El pipeline es idempotente: la ingesta reutiliza la copia local, la carga de silver reemplaza sus tablas, la carga del DW vacía las suyas y las vuelve a llenar, y las vistas se crean con <code>CREATE OR REPLACE VIEW</code>, así que correrlo dos veces deja el mismo resultado. Entre staging y el DW no hay pasos manuales. Las fuentes que se descargan de un sitio se suben a staging una sola vez, con los scripts de <code>src/ingestion/collection/</code> descritos en el README. Las credenciales son las de aplicación por defecto de <code>gcloud</code>, y en el repositorio no hay ningún archivo de llaves.</p>
 <p>La primera ingesta tarda de 1 a 2 minutos y escanea unos 130 MB en BigQuery; las siguientes usan la copia local y tardan segundos. De la etapa de calidad a la de estrella el pipeline corre en unos 10 segundos, y la carga con la validación y el DataMart toma alrededor de un minuto.</p>
 </section>
 </section>
