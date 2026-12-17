@@ -1,4 +1,4 @@
-# Pipeline de E2: de staging al DW
+# Pipeline: de staging al DW y modelado
 
 Lleva los datos de la capa de staging en BigQuery (`misoginia_staging`) hasta el esquema estrella poblado
 (`misoginia_dw`) y ejecuta las vistas del DataMart (`misoginia_mart`). Las tablas limpias
@@ -78,6 +78,9 @@ python run_pipeline.py --solo eda
 | `reduccion` | χ², correlación, PCA y tabla de decisión | No |
 | `muestreo` | Comprueba que no hace falta muestrear y escribe `data/sample/` | No |
 | `verificacion` | Antes contra después | No |
+| `reglas` | Reglas de asociación: transacciones, sensibilidad, reglas y figura (E3) | No |
+| `clasificacion` | Línea base y clasificadores de letras en validación; umbral e importancia (E3) | No |
+| `reporte` | Tablas de Markdown que insertan las páginas de E3 | No |
 | `pesos` | Reparto del consumo nacional entre entidades | No |
 | `silver` | Tablas `slv_`, única entrada del esquema estrella | No |
 | `carga_silver` | Sube silver a `misoginia_silver` y la vuelve a leer | **Sí** |
@@ -96,6 +99,38 @@ consultar.
 **Idempotencia.** La etapa `carga_silver` reemplaza sus tablas completas. La etapa `carga` vacía las tablas del DW y
 las vuelve a llenar, y las vistas se crean con
 `CREATE OR REPLACE`: correr el pipeline dos veces deja el mismo resultado.
+
+## Modelado (E3)
+
+**Modo de muestra.** Corre reglas y clasificación con `data/sample/`, sin BigQuery ni credenciales:
+
+```bash
+python run_pipeline.py --sample
+```
+
+Tarda unos 15 segundos y deja todo en `data/data-processed/modelado_muestra/`, sin tocar los
+resultados del reporte. Sirve para ver el efecto de cambiar un parámetro de `config.yaml`, como `soporte_minimo` o
+`costo_falso_positivo`. Sus cifras no son las del proyecto, porque entrena con menos canciones.
+
+**Letras.** El clasificador completo necesita las letras de LRCLIB, que tienen derechos de autor y no se suben. Se
+descargan una vez, solo para uso local:
+
+```bash
+python -m src.ingestion.collection.lrclib --origen corpus
+python -m src.modeling.clasificacion
+```
+
+Sin ellas, la etapa `clasificacion` se omite con un aviso y se conservan los resultados del repositorio. La muestra
+`muestra_letras_huellas.csv` cambia cada palabra por una huella y las ordena, así que la letra no se puede leer.
+
+**Prueba.** El conjunto de prueba se evalúa una sola vez, cuando el modelo y el umbral ya están decididos:
+
+```bash
+python -m src.modeling.clasificacion --evaluar-prueba
+```
+
+**Pruebas automáticas.** `python -m pytest -v`. También corren en cada pull request con GitHub Actions, junto con el
+modo de muestra.
 
 ## Salidas
 

@@ -1,0 +1,119 @@
+"""
+Convierte los resultados del modelado en tablas de Markdown que las páginas de E3
+insertan con `include`, para que ninguna cifra de una tabla se copie a mano.
+
+Este script se ejecuta desde pipeline/ con:
+    python -m src.modeling.reporte
+"""
+
+import json
+import sys
+from pathlib import Path
+
+import polars as pl
+
+sys.path.append(str(Path(__file__).resolve().parents[2]))
+
+from config.rutas import RUTA_RESULTADOS_E3  # noqa: E402
+from src.registro import seccion  # noqa: E402
+
+REGLAS_REPORTE = 10
+UMBRALES_REPORTE = [0.3, 0.4, 0.5, 0.6, 0.7]
+METRICAS = {"precision": "Precisión", "recall": "Recall", "f1": "F1", "f1_macro": "F1 macro", "roc_auc": "ROC-AUC",
+            "pr_auc": "PR-AUC"}
+
+
+def tabla_markdown(encabezados: list[str], filas: list[list[str]]) -> str:
+    """Arma una tabla de Markdown.
+
+    Args:
+        encabezados (list[str]): nombre de cada columna.
+        filas (list[list[str]]): celdas ya formateadas.
+
+    Returns:
+        str: la tabla, terminada en salto de línea.
+    """
+    lineas = [encabezados, ["---"] * len(encabezados), *filas]
+    return "\n".join("| " + " | ".join(linea) + " |" for linea in lineas) + "\n"
+
+
+def guardar(nombre: str, texto: str) -> None:
+    """Guarda un fragmento; el guion bajo evita que Quarto lo publique como página.
+
+    Args:
+        nombre (str): nombre sin extensión.
+        texto (str): contenido en Markdown.
+    """
+    (RUTA_RESULTADOS_E3 / f"_{nombre}.md").write_text(texto, encoding="utf-8")
+    print(f"_{nombre}.md")
+
+
+def reporte_reglas() -> None:
+    """Escribe las tablas de sensibilidad y de las reglas principales."""
+    sensibilidad = pl.read_csv(RUTA_RESULTADOS_E3 / "reglas_sensibilidad.csv")
+    guardar("reglas_sensibilidad", tabla_markdown(
+        ["Soporte", "Confianza", "Canciones mínimas", "Reglas", "Reglas útiles", "Concluyen misógina", "Elegida"],
+        [[f"{f['soporte']:.0%}", f"{f['confianza']:.0%}", str(f["canciones_minimas"]), str(f["reglas"]),
+          str(f["reglas_utiles"]), str(f["concluyen_misogina"]), "sí" if f["elegida"] else ""]
+         for f in sensibilidad.to_dicts()]))
+    reglas = pl.read_csv(RUTA_RESULTADOS_E3 / "reglas.csv").head(REGLAS_REPORTE)
+    guardar("reglas_principales", tabla_markdown(
+        ["#", "Si la canción es…", "entonces la letra es…", "Soporte", "Confianza", "Lift", "Canciones"],
+        [[str(i), f["antecedente"], f["consecuente"].removeprefix("letra: "), f"{f['soporte']:.1%}",
+          f"{f['confianza']:.0%}", f"{f['lift']:.2f}", str(f["canciones"])]
+         for i, f in enumerate(reglas.to_dicts(), start=1)]))
+
+
+def reporte_clasificacion() -> None:
+    """Escribe las tablas de cobertura, partición, modelos y umbrales."""
+    cobertura = pl.read_csv(RUTA_RESULTADOS_E3 / "corpus_cobertura.csv")
+    guardar("corpus_cobertura", tabla_markdown(
+        ["Clase", "Etiquetadas", "Con letra", "Cobertura"],
+        [["Misógina" if f["misogina"] else "No misógina", f"{f['etiquetadas']:,}", f"{f['con_letra']:,}",
+          f"{f['cobertura']:.0%}"] for f in cobertura.to_dicts()]))
+
+    metricas = json.loads((RUTA_RESULTADOS_E3 / "metrics_validacion.json").read_text(encoding="utf-8"))
+    p = metricas["particion"]
+    guardar("particion", tabla_markdown(
+        ["Conjunto", "Canciones", "Misóginas", "Uso"],
+        [["Entrenamiento y validación", f"{p['entrenamiento']:,}", f"{p['entrenamiento_misoginas'] / p['entrenamiento']:.1%}",
+          "comparar modelos y elegir umbral, con 5 pliegues"],
+         ["Prueba", f"{p['prueba']:,}", f"{p['prueba_misoginas'] / p['prueba']:.1%}", "una sola evaluación, al final"]]))
+
+    modelos = pl.read_csv(RUTA_RESULTADOS_E3 / "modelos_validacion.csv").filter("mejor_del_modelo")
+    guardar("modelos", tabla_markdown(
+        ["Modelo", "Hiperparámetros", *METRICAS.values()],
+        [[f["modelo"].capitalize(), f["hiperparametros"], *[f"{f[m]:.2f} ± {f[m + '_de']:.2f}" for m in METRICAS]]
+         for f in modelos.to_dicts()]))
+
+    umbrales = pl.read_csv(RUTA_RESULTADOS_E3 / "umbrales.csv")
+    elegidos = sorted({*UMBRALES_REPORTE, metricas["umbral"]})
+    guardar("umbrales", tabla_markdown(
+        ["Umbral", "Marcadas", "Falsos positivos", "Falsos negativos", "Precisión", "Recall", "Costo"],
+        [[f"**{f['umbral']:.2f}** (elegido)" if f["umbral"] == metricas["umbral"] else f"{f['umbral']:.2f}",
+          f"{f['marcadas']:,}", f"{f['falsos_positivos']:,}", f"{f['falsos_negativos']:,}",
+          f"{f['precision']:.2f}" if f["precision"] is not None else "–", f"{f['recall']:.2f}", f"{f['costo']:,.0f}"]
+         for f in umbrales.filter(pl.col("umbral").is_in(elegidos)).to_dicts()]))
+
+
+def reporte_indice() -> None:
+    """Escribe la tabla del índice real y estimado por macrogénero."""
+    tabla = pl.read_csv(RUTA_RESULTADOS_E3 / "indice_por_genero.csv")
+    guardar("indice_por_genero", tabla_markdown(
+        ["Grupo", "Canciones", "Real", "Promedio de probabilidades", "Contando las marcadas", "Recall de la lista",
+         "Falsos positivos de la lista"],
+        [[f["grupo"].capitalize(), f"{f['canciones']:,}", f"{f['real']:.0%}", f"{f['con_probabilidades']:.0%}",
+          f"{f['con_umbral']:.0%}", f"{f['recall']:.0%}", f"{f['falsos_positivos']:.1%}"] for f in tabla.to_dicts()]))
+
+
+def ejecutar_reporte() -> None:
+    """Escribe todos los fragmentos para los que ya hay resultados."""
+    seccion("Tablas del reporte de E3")
+    reporte_reglas()
+    if (RUTA_RESULTADOS_E3 / "metrics_validacion.json").exists():
+        reporte_clasificacion()
+        reporte_indice()
+
+
+if __name__ == "__main__":
+    ejecutar_reporte()
