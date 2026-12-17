@@ -1,0 +1,70 @@
+---
+title: "Investigación reciente"
+subtitle: "Misoginia en la música y los medios, 2020–2026"
+---
+
+Antes del checkpoint buscamos investigación reciente en español, inglés, portugués, italiano, francés y alemán, para
+sustentar las decisiones del modelo y las preguntas al stakeholder. La columna "Revisión" dice qué leímos de cada
+fuente; las que solo vimos en el resumen del buscador hay que leerlas antes de citarlas en el reporte final.
+
+## Qué se sabe hoy
+
+| Estudio | Qué encontró | Para nuestro proyecto | Revisión |
+|---|---|---|---|
+| Nater et al. (2026), *Psychological Bulletin* [1] | Metaanálisis de 257 estudios y 132,933 participantes sobre medios, música incluida: la exposición a contenido misógino se asocia con mayor hostilidad hacia las mujeres; reacciones más fuertes entre los 10 y 18 años | Por qué importa medirlo. No da un efecto propio de la música | Comunicado de la Universidad de Berna |
+| Casanovas-Buliart et al. (2024), España [2] | En más de 2,000 canciones de 1960 a 2022, 51 % con expresiones sexistas, con aumento en la última década | El antecedente más parecido, también con un clasificador | Resumen del buscador |
+| Betti et al. (2023) [3] | En 377,808 letras en inglés de 1960 a 2010, el contenido sexista aumenta | Evolución en el tiempo (P3) | Resumen del buscador |
+| Della Schiava (2025), Italia [4] | En rap y trap de 1993 a 2025, la misoginia es estable en el tiempo | Contrasta con España: el aumento no es universal | Resumen del buscador |
+| Martins Rodrigues y Pereira Pato (2026), Brasil [5] | Entre las 50 canciones más escuchadas de 2024, 24 con elementos misóginos, sobre todo funk y sertanejo | Otro mercado latinoamericano, con géneros distintos | Resumen del artículo |
+| Calderón-Suarez et al. (2024), México [6] | El vocabulario de las canciones ayuda a detectar misoginia en redes sociales | Antecedente mexicano de detección automática | Artículo, en parte |
+
+No encontramos un estudio mexicano reciente que mida la misoginia en la música que se consume en el país con una
+muestra amplia. Es una búsqueda acotada y no una revisión sistemática, pero coincide con el vacío que A. señaló en E0.
+
+## El modelo frente al estado del arte
+
+MiSonGyny se usó como competencia en IberLEF 2025 y 2026, y ahí hay con qué compararse. La métrica oficial es el F1 macro.
+
+| Sistema, tarea 1 (misógina o no) | Edición | F1 macro |
+|---|---|---|
+| Línea base oficial [7] | 2025 | 0.743 |
+| INFOTEC, México: BETO por fragmentos [7] | 2025 | 0.788 |
+| DACKERS, tercer lugar: ensamble de transformers [8] | 2025 | 0.828 |
+| Equipo ganador [9] | 2025 | 0.881 |
+
+La edición de 2026 usa otro conjunto de datos, con 56 % de canciones misóginas, así que sus cifras no se comparan con
+las nuestras. Uno de sus equipos reporta que palabras como "baby" y "yeah" se asocian con las canciones misóginas [10],
+lo mismo que vemos en [nuestro modelo](modelado.qmd#qué-palabras-pesan).
+
+## Qué error es peor
+
+Ningún estudio da una cifra para el costo de cada error. Lo que hay son razones para los dos lados.
+
+**A favor de evitar falsos positivos.** Los detectores de discurso de odio marcan de más ciertas formas de hablar: un
+trabajo muy citado encontró que el inglés afroamericano se marca como ofensivo sin serlo mucho más que otros [11,
+resumen del buscador]. Nuestro modelo hace algo parecido: su lista señala sin razón al 26 % de las canciones limpias de urbano latino. Además, en 2025 varios estados
+de México restringieron los narcocorridos en eventos públicos [12, resumen del buscador], así que una lista equivocada
+de canciones podría usarse para prohibir, algo que A. dejó fuera del proyecto desde E0.
+
+**A favor de evitar falsos negativos.** Si la exposición se asocia con mayor hostilidad, sobre todo entre menores [1],
+subestimar el contenido misógino también tiene un costo, y un índice demasiado bajo le quitaría importancia al problema.
+
+**Nuestra propuesta.** Separar los dos usos. El índice se calcula con el promedio de probabilidades calibradas, que no
+necesita decidir qué error es peor ([resultado](modelado.qmd#índice-sin-umbral)). Para señalar canciones concretas, un
+falso positivo cuesta el doble. La proporción de 2 a 1 es un juicio nuestro y no un dato: con 1 a 1 el umbral sería 0.59;
+con 2 a 1 es 0.68 y con 3 a 1, 0.72. La decisión se toma en el [checkpoint](stakeholder.qmd).
+
+## Referencias
+
+1. Nater, C., Felber, L., Lücke, R., Eagly, A. H., Greitemeyer, T., Miller, D. I. y Dorrough, A. R. (2026). Exposure to misogynous media relates to greater hostility toward women: A meta-analysis of 257 studies. *Psychological Bulletin*. <https://doi.org/10.1037/bul0000513>. [Comunicado](https://mediarelations.unibe.ch/media_releases/2026/media_releases_2026/consumption_of_misogynistic_media_content_increases_negative_reactions_towards_women/index_eng.html).
+2. Casanovas-Buliart, Alvarez-Cueva y Castillo (2024). Evolution over 62 years: an analysis of sexism in the lyrics of the most-listened-to songs in Spain. *Cogent Arts & Humanities*, 11(1). [Nota de la UPF](https://www.upf.edu/web/focus/w/sexism-most-listened-songs-spain).
+3. Betti, Abrate y Kaltenbrunner (2023). Large scale analysis of gender bias and sexism in song lyrics. *EPJ Data Science*. <https://arxiv.org/abs/2208.02052>
+4. Della Schiava, L. (2025). Un'analisi quantitativa della misoginia nelle canzoni rap e trap italiane. *Lingue e Culture dei Media*, 9(1). <https://doi.org/10.54103/2532-1803/28591>
+5. Martins Rodrigues, C. J. y Pereira Pato, J. (2026). Músicas brasileiras e misoginia: uma interpretação analítico-comportamental das produções mais ouvidas em 2024. *Revista Colombiana de Sociología*, 48(2). <https://doi.org/10.15446/rcs.v48n2.118203>
+6. Calderón-Suarez, R., Ortega-Mendoza, R. M., Márquez-Vera, M. A. y Castro-Espinoza, F. A. (2024). Identificación automática de contenido misógino en redes sociales: un enfoque basado en transferencia de conocimiento proveniente de canciones. *Computación y Sistemas*, 28(1). <https://scielo.org.mx/pdf/cys/v28n1/2007-9737-cys-28-01-283.pdf>
+7. Carmona, D., Graff, M., Paredes, M. y Tellez, E. S. (2025). INFOTEC-NLP at MiSonGyny 2025. <https://ceur-ws.org/Vol-4098/MiSonGyny2025_paper2.pdf>
+8. Díez-Fenoy, C., López-González, A. y Valle-Díaz, J. D. (2025). DACKERS at MiSonGyny 2025. <https://ceur-ws.org/Vol-4098/MiSonGyny2025_paper1.pdf>
+9. Urios Alacreu, E., Aloy Mayo, M. y Rosso, P. (2025). PRHLT-UPV at MiSonGyny 2025. <https://ceur-ws.org/Vol-4098/MiSonGyny2025_paper4.pdf>
+10. Ahuir, V., Marín Muñoz, S. y Castro-Bleda, M. J. (2026). ELiRF-UPV at MiSonGyny-IberLEF 2026. <https://ceur-ws.org/Vol-4273/MiSonGyny2026_paper5.pdf>
+11. Sap et al. (2019). The risk of racial bias in hate speech detection. <https://par.nsf.gov/biblio/10107991-risk-racial-bias-hate-speech-detection>
+12. Billboard. Narcocorridos bans in Mexico: a timeline. <https://www.billboard.com/lists/narcocorridos-bans-mexico-timeline/>
