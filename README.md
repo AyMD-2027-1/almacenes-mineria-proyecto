@@ -59,7 +59,7 @@ Pages.
 ├── pipeline/                     # pipeline de E2 (ver pipeline/README.md)
 ├── sql/                          # DDL y consultas del DataMart vigentes (E1 v2)
 ├── assets/                       # logo y scripts del sitio
-├── _quarto.yml                   # agregar E1 a la navegación
+├── _quarto.yml                   # configuración y navegación del sitio
 ├── index.qmd                     # página de inicio del sitio
 ├── theme.scss                    # estilos del sitio
 ├── docs/                         # sitio compilado (GitHub Pages)
@@ -90,4 +90,4 @@ Esto genera el sitio estático en `docs/`, que es la carpeta que sirve GitHub Pa
 1. Hacer `quarto render` y confirmar que `docs/` se generó correctamente.
 2. Subir el repositorio a GitHub (`main` como rama por defecto).
 3. En GitHub: **Settings -> Pages -> Branch: `main` / `docs`**.
-4. Pegar la URL pública resultante en este README, en la sección "Sitio publicado" de arriba.
+4. Comprobar que la URL de "Sitio publicado", arriba, muestre los cambios.

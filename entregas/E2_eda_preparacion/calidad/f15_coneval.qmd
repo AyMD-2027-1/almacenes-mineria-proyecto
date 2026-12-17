@@ -8,7 +8,7 @@ idénticas ni llaves repetidas.
 
 ## Qué encontramos y qué decidimos
 
-La tabla conserva el formato de presentación: 34 hojas, que son las 32 entidades, la nacional y un índice, con 39
+La tabla conserva el formato de presentación, con 34 hojas, que son las 32 entidades, la nacional y un índice, con 39
 filas cada una entre títulos, notas y celdas vacías. Por eso las columnas de valores tienen entre 31 y 47 % de nulos,
 que son parte de la estructura del documento y no faltantes, y las 33 celdas con el texto "Porcentaje" son
 encabezados. Usamos solo la fila 9 de cada entidad, el porcentaje de población en pobreza que define E1, cuyas

@@ -35,6 +35,10 @@ etapa de `run_pipeline.py` que hace ese paso, salvo la carga de las fuentes a st
 - Google Cloud SDK (`gcloud`) con acceso al proyecto `proyecto-511216`
 - Quarto, solo para compilar el sitio
 
+- Permiso en ese proyecto para leer `misoginia_staging` y ejecutar consultas; para las cargas, también para escribir en
+  `misoginia_silver`, `misoginia_dw` y `misoginia_mart`
+- Las tablas de `misoginia_dw` ya creadas con `sql/ddl_dw.sql`, que el pipeline no ejecuta (en el proyecto existen desde E1)
+
 ## Instalación
 
 Desde la carpeta `pipeline/`:
@@ -82,7 +86,7 @@ python run_pipeline.py --solo eda
 
 Cada etapa también se puede correr sola, por ejemplo `python -m src.cleaning.limpieza`.
 
-**Tiempo aproximado.** Ingesta desde cero: 1 a 2 minutos (unos 130 MB escaneados en BigQuery). De `calidad` a
+**Tiempo aproximado.** Ingesta desde cero: unos 2 minutos (unos 150 MB escaneados en BigQuery). De `calidad` a
 `estrella`: unos 10 segundos. Carga y DataMart: alrededor de 1 minuto.
 
 **Costo.** La ingesta lee solo las columnas declaradas y cada consulta tiene un tope de 1 GB facturado. Las cargas
@@ -126,6 +130,7 @@ archivos descargados quedan en `data/descargas/`, una carpeta por fuente (no se 
 | ENDIREH 2021 (tabulado de INEGI, cuadro 21.2) | `python -m src.ingestion.collection.endireh` | `stg_endireh_2021_prevalencias` | segundos |
 | ENDUTIH 2015–2025 (tabulados de INEGI) | `python -m src.ingestion.collection.endutih` | `stg_endutih_usuarios_entidad_anio` | segundos |
 | Google Trends por género y por artista | descarga desde el navegador (`src/ingestion/collection/trends_descarga.js`) | `stg_trends_macrogenero_anio`, `stg_trends_artista_anio`, `stg_trends_artista_anio_completo` | unos 30 minutos por tanda |
+| Google Trends, artistas que faltan para cubrir el 90 % de cada año | `python -m src.ingestion.collection.trends_faltantes` arma los archivos para pegar en la consola del navegador; los temas revisados a mano están en `trends_temas_revisados.json` | `stg_trends_artista_anio_ampliado` | alrededor de una hora |
 
 Después de generar los CSV se suben con:
 

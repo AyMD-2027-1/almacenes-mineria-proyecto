@@ -12,14 +12,15 @@ de violencia, y no tiene filas idénticas ni llaves repetidas.
 Tomamos de los tabulados de INEGI el cuadro 21.2 del archivo "XXI. Prevalencia de la violencia", con la violencia de
 los últimos 12 meses por entidad, tipo de persona agresora y tipo de violencia. El script
 `src/ingestion/collection/endireh.py` solo lo pasa del formato de presentación a una tabla larga, sin cambiar ningún
-valor: 33 entidades, contando la nacional, tres tipos de agresor, cuatro medidas (estimación, coeficiente de
+valor. Tiene 33 entidades, contando la nacional, tres tipos de agresor, cuatro medidas (estimación, coeficiente de
 variación, error estándar y observaciones), dos levantamientos (2016 y 2021) y cinco tipos de violencia.
 
 ## Qué encontramos y qué decidimos
 
 La tabla está completa, sin nulos, marcadores ni duplicados, y la prevalencia nacional de 2021 da 42.8 %, la misma
 que publica INEGI. Su única limitación es que solo hay dos años de dato, así que dejamos vacíos los demás años, que
-son 1,440 de 1,760 celdas del contexto: es una encuesta por levantamiento y P4 la compara en su año, no como serie.
+son 1,440 de 1,760 celdas del contexto. Es una encuesta por levantamiento, y P4 la compara en el año en que se
+levantó.
 De sus medidas usamos la estimación con agresor "total", que es la cifra que corresponde a `prevalencia_*` en el DDL;
 los coeficientes de variación quedan disponibles.
 

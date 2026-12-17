@@ -3,7 +3,7 @@ title: "F1. SESNSP · carpetas y víctimas"
 ---
 
 La incidencia delictiva del fuero común, por entidad, delito y mes, es la fuente principal de violencia para P2 y P4.
-En staging son dos tablas: `stg_sesnsp_delitos`, con 34,496 filas y 19 columnas leídas, y `stg_sesnsp_victimas`,
+En staging son dos tablas, `stg_sesnsp_delitos`, con 34,496 filas y 19 columnas leídas, y `stg_sesnsp_victimas`,
 con 80,960 filas y 21 columnas. La llave natural es el año, la entidad y la jerarquía del delito, más el sexo y el
 rango de edad en víctimas, y ninguna de las dos tiene filas idénticas ni llaves repetidas.
 
@@ -13,16 +13,17 @@ Las dos tablas cubren de 2015 a 2025 y sus 32 claves de entidad están completas
 aparece en el 5.1 % de las filas de carpetas y en el 13.5 % de las de víctimas, pero es una categoría válida del
 delito y no un faltante. En el archivo de víctimas, el 13.9 % de las filas tiene sexo "No identificado", que equivale
 al 11.3 % de las víctimas de los delitos que analizamos, y el 10.2 % de las mujeres víctimas no tiene edad. Ese
-archivo además no cubre todos los delitos: trae homicidio, feminicidio y lesiones, pero de los delitos sexuales y la
-violencia familiar solo hay carpetas. Por último, ocho estados empiezan la serie de feminicidio en cero:
-Aguascalientes hasta 2018-04, Baja California Sur hasta 2019-10, Chihuahua hasta 2017-11, Nayarit hasta 2017-06,
-Quintana Roo hasta 2017-03, Hidalgo y Zacatecas hasta 2016-02 y Tamaulipas hasta 2016-03.
+archivo trae homicidio, feminicidio y lesiones, y de los delitos sexuales y la violencia familiar solo hay
+carpetas. Por último, ocho estados empiezan la serie de feminicidio en cero. Su primer
+registro es de 2016-02 en Hidalgo y Zacatecas, 2016-03 en Tamaulipas, 2017-03 en Quintana Roo, 2017-06 en Nayarit,
+2017-11 en Chihuahua, 2018-04 en Aguascalientes y 2019-10 en Baja California Sur.
 
 ## Qué decidimos
 
 Usamos solo la metodología de 2015 a 2025, que cubre toda la ventana con los mismos subtipos en todos los años. Según
-la [nota metodológica del SESNSP](https://www.gob.mx/cms/uploads/attachment/file/1059821/Nota_metodol_gica_comparaci_n_hist_rica_RNID.pdf),
-el subtipo feminicidio no incluía las tentativas, que se registraban en "Otros delitos que atentan contra la vida y la
+la [nota metodológica del
+SESNSP](https://www.gob.mx/cms/uploads/attachment/file/1059821/Nota_metodol_gica_comparaci_n_hist_rica_RNID.pdf), el
+subtipo feminicidio no incluía las tentativas, que se registraban en "Otros delitos que atentan contra la vida y la
 integridad corporal". Esa categoría mezcla otros delitos y no la usamos, así que nuestras cifras de feminicidio no
 cuentan tentativas. La violación a la intimidad sexual se registraba, según la entidad, en violencia de género o en
 otros delitos sexuales, que en nuestro mapeo son tipos distintos; como no se puede separar, es un límite al comparar
@@ -33,11 +34,13 @@ Excluimos los delitos sin tipo de violencia de la LGAMVLV, como robo o fraude, q
 archivo de víctimas dejamos las víctimas vacías, porque es un faltante estructural y no un cero.
 
 No asignamos a ningún sexo a las víctimas sin sexo identificado ni imputamos la edad de las mujeres que no la
-tienen: repartirlas inventaría víctimas, y la ausencia de edad depende de la fiscalía de cada estado. Por eso el
+tienen, porque repartirlas inventaría víctimas y la ausencia de edad depende de la fiscalía de cada estado. Por eso el
 conteo de mujeres y el de niñas son mínimos.
 
 Los ceros de feminicidio anteriores al primer registro, 900 de 16,896 celdas (5.3 %), pasan a faltantes, porque la
-fiscalía aún no clasificaba el delito. Los meses atípicos, 320 dentro de su estado y 625 entre estados, se conservan,
-porque son picos reales de denuncias y forman parte del fenómeno de P2.
+fiscalía aún no clasificaba el delito. También pasan a faltantes 672 celdas de víctimas de lesiones, las de
+Aguascalientes en toda la ventana y las de la Ciudad de México de 2015 a 2017, donde hay carpetas pero no se
+identificó el sexo de las víctimas. Los meses atípicos, 320 dentro de su estado y 625 entre estados, se conservan,
+porque son picos reales de carpetas y forman parte del fenómeno de P2.
 
 [← Volver a calidad por fuente](../calidad.qmd)

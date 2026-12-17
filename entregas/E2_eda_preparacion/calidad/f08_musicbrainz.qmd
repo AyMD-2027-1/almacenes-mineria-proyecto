@@ -4,16 +4,16 @@ title: "F8. MusicBrainz · género por artista"
 
 Buscamos a cada artista del catálogo de Kworb en MusicBrainz y guardamos la respuesta completa en JSON; de ahí sale
 el macrogénero de P1. En staging hay dos tablas con una fila por artista buscado, sin filas idénticas ni llaves
-repetidas: `stg_musicbrainz_tags`, de E1, con 112 artistas, y `stg_musicbrainz_tags_completo`, de E2, con los 1,120
+repetidas, `stg_musicbrainz_tags`, de E1, con 112 artistas, y `stg_musicbrainz_tags_completo`, de E2, con los 1,120
 artistas del catálogo completo que E1 no había buscado, obtenidos con el mismo método
 (`src/ingestion/collection/musicbrainz.py`). Entre las dos cubren a los 1,232 artistas.
 
 ## Qué encontramos
 
-No hay errores ni nulos, pero el primer resultado no siempre es el artista correcto: en 257 de las 1,232 búsquedas el
+No hay errores ni nulos, aunque el primer resultado a veces es otro artista. En 257 de las 1,232 búsquedas el
 nombre no coincide, como "Alemán", que devuelve a Oscar Alemán, o Young Miko, que devuelve a Neil Young, y 9 no
 tienen ningún resultado. En E1, con 112 artistas conocidos, eran 18; los artistas nuevos son menos famosos y la
-búsqueda se equivoca más. Las etiquetas con pocos votos meten ruido: si se usan todas, Billie Eilish y Ed Sheeran
+búsqueda se equivoca más. Las etiquetas con pocos votos meten ruido, y si se usan todas, Billie Eilish y Ed Sheeran
 caen en hip hop. Plan B es un caso conocido, porque MusicBrainz devuelve al rapero británico y no al dúo de reguetón
 puertorriqueño.
 

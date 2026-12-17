@@ -8,7 +8,7 @@ lang: es
 
 website:
   title: "Proyecto Integrador — Almacenes y Minería de Datos"
-  site-url: "https://jzarcoo.github.io/almacenes-mineria-proyecto/"
+  site-url: "https://aymd-2027-1.github.io/almacenes-mineria-proyecto/"
   description: "Facultad de Ciencias, UNAM · Proyecto Integrador construido de forma incremental bajo la metodología CRISP-DM."
   page-navigation: true
   back-to-top-navigation: true

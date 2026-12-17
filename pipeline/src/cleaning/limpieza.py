@@ -177,6 +177,32 @@ def limpiar_violencia(registro: list[dict], catalogo: pl.DataFrame) -> pl.DataFr
            "la fiscalía todavía no clasificaba el delito como feminicidio, no es que no hubiera; se anulan los meses "
            f"anteriores al primer registro, en cada una de las {modalidades} modalidades. Primer registro: {estados}")
 
+    # Mismo criterio con las lesiones: si en todo el año una entidad abrió carpetas
+    # y no reportó ninguna víctima mujer, es que no identificó el sexo de las víctimas.
+    es_fisica = pl.col("tipo_lgamvlv") == "física"
+    sin_sexo = (
+        sesnsp.filter(es_fisica)
+        .group_by("cve_ent", pl.col("fecha").dt.year().alias("anio"))
+        .agg(pl.col("carpetas").sum(), pl.col("victimas_mujeres").sum())
+        .filter((pl.col("carpetas") > 0) & (pl.col("victimas_mujeres") == 0))
+        .select("cve_ent", "anio", pl.lit(True).alias("sin_sexo"))
+        .sort("cve_ent", "anio")
+    )
+    sesnsp = sesnsp.with_columns(pl.col("fecha").dt.year().alias("anio")).join(sin_sexo, on=["cve_ent", "anio"], how="left")
+    sin_identificar = es_fisica & pl.col("sin_sexo").fill_null(False)
+    celdas = sesnsp.filter(sin_identificar).height
+    sesnsp = sesnsp.with_columns(
+        [pl.when(sin_identificar).then(None).otherwise(pl.col(c)).alias(c)
+         for c in CONTEOS_VIOLENCIA if c.startswith("victimas")]
+    ).drop("anio", "sin_sexo")
+    casos = ", ".join(f"{NOMBRES_ENTIDAD[r['cve_ent']]} {r['desde']}–{r['hasta']}" for r in
+                      sin_sexo.group_by("cve_ent").agg(pl.col("anio").min().alias("desde"), pl.col("anio").max().alias("hasta"))
+                      .sort("cve_ent").iter_rows(named=True))
+    anotar(registro, "analitico_violencia", "victimas_mujeres (lesiones)",
+           "entidad y año con carpetas y ninguna víctima mujer, porque no se identificó el sexo",
+           celdas, sesnsp.filter(es_fisica).height, "volver nulo, no cero",
+           f"un cero diría que no hubo mujeres lesionadas; las carpetas no se tocan. Casos: {casos}")
+
     tasas = (
         sesnsp.drop_nulls("carpetas")
         .group_by("cve_ent", "fecha", "tipo_lgamvlv")
@@ -193,7 +219,7 @@ def limpiar_violencia(registro: list[dict], catalogo: pl.DataFrame) -> pl.DataFr
     anotar(registro, "analitico_violencia", "tasa mensual por entidad",
            f"mes atípico dentro de la serie de su estado (|z robusto| > {Z_ROBUSTO_UMBRAL})",
            atipicos.height, tasas.height, "conservar",
-           "son picos reales de denuncias (por ejemplo tras cambios de registro o campañas); quitarlos borraría el fenómeno de P2")
+           "son picos reales de carpetas (por ejemplo tras cambios de registro o campañas); quitarlos borraría el fenómeno de P2")
     anotar(registro, "analitico_violencia", "tasa mensual por entidad", f"fuera de las cercas de Tukey ({IQR_FACTOR}·IQR) entre estados",
            tasas["fuera_iqr"].sum(), tasas.height, "conservar y analizar en tasas, no en conteos",
            "son estados con tasas altas de forma sostenida, que es justo la diferencia que P2 quiere ver")
@@ -205,7 +231,7 @@ def limpiar_violencia(registro: list[dict], catalogo: pl.DataFrame) -> pl.DataFr
     assert limpio.select(pl.struct("cve_ent", "fecha", "origen", *LLAVE_DELITO).is_unique().all()).item()
     assert limpio["tipo_lgamvlv"].null_count() == 0
     registrar_etapa("limpieza", "limpio_violencia", analitico.height, limpio.height,
-                    "solo delitos con tipo LGAMVLV; RNPDNO sin duplicados")
+                    "solo delitos con tipo LGAMVLV; RNPDNO con sus filas idénticas")
     return limpio
 
 

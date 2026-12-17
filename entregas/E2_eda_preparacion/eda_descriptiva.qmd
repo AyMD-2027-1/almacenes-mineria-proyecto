@@ -14,19 +14,31 @@ interpretan aquí, están en `pipeline/data/data-processed/eda/descriptiva_*.par
 | Streams por canción y año | canción-año en el chart | 7,299 | 20.1 M | 5.8 M | 11.5 M | 1.4 M | 22.6 M | 54.4 M |
 | Tasa de violencia familiar y de género | entidad-año | 352 | 367.1 | 348.3 | 356.0 | 166.8 | 547.7 | 673.0 |
 | Tasa de violencia sexual | entidad-año | 352 | 94.0 | 80.4 | 88.2 | 51.0 | 125.3 | 173.4 |
-| Tasa de víctimas mujeres de lesiones | entidad-año | 352 | 92.0 | 85.3 | 85.9 | 44.4 | 128.9 | 173.1 |
+| Tasa de víctimas mujeres de lesiones | entidad-año con sexo identificado | 338 | 95.8 | 86.5 | 89.9 | 51.5 | 131.3 | 174.3 |
 | Tasa de feminicidio | entidad-año | 352 | 1.28 | 1.14 | 1.18 | 0.68 | 1.63 | 2.34 |
 | Usuarios de internet (%) | entidad-año | 320 | 72.3 | 75.1 | 73.3 | 62.7 | 83.5 | 87.5 |
 | Pobreza (%) | entidad-año medido | 128 | 39.8 | 38.7 | 39.0 | 27.0 | 50.3 | 60.2 |
 | Impunidad del feminicidio (%) | entidad, 2023 | 23 | 79.9 | 90.6 | 83.5 | 62.8 | 99.1 | 100.0 |
 : Medidas de localización {#tbl-localizacion}
 
-Como muestra la @tbl-localizacion, en un año típico una canción que está en el chart suma unos 6 millones de streams, pero la media sube a 20
-millones porque unas pocas canciones acumulan cientos de millones; el 10 % más escuchado pasa de 54 millones. En
-violencia, el estado típico registra unas 350 carpetas de violencia familiar por cada 100 mil mujeres al año, cuatro
-veces la tasa de violencia sexual, así que es por mucho el delito de violencia de género más denunciado. La moda no
-la usamos en las tasas, porque casi no hay valores repetidos; la excepción es la impunidad, cuya moda es 100 %:
-según México Evalúa, varios estados no resuelven ningún caso de feminicidio.
+Como muestra la @tbl-localizacion, en un año típico una canción que está en el chart suma unos 6 millones de streams,
+pero la media sube a 20 millones porque unas pocas canciones acumulan cientos de millones; el 10 % más escuchado pasa
+de 54 millones. En violencia, el estado típico registra unas 350 carpetas de violencia familiar por cada 100 mil
+mujeres al año, cuatro veces la tasa de violencia sexual, así que es por mucho el tipo con más carpetas de
+investigación. La moda no la usamos en las tasas, porque casi no hay valores repetidos; la excepción es la impunidad,
+cuya moda es 100 % porque, según México Evalúa, varios estados no resuelven ningún caso de feminicidio.
+
+La @fig-localizacion dibuja la distribución de cada variable de la tabla con sus medidas encima. Cuando la media
+queda lejos de la mediana, la distribución tiene una cola larga hacia ese lado. En los streams la media (20 millones)
+está muy a la derecha de la mediana (6 millones), porque unos pocos éxitos la jalan. En la violencia familiar, sexual,
+física y el feminicidio la media también queda a la derecha, pero cerca, y la media recortada al 10 % cae entre las
+dos. En el acceso a internet y la impunidad la media queda a la izquierda, porque la mayoría de los estados están
+arriba y unos pocos muy abajo. La violencia familiar se reparte de manera bastante pareja entre 0 y 800 carpetas por
+100 mil mujeres, y Colima queda aparte, arriba de 1,000 desde 2020. En la física, la primera barra la forman Tlaxcala,
+Yucatán, Chiapas, Campeche y Nayarit, con menos de 15 víctimas mujeres por 100 mil en varios años, porque registran
+poco.
+
+![Distribución de cada variable de la @tbl-localizacion con su media, mediana, media recortada al 10 %, la franja entre Q1 y Q3 y el P90. Los streams van en escala logarítmica.](img/descriptiva_localizacion.png){#fig-localizacion}
 
 ## Variabilidad y forma
 
@@ -36,19 +48,19 @@ según México Evalúa, varios estados no resuelven ningún caso de feminicidio.
 | Streams por canción y mes | 99.8 M | 3.5 × 10¹³ | 5.9 M | 5.0 M | 2.0 M | 1.30 | 3.77 | 23.87 | 1.66 | 1.60 |
 | Tasa familiar y de género | 1,158.5 | 57,134 | 239.0 | 380.9 | 187.8 | 0.65 | 0.51 | 0.05 | 1.05 | 0.85 |
 | Tasa sexual | 285.6 | 3,314 | 57.6 | 74.2 | 35.2 | 0.61 | 0.99 | 0.89 | 1.17 | 1.05 |
-| Tasa de víctimas mujeres de lesiones | 376.7 | 4,463 | 66.8 | 84.5 | 43.4 | 0.73 | 0.99 | 1.58 | 1.08 | 1.07 |
+| Tasa de víctimas mujeres de lesiones | 374.7 | 4,282 | 65.4 | 79.8 | 40.8 | 0.68 | 1.04 | 1.75 | 1.11 | 1.11 |
 | Tasa de feminicidio | 5.99 | 0.82 | 0.91 | 0.95 | 0.48 | 0.71 | 1.68 | 4.86 | 1.12 | 1.29 |
 | Usuarios de internet (%) | 64.4 | 183.3 | 13.5 | 20.8 | 9.7 | 0.19 | −0.65 | −0.34 | 0.96 | 0.88 |
 | Pobreza (%) | 64.7 | 224.6 | 15.0 | 23.2 | 11.7 | 0.38 | 0.44 | −0.58 | 1.03 | 0.87 |
 : Variabilidad y forma. Los streams por mes cuentan solo los meses en el chart. La curtosis está en exceso, con 0 en una normal. La última columna compara la DE con la que tendría una normal con el mismo IQR: arriba de 1 indica colas pesadas o atípicos. {#tbl-variabilidad}
 
-En la @tbl-variabilidad, la media frente a la mediana muestra el sesgo. En los streams la media es 1.7 veces la mediana por mes y 3.5 veces
-por año, con asimetría cercana a 4: la distribución tiene una cola larga a la derecha formada por los grandes éxitos
-(@fig-streams). Las tasas de violencia están mucho más cerca de la simetría, con razones de 1.05 a 1.17; en el
-feminicidio la cola la forman unos pocos estados con tasas de 4 a 6 por 100 mil.
+En la @tbl-variabilidad, la media frente a la mediana muestra el sesgo. En los streams la media es 1.7 veces la
+mediana por mes y 3.5 veces por año, con asimetría cercana a 4, así que la distribución tiene una cola larga a la derecha
+formada por los grandes éxitos (@fig-streams). Las tasas de violencia están mucho más cerca de la simetría, con
+razones de 1.05 a 1.17; en el feminicidio la cola la forman unos pocos estados con tasas de 4 a 6 por 100 mil.
 
 La desviación estándar frente al IQR muestra los atípicos. En los streams la desviación es 1.6 veces por mes y 2.3
-veces por año la que tendría una normal con el mismo IQR, y la curtosis pasa de 20: hay valores extremos, que son los
+veces por año la que tendría una normal con el mismo IQR, y la curtosis pasa de 20. Esos valores extremos son los
 estrenos y los picos de un éxito. En el feminicidio la razón es 1.3, porque algunos estados se separan del resto. En
 las tasas familiar y sexual es cercana o menor a 1, así que su dispersión es amplia pero pareja.
 
@@ -57,20 +69,24 @@ La violencia registrada es más desigual entre estados que las condiciones socio
 
 ![Distribución de los streams anuales por canción (escala logarítmica, porque abarcan cinco órdenes de magnitud).](img/descriptiva_hist_streams.png){#fig-streams}
 
+Cada año suenan en el chart entre 575 y 901 canciones distintas (@fig-canciones-anio). El máximo es 2015, y desde
+2016 el número se mantiene entre 575 y 705.
+
+![Número de canciones distintas con streams en cada año.](img/descriptiva_canciones_por_anio.png){#fig-canciones-anio}
+
 ### Por qué los streams se comparan en escala logarítmica {#escala-log}
 
 Usamos escala logarítmica en los streams, y no en las tasas de violencia, por dos razones. La primera viene de los
-datos: los streams anuales por canción abarcan cinco órdenes de magnitud, llegan a cerca de 403 millones y tienen
+datos. Los streams anuales por canción abarcan cinco órdenes de magnitud, llegan a cerca de 403 millones y tienen
 asimetría cercana a 4, así que en escala lineal casi todas las canciones quedarían en la primera barra del histograma
-(@fig-streams). La segunda viene del fenómeno: la popularidad musical crece por ventaja acumulada, porque lo que ya se
+(@fig-streams). La segunda viene del fenómeno. La popularidad musical crece por ventaja acumulada, porque lo que ya se
 escucha se recomienda y se vuelve a escuchar. En un experimento con 14,341 participantes y canciones desconocidas,
 mostrar cuántas veces se había descargado cada canción aumentó la desigualdad y la imprevisibilidad del éxito
-[[1]](#referencias), y en el entretenimiento pequeñas diferencias entre artistas se traducen en diferencias enormes de
-audiencia e ingresos [[2]](#referencias). Un crecimiento multiplicativo se vuelve aditivo en logaritmos, y por eso es
+[[1]](#referencias). Un crecimiento multiplicativo se vuelve aditivo en logaritmos, y por eso es
 la escala en que se comparan bien canciones y géneros.
 
 El logaritmo tiene tres cuidados. No existe para el cero, y por eso solo describimos los meses en que la canción
-estuvo en el chart. En esa escala una diferencia es una razón: pasar de 1 a 10 millones cuenta igual que pasar de 10
+estuvo en el chart. En esa escala una diferencia es una razón, y pasar de 1 a 10 millones cuenta igual que pasar de 10
 a 100 millones. Y el promedio de los logaritmos corresponde a la media geométrica, menor que la media aritmética; por
 eso usamos la escala logarítmica solo para describir y comparar, y las proporciones de P1 y P3 se calculan con los
 streams reales.
@@ -80,15 +96,20 @@ streams reales.
 ### Por año {#por-anio}
 
 Entre 2015 y 2023 la mediana estatal de violencia familiar se triplicó, de 152 a 460 carpetas por 100 mil mujeres, y
-la sexual se multiplicó por 2.6, de 46.5 a 123 (@fig-tasas-anio, @fig-series). El año explica el 24 % de la
-variación de la tasa sexual (η² = 0.24; ω² = 0.21, que corrige el sesgo de η²), contra el 12 % en la familiar y el 9 %
-en el feminicidio, así que la sexual es la que más cambió en el tiempo. La violencia física contra mujeres, medida con
-las víctimas de lesiones, casi no cambia: su mediana va de 79 a 94 y η² = 0.01. El feminicidio sube de 0.50 en 2015 a
-1.35 en 2019 y baja a 0.93 en 2025, pero su valor de 2015 está subestimado por los estados que todavía no registraban
-el delito ([calidad del SESNSP](calidad/f01_sesnsp.qmd)). En todos los tipos, 2024 y 2025 quedan por debajo de 2023,
-lo que puede ser una baja real o meses recientes que el SESNSP aún actualiza.
+la sexual se multiplicó por 2.6, de 46.5 a 123 (@fig-tasas-anio, @fig-series). El año explica el 24 % de la variación
+de la tasa sexual (η² = 0.24; ω² = 0.21, que corrige el sesgo de η²), contra el 12 % en la familiar y el 9 % en el
+feminicidio, así que en la sexual el año pesa más frente a las diferencias entre estados, aunque la familiar creció
+más. La violencia física contra mujeres, medida con las víctimas de lesiones, casi no cambia. Su mediana se mueve
+entre 81 y 98 sin tendencia clara y η² = 0.01. No cuenta a Aguascalientes ni a la Ciudad de México de 2015 a 2017, que
+no identificaron el sexo de las víctimas. El feminicidio sube de 0.50 en 2015 a 1.35 en 2019, llega a su punto más
+alto en 2020, cerca de 1.5, y baja a 0.93 en 2025, pero su valor de 2015 está subestimado por los estados que todavía
+no registraban el delito ([calidad del SESNSP](calidad/f01_sesnsp.qmd)). En la familiar y la sexual, las medianas de
+2024 y 2025 quedan por debajo de la de 2023, lo que puede ser una baja real o meses recientes que el SESNSP aún
+actualiza. El feminicidio no sigue ese patrón, porque su mediana sube en 2024 antes de bajar en 2025, y el total
+nacional de víctimas mujeres de lesiones llega a su máximo en 2025, sobre todo por un cambio de registro
+([H3](hallazgos.qmd)).
 
-![Tasa por entidad para cada año. Cada caja resume a las 32 entidades.](img/descriptiva_box_tasas_anio.png){#fig-tasas-anio}
+![Tasa por entidad para cada año. Cada caja resume a las 32 entidades. La física usa solo víctimas mujeres.](img/descriptiva_box_tasas_anio.png){#fig-tasas-anio}
 
 ![Carpetas mensuales a nivel nacional por tipo; cada tipo tiene su propio eje porque sus escalas difieren en tres órdenes de magnitud.](img/descriptiva_series_violencia.png){#fig-series}
 
@@ -96,39 +117,51 @@ lo que puede ser una baja real o meses recientes que el SESNSP aún actualiza.
 
 En 2025 la mediana de violencia familiar va de 165.5 en el sur a 652.3 en el norte, cuatro veces más, con el centro
 (449.1) y el centro norte (407.7) en medio. Aun así, la región explica a lo más el 22 % de las diferencias entre
-estados, y cerca del 13 % al corregir el sesgo (ω²), que con 32 estados y 4 regiones es grande. En la violencia
-sexual y la física ω² es 0.02, y en el feminicidio es negativo: la región no explica nada. Dentro de cada región los
-estados difieren mucho más que entre regiones (@fig-region).
+estados, y cerca del 13 % al corregir el sesgo (ω²), que con 32 estados y 4 regiones es grande. En la violencia sexual
+ω² es 0.02 y en la física 0.05, y en el feminicidio es negativo, así que ahí la región no explica casi nada. Dentro de cada región
+los estados difieren mucho más que entre regiones (@fig-region).
 
 El mapa (@fig-mapa) y la mezcla de tipos por estado (@fig-tipos) muestran dos patrones de registro entre los valores
 más bajos. Michoacán, con 67 carpetas de violencia familiar por 100 mil mujeres, registra como lesiones lo que otros
-estados registran como violencia familiar: su tasa de víctimas mujeres de lesiones es de unas 165, casi el doble de
+estados registran como violencia familiar, y su tasa de víctimas mujeres de lesiones es de unas 165, casi el doble de
 la mediana estatal de unas 92. Tlaxcala (7), Yucatán (23) y Chiapas (26) registran poco en todos los tipos. Las
 diferencias entre estados mezclan violencia real con las prácticas de registro de cada fiscalía.
 
 ![Tasa de cada tipo por región, ordenada por mediana. La física usa solo víctimas mujeres.](img/descriptiva_tasas_region.png){#fig-region}
 
-![Tasa por entidad en 2025. Se usan tasas y no conteos: un mapa de conteos mostraría dónde vive más gente.](img/descriptiva_mapa_tasas.png){#fig-mapa}
+![Tasa por entidad en 2025. Usamos tasas porque un mapa de conteos mostraría dónde vive más gente.](img/descriptiva_mapa_tasas.png){#fig-mapa}
 
 ### Por macrogénero
 
-Los streams anuales por canción, en escala logarítmica, difieren poco entre géneros: el macrogénero explica el 8.8 %
+Los streams anuales por canción, en escala logarítmica, difieren poco entre géneros, porque el macrogénero explica el 8.8 %
 de la variación (η² = 0.088). Aun así, la diferencia típica es grande, porque la mediana de una canción de regional
 mexicano o de urbano latino ronda los 10 millones de streams al año, contra 2 millones en el pop.
+
+### Entre dos variables numéricas
+
+La @fig-dispersion cruza la tasa de violencia familiar con la sexual, con un punto por estado y año. Las dos suben
+juntas (ρ de Spearman = 0.83), así que un estado que registra mucha violencia familiar suele registrar también mucha
+violencia sexual. Destacan dos grupos. Colima registra más de 1,000 carpetas de violencia familiar desde 2020, con
+una tasa sexual de 150 a 190, y Quintana Roo, Baja California y Baja California Sur pasan de 240
+carpetas de violencia sexual entre 2021 y 2025. La relación entre todas las variables numéricas está en el mapa de
+calor de la [reducción de dimensionalidad](preparacion.qmd#fig-correlacion).
+
+![Tasa de violencia familiar contra tasa de violencia sexual, un punto por estado y año, con transparencia para ver dónde se acumulan.](img/descriptiva_dispersion_familiar_sexual.png){#fig-dispersion}
 
 ## Variables categóricas
 
 Medimos la heterogeneidad con la entropía normalizada y con las categorías efectivas, que son cuántas categorías
 igual de frecuentes darían la misma entropía:
 
-- Tipo de violencia de la LGAMVLV, sobre carpetas: 4 tipos; la familiar y de género reúne el 51 %; entropía de 0.72,
-  equivalente a 2.7 tipos repartidos por igual.
-- Subtipo de delito, sobre carpetas: 55 subtipos; el más frecuente, violencia familiar, tiene el 11 %; entropía de
-  0.78 y 22.6 categorías efectivas.
-- Macrogénero, sin contar a los artistas sin género: 8 géneros; por streams domina el regional mexicano con el 40 %
+- Tipo de violencia de la LGAMVLV, sobre carpetas. Son 4 tipos y la familiar y de género reúne el 51 %. La entropía
+  es de 0.72, equivalente a 2.7 tipos repartidos por igual.
+- Subtipo de delito, sobre carpetas. Son 55 subtipos y el más frecuente, violencia familiar, tiene el 11 %, con
+  entropía de 0.78 y 22.6 categorías efectivas. Su concentración se ve en el
+  [diagrama de Pareto](eda_concentracion.qmd#fig-pareto).
+- Macrogénero, sin contar a los artistas sin género. Son 8 géneros. Por streams domina el regional mexicano con el 40 %
   (entropía de 0.72, 4.5 efectivos) y por canciones el urbano latino con el 25 % (0.88, 6.3 efectivos).
-- País del artista, sobre las canciones con streams en la ventana 2015–2025: 41 países; la categoría más frecuente
-  es "sin dato", con el 28 %; entropía de 0.61 y 9.7 efectivos. Sobre el catálogo completo de 5,177 canciones, las
+- País del artista, sobre las canciones con streams en la ventana 2015–2025. Son 41 países y la categoría más
+  frecuente es "sin dato", con el 28 %, entropía de 0.61 y 9.7 efectivos. Sobre el catálogo completo de 5,177 canciones, las
   que no tienen país son 1,527.
 
 El urbano latino tiene más canciones, pero el regional mexicano suma más streams porque domina los años recientes,
@@ -148,5 +181,6 @@ Tlaxcala la física domina porque todos los tipos se registran poco.
 ## Referencias {#referencias}
 
 1. Salganik, M. J., Dodds, P. S. y Watts, D. J. (2006). Experimental study of inequality and unpredictability in an
-   artificial cultural market. *Science*, *311*(5762), 854–856. <https://doi.org/10.1126/science.1121066>
-2. Rosen, S. (1981). The economics of superstars. *The American Economic Review*, *71*(5), 845–858.
+   artificial cultural market. *Science*, *311*(5762), 854–856. <https://doi.org/10.1126/science.1121066>. Texto
+   completo de libre acceso en el sitio de P. S. Dodds:
+   <https://pdodds.w3.uvm.edu/research/papers/years/2006/salganik2006a.pdf>

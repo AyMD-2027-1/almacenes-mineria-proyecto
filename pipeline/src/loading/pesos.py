@@ -27,7 +27,6 @@ import polars as pl
 sys.path.append(str(Path(__file__).resolve().parent.parent.parent))
 
 from config.parametros import (  # noqa: E402
-    ARTISTAS_POR_ANIO,
     ENTIDADES_MINIMAS,
     TABLAS_TRENDS_ARTISTA,
     TRENDS_EXCLUIDOS,
@@ -61,11 +60,10 @@ def usuarios_internet() -> pl.DataFrame:
 
 
 def consumo_artista_anio() -> pl.DataFrame:
-    """Suma los streams nacionales de cada artista por año y marca a los más escuchados.
+    """Suma los streams nacionales de cada artista por año.
 
     Returns:
-        pl.DataFrame: columnas `artista`, `macrogenero`, `anio`, `streams` y
-            `es_top` (bool, entre los `ARTISTAS_POR_ANIO` con más streams del año).
+        pl.DataFrame: columnas `artista`, `macrogenero`, `anio` y `streams`.
     """
     canciones = pl.read_parquet(RUTA_LIMPIO_CANCIONES).select("track_id", "artista", "macrogenero")
     return (
@@ -73,9 +71,6 @@ def consumo_artista_anio() -> pl.DataFrame:
         .join(canciones, on="track_id")
         .group_by("artista", "macrogenero", pl.col("fecha").dt.year().cast(pl.Int64).alias("anio"))
         .agg(pl.col("streams").sum())
-        .with_columns(
-            (pl.col("streams").rank("ordinal", descending=True).over("anio") <= ARTISTAS_POR_ANIO).alias("es_top")
-        )
     )
 
 
@@ -134,8 +129,7 @@ def calcular_pesos() -> pl.DataFrame:
 
     candidatos = artistas.join(usuarios, on="anio")
     nivel_artista = (
-        candidatos.filter(pl.col("es_top"))
-        .join(por_artista, on=["artista", "anio", "cve_ent"])
+        candidatos.join(por_artista, on=["artista", "anio", "cve_ent"])
         .with_columns(pl.lit("artista_anio").alias("origen_peso"))
     )
     nivel_genero = candidatos.join(por_genero, on=["macrogenero", "anio", "cve_ent"]).with_columns(

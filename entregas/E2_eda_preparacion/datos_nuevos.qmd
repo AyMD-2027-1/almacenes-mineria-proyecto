@@ -10,24 +10,29 @@ tablas nuevas, de modo que las tablas de E1 siguen intactas.
 
 En E1 cargamos el historial de las 300 canciones con más streams acumulados en el chart semanal de México. Al
 compararlas con el Top 200 diario de Kaggle, que trae todas las canciones de cada día entre 2017 y 2021, vimos que
-explicaban muy poco del consumo real: en 2017 eran 19 de las 1,041 canciones del Top 200 y sumaban el 5.7 % de los
+explicaban muy poco del consumo real. En 2017 eran 19 de las 1,041 canciones del Top 200 y sumaban el 5.7 % de los
 streams, y en 2021 eran 63 de 905 y sumaban el 26.4 %. La muestra además se cargaba hacia los años recientes, con 15
 canciones en 2015 y 246 en 2025, así que cualquier medida de los primeros años dependía de un puñado de canciones.
 
-Los streams de Kworb en sí son confiables: para las mismas canciones coinciden con los de Kaggle, con una razón entre
-0.98 y 1.12 desde 2018. El problema era cuántas canciones teníamos, no cómo estaban medidas, así que descargamos el
+Los streams de Kworb en sí son confiables, porque para las mismas canciones coinciden con los de Kaggle, con una razón
+entre 0.98 y 1.12 desde 2018. El problema era cuántas canciones teníamos, así que descargamos el
 Top 200 semanal completo, algo que E1 ya había dejado planeado para esta etapa. Con el catálogo completo, cada año
-tiene entre 884 y 1,276 canciones, y la cobertura frente a Kaggle sube a 81.1 % en 2017, 84.4 % en 2018, 87.9 % en
-2019, 90.8 % en 2020 y 89.2 % en 2021. Lo que falta son canciones que estuvieron en el Top 200 diario pero nunca en el
-semanal.
+tiene entre 575 y 901 canciones con streams, y la cobertura frente a Kaggle sube a 81.1 % en 2017, 84.4 % en 2018,
+87.9 % en 2019, 90.8 % en 2020 y 89.2 % en 2021 (@fig-cobertura-kworb). Lo que falta son canciones que estuvieron en
+el Top 200 diario pero nunca en el semanal. Por eso la cobertura en canciones es menor que en streams, porque las que
+faltan son las de menos consumo.
+
+![Parte de los streams y de las canciones del Top 200 diario de Kaggle que también están en el catálogo completo de
+Kworb, 2017–2021, que son los años en que Kaggle publica streams.](img/cobertura_kworb.png){#fig-cobertura-kworb}
 
 ## Tablas nuevas de staging {#tablas-nuevas}
 
-En E2 agregamos ocho tablas a `misoginia_staging`. Como se puede ver en la @fig-bq-staging, conviven con las de
-E1: las de E1 se crearon el 10 de octubre y las de E2 el 15 y 16 de noviembre. Debajo de cada tabla va su vista
+En E2 agregamos nueve tablas a `misoginia_staging`. Como se puede ver en la @fig-bq-staging, conviven con las de
+E1. Las de E1 se crearon el 10 de octubre, ocho de E2 el 15 y 16 de noviembre y la novena,
+`stg_trends_artista_anio_ampliado`, el 17 de diciembre. Debajo de cada tabla va su vista
 previa en BigQuery, con el total de filas en la esquina inferior derecha.
 
-![Las 24 tablas de `misoginia_staging` en BigQuery; las ocho de E2 tienen fecha de creación de noviembre.](img/bq_staging_tablas_24.png){#fig-bq-staging width=90%}
+![Las 25 tablas de `misoginia_staging` en BigQuery; las de E2 tienen fecha de creación de noviembre y diciembre.](img/bq_staging_tablas_25.png){#fig-bq-staging width=90%}
 
 `stg_kworb_catalogo_completo` (5,177 filas) es el catálogo de todas las canciones que han estado en el Top 200
 semanal de México. La obtuvimos de la lista `mx_weekly_totals` de Kworb con `src/ingestion/collection/kworb.py`, y
@@ -56,7 +61,7 @@ propios. Descargamos de Google Trends el interés por estado de un tema por macr
 ![Vista previa de `stg_trends_macrogenero_anio` en BigQuery.](img/bq_stg_trends_macrogenero_anio_vista.png){#fig-bq-stg-trends-macrogenero-anio width=90%}
 
 `stg_trends_artista_anio` (11,840 filas) es la base principal del reparto por estado que definió E1. Descargamos el
-tema de cada artista del top 50 de cada año, calculado con las 300 canciones de E1: 109 artistas y 370 descargas, de
+tema de cada artista del top 50 de cada año, calculado con las 300 canciones de E1, que son 109 artistas y 370 descargas, de
 las que 356 tienen valor en al menos 28 estados.
 
 ![Vista previa de `stg_trends_artista_anio` en BigQuery.](img/bq_stg_trends_artista_anio_vista.png){#fig-bq-stg-trends-artista-anio width=90%}
@@ -67,6 +72,21 @@ corregimos cuatro que eran otra cosa; 273 de las 293 descargas tienen valor en a
 y Los Legendarios no se usan, porque su nombre es una palabra común y la búsqueda mide otra cosa.
 
 ![Vista previa de `stg_trends_artista_anio_completo` en BigQuery.](img/bq_stg_trends_artista_anio_completo_vista.png){#fig-bq-stg-trends-artista-anio-completo width=90%}
+
+Con esas dos tablas, en 2015–2021 solo entre 64 y 71 % de los streams de cada año usaba el Trends del propio artista,
+contra 84–86 % en 2023–2025, así que el reparto de los primeros años dependía más del género. Por eso
+`stg_trends_artista_anio_ampliado` (19,680 filas) agrega, para cada año, a los artistas que siguen en orden de streams
+hasta que el 90 % de los streams del año tenga Trends propio (`cobertura_trends` en `config.yaml`). Son 615 artista-año de
+391 artistas, de los que 247 no estaban en las tablas anteriores. `trends_faltantes.py` arma la lista, y revisamos a
+mano el tema de cada artista nuevo; las correcciones quedan en `trends_temas_revisados.json`. Dieciocho artistas no
+tienen un tema de artista en Trends y su nombre es ambiguo (como LP o Passenger), así que no se buscaron y su peso sale
+del género. De las 615 descargas, 503 tienen valor en al menos 28 estados; las otras 112 usan el género, así que
+ningún año llega del todo al 90 %. No bajamos otra tanda porque, al comparar con el reparto anterior, el orden de los
+estados por proporción misógina casi no cambió (Spearman entre 0.90 y 0.99 según el año) y la proporción de cada
+estado se movió en promedio menos de 2 puntos. Sumar más artistas, que tienen todavía menos streams, la movería aún
+menos.
+
+![Vista previa de `stg_trends_artista_anio_ampliado` en BigQuery; la tabla tiene 19,680 filas.](img/bq_stg_trends_artista_anio_ampliado_vista.png){#fig-bq-stg-trends-artista-anio-ampliado width=90%}
 
 `stg_endireh_2021_prevalencias` (3,960 filas) aporta las prevalencias oficiales por tipo de violencia que compara P4.
 Pasamos a formato largo el cuadro 21.2 de los tabulados de INEGI, sin cambiar ningún valor
@@ -82,21 +102,28 @@ Pasamos a formato largo el cuadro 21.2 de los tabulados de INEGI, sin cambiar ni
 
 ### Cómo se relacionan con las tablas de E1
 
-Las tablas de E2 no reemplazan a las de E1: staging guarda cada carga tal como llegó, para que E1 se pueda reproducir
+Las tablas de E2 conviven con las de E1, porque staging guarda cada carga tal como llegó, para que E1 se pueda reproducir
 y se sepa de dónde viene cada dato. La unión se hace en el pipeline, que lee las tablas que lista `config.yaml`, y
-el sufijo `_completo` no significa lo mismo en todas las fuentes. En Kworb, la tabla de E2 contiene a la de E1: tiene
+el sufijo `_completo` no significa lo mismo en todas las fuentes. En Kworb, la tabla de E2 contiene a la de E1, con
 las mismas 300 canciones, sus 41,755 semanas en común traen valores idénticos y solo cambian los totales acumulados,
 porque la descarga es más reciente; el pipeline usa solo la de E2. En MusicBrainz y en Google Trends por artista, las
-dos tablas se complementan: no comparten ningún artista ni artista-año, y el pipeline las une en
+dos tablas se complementan, porque no comparten ningún artista ni artista-año, y el pipeline las une en
 `src/ingestion/generos.py` (112 y 1,120 artistas, que cubren a los 1,232 del catálogo) y en `src/loading/pesos.py`
 (370 y 293 descargas). Los scripts de recopilación están en `pipeline/src/ingestion/collection/`, separados de los
 módulos que corren en cada ejecución.
 
 ## Qué cambió en el reparto por estado
 
-Con los usuarios de internet de cada año, y no los de 2024 para toda la década, los pesos de los primeros años
-cambian bastante: en 2015 el de Chiapas baja cerca de 27 % y el de la Ciudad de México sube cerca de 37 %, porque el
-acceso a internet creció mucho más rápido en el sur. Con el catálogo completo, el 75 % de los streams se reparte con
-el interés del propio artista, el 15 % con el de su género y el 9.5 % solo con los usuarios de internet. El reparto
-por artista cubre a los 50 más escuchados de cada año; el resto son artistas con menos streams, a los que E1 ya
-asignaba el género como respaldo.
+Con los usuarios de internet de cada año, en lugar de los de 2024 para toda la década, los pesos de los
+primeros años cambian bastante. En 2015 el de Chiapas baja cerca de 27 % y el de la Ciudad de México sube cerca de 37 %, porque el
+acceso a internet creció mucho más rápido en el sur. Con el catálogo completo, el 88 % de los streams se reparte con
+el interés del propio artista, el 6.6 % con el de su género y el 5.6 % solo con los usuarios de internet. Cada año
+queda entre 81 y 90 % con el Trends del artista (@tbl-cobertura-trends); el resto son artistas con menos streams, a los
+que E1 ya asignaba el género como respaldo.
+
+| Año | 2015 | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Antes de la tercera tabla | 66.5 | 65.8 | 63.9 | 70.4 | 65.6 | 71.3 | 69.1 | 75.4 | 84.1 | 85.7 | 86.4 |
+| Con la tercera tabla | 85.8 | 87.4 | 85.6 | 84.1 | 80.9 | 86.3 | 86.8 | 88.5 | 89.3 | 89.9 | 88.6 |
+
+: Porcentaje de los streams de cada año repartido con el Trends del propio artista {#tbl-cobertura-trends}

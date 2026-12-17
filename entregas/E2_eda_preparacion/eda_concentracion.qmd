@@ -12,42 +12,51 @@ violencia con el tamaño de la población. Este Gini mide la concentración de u
 Gini *impurity* de los árboles de decisión.
 
 La entropía la normalizamos entre el logaritmo del número de categorías, porque crece con él, y no agrupamos
-categorías raras en "otros". En el macrogénero dejamos fuera a los artistas sin género y reportamos qué parte de los
-streams sí lo tiene. Las series completas por año están en `concentracion_gini.parquet` y
-`concentracion_entropia.parquet`.
+categorías por ser raras. La categoría "otro" del macrogénero reúne a los artistas cuyas etiquetas no coinciden con
+ninguna regla. En el macrogénero dejamos fuera a los artistas sin género y reportamos qué parte de los streams sí lo
+tiene. Las series completas por año están en `concentracion_gini.parquet` y `concentracion_entropia.parquet`.
 
-## Gini y curva de Lorenz
+## Gini, curva de Lorenz y Pareto
 
 ![Curvas de Lorenz: streams entre canciones (2019 y 2025) y feminicidio entre entidades en conteo y en tasa (2025). Cuanto más se aleja la curva de la diagonal, más concentrado.](img/concentracion_lorenz.png){#fig-lorenz}
 
 ![Gini por año de cada variable.](img/concentracion_gini_anio.png){#fig-gini-anio}
 
-En la música, la concentración entre canciones es alta y estable: el Gini queda entre 0.59 y 0.66 desde 2016, y en
+En la música, la concentración entre canciones es alta y estable. El Gini queda entre 0.59 y 0.66 desde 2016, y en
 cada año el 10 % de las canciones reúne entre el 37 y el 47 % de los streams (@fig-lorenz). Entre artistas la
 concentración es mayor y crece en los últimos años, de 0.66 en 2019 a 0.80 en 2025 (@fig-gini-anio), porque cada vez
 menos artistas reúnen los streams. Los valores altos de 2015, 0.74 entre canciones y 0.78 entre artistas, se deben a
 que ese año el chart tiene más canciones con pocas semanas, de muchos artistas pequeños. Para P1, esto significa que
 la proporción misógina del consumo depende cada vez más de lo que canten unos pocos artistas.
 
-En la violencia, el feminicidio está más concentrado en conteo que en tasa, con 0.40 frente a 0.33 en 2025: parte de
-la concentración se debe a que los estados grandes tienen más casos, no más riesgo, y por eso P2 usa tasas. En tasa,
+En la violencia, el feminicidio está más concentrado en conteo que en tasa, con 0.40 frente a 0.33 en 2025. Parte de
+la concentración viene de que los estados grandes tienen más población y por eso más casos, y por eso P2 usa
+tasas. En tasa,
 su Gini baja de 0.54 en 2015 a 0.28 en 2019, pero en 2015 varios estados aparecían con cero porque todavía no
 registraban el delito, lo que infla la desigualdad de ese año; la [Parte B](preparacion.qmd#verificacion) lo corrige.
-La tasa de violencia familiar está poco concentrada: su Gini baja de 0.45 en 2015 a 0.34 en 2019 y se mantiene ahí
-hasta 2025.
+La tasa de violencia familiar está poco concentrada. Su Gini baja de 0.45 en 2015 a 0.34 en 2019, llega a cerca de
+0.28 en 2023 y vuelve a 0.34 en 2025.
+
+Entre los subtipos de delito, la concentración se ve en un diagrama de Pareto (@fig-pareto). La violencia familiar es
+el subtipo más frecuente, con el 11.1 % de las carpetas, seguida de otros robos (9.7 %) y otros delitos del fuero común
+(9.6 %). Trece de los 55 subtipos reúnen el 80 % de las carpetas. De los subtipos de violencia de género, solo la
+violencia familiar, las lesiones dolosas (7.9 %) y el abuso sexual (1.3 %) están entre los 20 más frecuentes. El
+feminicidio y los demás delitos sexuales tienen poco volumen y quedan fuera de esa lista.
+
+![Los 20 subtipos de delito con más carpetas del SESNSP en 2015–2025. A la izquierda, el porcentaje de las carpetas que es de cada subtipo; a la derecha, cuánto suman ese subtipo y todos los de arriba, con la línea punteada en el 80 %. Los de violencia de género llevan el color y la trama de su tipo.](img/concentracion_pareto_subtipos.png){#fig-pareto}
 
 ## Entropía normalizada {#entropia}
 
 ![Entropía normalizada por año del macrogénero y del tipo de violencia.](img/concentracion_entropia_anio.png){#fig-entropia}
 
 La entropía del macrogénero baja de 0.90 en 2016, cuando el consumo se repartía entre muchos géneros, a 0.69 en 2020
-y 0.47 en 2025, cuando el regional mexicano llegó al 71 % de los streams con género (@fig-entropia). En medio hubo otra
-ola: el urbano latino llegó al 54 % en 2020 y después cedió su lugar. El consumo se volvió mucho menos diverso, lo que
-importa para P1 y P3. Hay una precaución: la parte de los streams con género baja de 85 % en los primeros años a 54 %
+y 0.47 en 2025, cuando el regional mexicano llegó al 71 % de los streams con género (@fig-entropia). En medio, el urbano
+latino llegó al 54 % en 2020 y después cedió su lugar. El consumo se volvió mucho menos diverso, lo que
+importa para P1 y P3. Esto hay que leerlo con cuidado. La parte de los streams con género baja de 85 % en los primeros años a 54 %
 en 2025, porque muchos artistas recientes de regional mexicano no tienen etiquetas en MusicBrainz, así que el peso
 real de ese género en 2025 probablemente es todavía mayor.
 
-La mezcla de tipos de violencia casi no cambia, de 0.69 en 2015 a 0.72 desde 2022, aunque el volumen se duplicó: los
+La mezcla de tipos de violencia casi no cambia, de 0.69 en 2015 a 0.72 desde 2022, aunque el volumen se duplicó, porque los
 tipos crecen juntos, y para P4 eso permite usar una sola distribución oficial. Entre estados sí hay diferencias. En
 2025 la entropía va de unos 0.57 en Morelos, Nuevo León y la Ciudad de México, donde la violencia familiar es más del
 70 % de las carpetas, a unos 0.82 en Campeche y Yucatán y 0.86 en Tlaxcala, donde ningún tipo pasa del 44 %.

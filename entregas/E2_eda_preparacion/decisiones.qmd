@@ -10,110 +10,130 @@ palabras marcadas con asterisco (\*) se explican en el glosario al final.
 
 ## Ampliamos la lista de canciones
 
-Al principio teníamos el historial de pocas canciones, las más escuchadas de todos los tiempos en Spotify México, y
-al compararlas con la lista diaria completa de las 200 más escuchadas vimos que eran una parte pequeña y poco
+Al principio teníamos el historial de pocas canciones, las más escuchadas de todos los tiempos en Spotify México, y al
+compararlas con la lista diaria completa de las 200 más escuchadas vimos que eran una parte pequeña y poco
 representativa de lo que se escucha ([detalle](datos_nuevos.qmd#ampliacion-kworb)). Por eso descargamos el historial
 de todas las canciones que han estado entre las 200 más escuchadas de alguna semana, que son 5,177, y con ellas
-cubrimos entre el 81 y el 91 % de lo que se escuchó cada año. Aun así faltan las canciones que nunca entraron a esa
-lista, porque ninguna fuente pública las publica.
+cubrimos entre el 81 y el 91 % de las reproducciones de la lista diaria de las 200 más escuchadas entre 2017 y 2021,
+los años en que podemos compararlas. Aun así faltan las canciones que nunca entraron a esa lista, porque ninguna
+fuente pública las publica.
 
 ## Solo usamos etiquetas de misoginia hechas por personas
 
-Un corpus de investigación llamado MiSonGyny tiene canciones revisadas a mano y marcadas como misóginas o no. De
-las 5,177 canciones de la lista, 382 están en él, y suman el 12 % de lo escuchado. Al resto lo dejamos sin
-etiqueta, en blanco, y no como "no misógina", porque marcar una canción sin revisarla sería inventar el dato. En la
-siguiente etapa del proyecto un modelo clasificará las demás y podremos medir qué tan bien acierta. Con las
-canciones que sí están revisadas ya se ve una diferencia clara: en el reguetón y la música urbana, 78 de cada 100
-canciones son misóginas, y en el regional mexicano, 18 de cada 100. Como en los últimos años la gente pasó a
-escuchar sobre todo regional mexicano, la proporción de misoginia de lo que se escucha puede cambiar aunque ninguna
-canción cambie, y por eso medimos cada género por separado.
+Una colección de letras para investigación, llamada MiSonGyny, tiene canciones revisadas a mano y marcadas como
+misóginas o no. De las 5,177 canciones de la lista, 382 están en ella, y suman el 12 % de lo escuchado. Al resto lo
+dejamos sin etiqueta, en blanco, porque marcar una canción sin revisarla sería inventar el
+dato. En la siguiente etapa del proyecto un programa aprenderá de las canciones revisadas para estimar la etiqueta de
+las demás, y podremos medir qué tan bien acierta. Entre las canciones revisadas ya se ve una diferencia. 105 de las
+134 de reguetón y música urbana tienen etiqueta misógina, y 15 de las 85 de regional mexicano. Son pocas canciones y
+no se eligieron al azar, así que no describen a todo el género. Como en los últimos años la gente pasó a escuchar
+sobre todo regional mexicano, la proporción de misoginia de lo que se escucha puede cambiar aunque ninguna canción
+cambie, y por eso medimos cada género por separado.
 
 ## Dejamos fuera los delitos que no son violencia de género
 
-El registro oficial de delitos del Secretariado Ejecutivo trae todos los delitos del país: robo, fraude,
-narcomenudeo y muchos más. El 79 % de sus filas no tiene relación con la violencia contra las mujeres, así que
-conservamos solo los delitos que la Ley General de Acceso de las Mujeres a una Vida Libre de Violencia permite
-clasificar: feminicidio, delitos sexuales, lesiones, violencia familiar y violencia de género. El homicidio se queda
-como punto de comparación. Los demás delitos no responden a ninguna de nuestras preguntas y siguen guardados en los
-datos originales.
+El registro oficial de delitos del Secretariado Ejecutivo trae todos los delitos del país: robo, fraude, narcomenudeo
+y muchos más. El 79 % de sus filas es de delitos que no analizamos, así que conservamos solo los que pudimos
+relacionar con los tipos de violencia de la Ley General de Acceso de las Mujeres a una Vida Libre de Violencias:
+feminicidio, delitos sexuales, lesiones, violencia familiar y violencia de género. Esa relación la hicimos nosotros,
+porque la ley no clasifica delitos. El homicidio se queda como punto de comparación. Los demás delitos siguen
+guardados en los datos originales. El riesgo es que entre ellos quede algún caso de violencia contra mujeres
+registrado con otro nombre, como las tentativas de feminicidio.
 
 ## En la violencia física contamos solo a las mujeres
 
-En las denuncias por lesiones, el 56 % de las víctimas son hombres. Si contáramos todas las denuncias, la violencia
-física parecería mucho más común de lo que es para las mujeres y se mezclaría con peleas entre hombres, así que
-contamos únicamente a las víctimas mujeres. Con esa corrección, la violencia física contra las mujeres resulta
-estable a lo largo de la década.
+En las carpetas de investigación\* por lesiones, el 56 % de las víctimas con sexo registrado son hombres. Si
+contáramos todas, la violencia física parecería mucho más común de lo que es para las mujeres, así que al compararla
+con la música contamos únicamente a las víctimas mujeres. Con esa corrección se mantiene entre 57 mil y 69 mil
+víctimas por año hasta 2024 y sube a unas 80 mil en 2025, casi todo porque el Estado de México empezó a registrar el
+sexo de víctimas que antes quedaban sin identificar. En la violencia familiar y la sexual el registro no dice el sexo
+de la víctima, así que ahí contamos carpetas y no mujeres.
 
 ## Un cero no siempre significa que no pasó nada
 
-Ocho estados aparecen con cero feminicidios durante uno o varios años al inicio del periodo; Baja California Sur,
-por ejemplo, hasta finales de 2019. No es que no hubiera feminicidios: todavía no clasificaban esos asesinatos con
-ese nombre. Dejar el cero haría creer que en esos estados no se mataba a mujeres por razones de género y que la
-desigualdad entre estados bajó mucho, cuando en realidad cambió la forma de registrar. Por eso cambiamos esos ceros
-por "dato desconocido" en 900 de casi 17,000 combinaciones de mes y estado. La comparación entre estados en
-2015–2018 queda más honesta, aunque esos años siguen siendo menos confiables que los recientes.
+Ocho estados aparecen con cero feminicidios durante uno o varios años al inicio del periodo; Baja California Sur, por
+ejemplo, hasta septiembre de 2019. Lo más probable es que en esos años los feminicidios\* se registraran con otro
+nombre. Dejar el cero haría creer que en esos estados no se mataba a mujeres por razones de género y que la desigualdad entre estados bajó mucho, cuando en realidad cambió la forma de registrar. Por eso
+cambiamos esos ceros por "dato desconocido" en 225 de las 4,224 combinaciones de mes y estado. Hicimos lo mismo con
+las lesiones en Aguascalientes y, de 2015 a 2017, en la Ciudad de México, donde se abrieron miles de carpetas sin anotar
+el sexo de las víctimas y por eso aparecían con cero mujeres lesionadas. La comparación entre estados en 2015–2018 queda más
+honesta, aunque esos años siguen siendo menos confiables que los recientes.
 
 ## Lo que no inventamos
 
 Hay datos que faltan y decidimos no rellenar, porque hacerlo sería inventar personas o hechos. El 11 % de las
 víctimas no tiene sexo registrado y el 10 % de las mujeres víctimas no tiene edad; no las repartimos, así que las
 cifras de mujeres y de niñas víctimas son un mínimo. En el registro de personas desaparecidas, el 70 % de las
-mujeres no tiene fecha o lugar, de modo que no se pueden contar por estado y mes y ese registro solo sirve como
+mujeres no tiene fecha o lugar, de modo que no se pueden contar por estado y mes y ese registro queda como
 apoyo. La encuesta nacional sobre violencia en los hogares (ENDIREH) solo existe para 2016 y 2021, y no estimamos
-los demás años. Tampoco borramos los registros repetidos del registro de personas desaparecidas: al proteger su
+los demás años. Tampoco borramos los registros repetidos del registro de personas desaparecidas, porque al proteger su
 identidad se quitaron los nombres, y dos personas distintas con la misma edad, estado y fecha se ven idénticas.
 
 ## Lo que sí completamos
 
 Algunos datos de contexto se miden cada dos años o una sola vez, y para tener un valor por año completamos los años
 que faltan. Para la pobreza, que CONEVAL mide en años pares, usamos el punto medio entre dos mediciones. Para el
-porcentaje de personas que usan internet, INEGI tiene datos de 2015 a 2025 salvo 2019, que calculamos a la mitad
-entre 2018 y 2020. La impunidad en feminicidio, que publica México Evalúa, solo existe para 2023; la repetimos en
-los demás años, y es la decisión más débil de todas, además de que nueve estados no tienen el dato. Estos
-indicadores cambian despacio, así que completar los años intermedios no altera las conclusiones, pero solo sirven
-para comparar estados entre sí y no para explicar cambios de un año a otro.
+porcentaje de personas que usan internet, INEGI tiene datos de 2015 a 2025 salvo 2019, que calculamos a la mitad entre
+2018 y 2020. La impunidad en feminicidio, que publica México Evalúa, solo existe para 2023; la repetimos en los demás
+años, y es la decisión más débil de todas, además de que nueve estados no tienen el dato. Suponemos que estos
+indicadores cambian despacio, y por eso los usamos solo para comparar estados entre sí y no para explicar cambios de
+un año a otro.
+
+## Lo que nunca llega a una carpeta
+
+Nuestros datos de violencia son carpetas de investigación, y la mayoría de los delitos no llega a tener una. La
+encuesta nacional de victimización del INEGI estima que en 2025 el 93.4 % de los delitos, de todo tipo, no se denunció
+o no tuvo carpeta ([ENVIPE
+2026](https://inegi.org.mx/contenidos/saladeprensa/boletines/2026/envipe/ENVIPE2026_RR.pdf)); es lo que se llama cifra
+negra\*. No la corregimos, porque no hay un dato por estado y mes para cada tipo de violencia. Por eso, cuando las
+carpetas suben, no podemos saber si hubo más violencia o si más mujeres denunciaron.
 
 ## Las diferencias entre estados no son solo violencia
 
-La tasa de denuncias por violencia familiar va de 7 por cada 100 mil mujeres en Tlaxcala a más de 1,000 en Colima.
-Michoacán registra como lesiones lo que otros estados registran como violencia familiar, y Tlaxcala, Yucatán y
-Chiapas registran muy poco en todos los tipos. No lo corregimos, porque no sabemos qué parte de la diferencia es real, pero lo señalamos y comparamos a
-cada estado también consigo mismo a lo largo del tiempo. Cuando digamos que un estado tiene más violencia que otro,
-habrá que aclarar que parte de la diferencia viene de cómo registra cada fiscalía.
+La tasa\* de carpetas por violencia familiar va de 7 por cada 100 mil mujeres en Tlaxcala a más de 1,000 en Colima.
+Michoacán registra como lesiones lo que otros estados registran como violencia familiar, y Tlaxcala, Yucatán y Chiapas
+registran muy poco en todos los tipos. No lo corregimos, porque no sabemos qué parte de la diferencia es real, pero lo
+señalamos y comparamos a cada estado también consigo mismo a lo largo del tiempo. Cuando digamos que un estado tiene
+más violencia que otro, habrá que aclarar que parte de la diferencia viene de cómo registra cada fiscalía.
 
 ## El consumo por estado es una estimación
 
-No existe un dato público de cuánta música se escucha en cada estado, así que lo estimamos: repartimos lo que se
+No existe un dato público de cuánta música se escucha en cada estado, así que lo estimamos. Repartimos lo que se
 escucha en todo el país según qué tanto se busca a cada artista en Google en cada estado y cuántas personas usan
-internet ahí. Tres cuartas partes del consumo se repartieron con las búsquedas del propio artista, y el resto con las de su
-género o con el número de usuarios de internet. Cuatro artistas cuyo nombre es una palabra común, como Mora, no se
-usaron, porque sus búsquedas medían otra cosa. Cualquier resultado por estado
-debe leerse como una aproximación.
+internet ahí. Casi nueve de cada diez reproducciones se repartieron con las búsquedas del propio artista, y el resto
+con las de su género o con el número de usuarios de internet. Algunos artistas cuyo nombre es una palabra común, como
+Mora, no se usaron, porque sus búsquedas medían otra cosa. Cualquier resultado por estado debe leerse como una aproximación.
 
 ## Conservamos los valores extremos
 
-Las canciones muy exitosas y los meses con muchas denuncias aparecen como valores atípicos\*. No los quitamos,
-porque son justamente lo que queremos estudiar. Para que unos pocos casos no dominen los cálculos, comparamos la
-música en escala logarítmica\* y la violencia en tasas por cada 100 mil mujeres.
+Las canciones muy exitosas y los meses con muchas carpetas aparecen como valores atípicos\*: 1,946 de los 32,041
+registros de una canción en un mes, por ejemplo. No los quitamos, porque son justamente lo que queremos estudiar. Para
+que unos pocos casos no dominen los cálculos, comparamos la música en escala logarítmica\* y la violencia en tasas por
+cada 100 mil mujeres.
 
 ## Quitamos variables repetidas y no tomamos muestras
 
-Revisamos si algunas variables decían lo mismo. Las cuatro cifras de población (total, mujeres, hombres y mujeres
-de 15 años y más) se mueven prácticamente igual entre estados, así que usamos solo la de mujeres. También probamos
-un análisis de componentes principales\*, que confirmó que el acceso a internet y la pobreza miden casi lo mismo;
-aun así conservamos las variables originales porque son pocas y se entienden mejor. No tomamos una muestra\*:
-usamos todos los datos, porque caben sin problema en una computadora y cargarlos al almacén no tiene costo.
+Revisamos si algunas variables decían lo mismo. Las cuatro cifras de población (total, mujeres, hombres y mujeres de
+15 años y más) se mueven prácticamente igual entre estados, así que usamos solo la de mujeres; no se pierde
+información, porque las demás siguen guardadas. También probamos un análisis de componentes principales\*, que
+confirmó que el acceso a internet y la pobreza miden casi lo mismo; aun así conservamos las variables originales
+porque son pocas y se entienden mejor. No tomamos una muestra\*. Usamos todos los datos, porque caben sin problema en
+una computadora y subirlos a la nube no tuvo costo.
 
 ## Glosario
 
 Atípico
 : Un valor muy alejado de los demás, que puede ser un error o un caso real extremo.
 
-Imputar
-: Rellenar un dato faltante con un valor estimado.
+Carpeta de investigación
+: El expediente que abre una fiscalía cuando conoce un posible delito. No es lo mismo que una denuncia ni que una víctima:
+  hay denuncias sin carpeta y carpetas con varias víctimas.
 
-Interpolar
-: Estimar un valor intermedio entre dos mediciones conocidas.
+Cifra negra
+: Los delitos que no se denuncian o que no llegan a tener carpeta.
+
+Feminicidio
+: El asesinato de una mujer por razones de género. Cada estado lo define en su código penal.
 
 Tasa por 100 mil mujeres
 : El número de casos dividido entre las mujeres del estado y multiplicado por 100 mil; permite comparar estados de
@@ -127,6 +147,3 @@ Muestra
 
 Escala logarítmica
 : Una forma de mostrar números que crecen mucho, en la que cada paso multiplica en lugar de sumar.
-
-Staging
-: El lugar donde guardamos los datos tal como llegan, sin modificarlos.

@@ -16,6 +16,7 @@ from google.api_core.exceptions import NotFound
 
 from config.parametros import PARAMETROS
 from config.validacion import validar_parametros
+from run_pipeline import ETAPAS_BIGQUERY, elegir_etapas
 from src.ingestion import ingesta
 
 # Cambios que vuelven inválida la configuración: sección, clave y valor.
@@ -58,6 +59,13 @@ class PruebasValidacion(unittest.TestCase):
             crear_cliente.return_value.get_table.side_effect = NotFound("no existe")
             with self.assertRaisesRegex(ValueError, "no existe en staging"):
                 ingesta.ejecutar_ingesta()
+
+    def test_sin_carga_nunca_escribe(self) -> None:
+        """Con --sin-carga no se elige ninguna etapa que escriba en BigQuery."""
+        self.assertFalse(ETAPAS_BIGQUERY & set(elegir_etapas(None, None, sin_carga=True)))
+        for etapa in ETAPAS_BIGQUERY:
+            with self.subTest(etapa=etapa), self.assertRaises(ValueError):
+                elegir_etapas(None, etapa, sin_carga=True)
 
 
 if __name__ == "__main__":

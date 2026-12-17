@@ -3,18 +3,18 @@ title: "Trazabilidad a E0"
 subtitle: "Matriz de E1 extendida con lo aprendido en E2"
 ---
 
-Extendimos la matriz de [E1](../E1_arquitectura_dw/trazabilidad.qmd) (@tbl-preguntas) con lo que encontramos en el análisis
-exploratorio, las decisiones de preparación y el estado actualizado de cada pregunta. Los hallazgos citados (H1 a
-H9) están en [Hallazgos](hallazgos.qmd) y las decisiones en [Preparación](preparacion.qmd).
+Extendimos la matriz de [E1](../E1_arquitectura_dw/trazabilidad.qmd) (@tbl-preguntas) con lo que encontramos en el
+análisis exploratorio, las decisiones de preparación y el estado actualizado de cada pregunta. Los hallazgos citados
+(H1 a H9) están en [Hallazgos](hallazgos.qmd) y las decisiones en [Preparación](preparacion.qmd).
 
 ## Preguntas
 
 | Pregunta | Variables y métrica | Hallazgo del EDA | Decisión de preparación | Estado |
 |---|---|---|---|---|
-| P1. Proporción de contenido misógino en la música más escuchada en Spotify México, por género y por entidad (estimada) | Proporción misógina de `streams_estimados`, con `es_misogina`, `macrogenero` y `peso_entidad` | Dos olas de un solo género (H8); el urbano latino es mucho más misógino que el regional mexicano, 78 contra 18 % (H9) | Kworb ampliado al Top 200 completo; `es_misogina` vacío fuera de MiSonGyny; pesos por estado con Trends y usuarios de internet de cada año | Parcial: la etiqueta humana cubre el 12 % de los streams y el resto depende del clasificador; por estado es una estimación, con el 75 % de los streams repartido por el Trends del propio artista |
-| P2. Correlación entre la misoginia musical y los indicadores oficiales de violencia de género, mensual nacional y por entidad y año | Proporción misógina frente a tasas por 100 mil mujeres; población, internet, pobreza e impunidad como controles | La familiar y la sexual crecen hasta 2023 (H1, H2); las lesiones son sobre todo de hombres (H3); las diferencias entre estados reflejan el registro (H4); el feminicidio de 2015–2017 no es comparable (H5) | Tasas en lugar de conteos; violencia física con víctimas mujeres; ceros iniciales de feminicidio como faltantes; RNPDNO como contraste | Parcial: el diseño es asociativo, y la correlación mensual más alta es con el homicidio de control (0.53), señal de tendencia compartida |
-| P3. Evolución de la misoginia en la música consumida, 2015–2025, por tipo de violencia | Participación de cada tipo en los streams de la música misógina, con media móvil de 12 meses | Las 175 canciones misóginas tienen categoría, y la sexualización es el 87 % de sus streams en todos los años | Categorías de MiSonGyny mapeadas a la LGAMVLV con la regla de E1; Kworb ampliado para tener canciones en todos los años | Parcial: la cobertura de la etiqueta baja a 6 % en 2025 y la respuesta depende del clasificador |
-| P4. Tipos de violencia que predominan en la música y si coinciden con los más reportados | Participación por tipo en la música misógina, en las carpetas del SESNSP y en la ENDIREH 2021 | La mezcla oficial es estable (H7); la violencia sexual es la única alta en las tres fuentes | ENDIREH incorporada a staging; violencia física con víctimas mujeres | Parcial: la violencia económica, patrimonial y mediática no tiene fuente mensual, y el mapeo del clasificador es aproximado |
+| P1. Proporción de contenido misógino en la música más escuchada en Spotify México, por género y por entidad (estimada) | Proporción misógina de `streams_estimados`, con `es_misogina`, `macrogenero` y `peso_entidad` | Dos olas de un solo género (H8); entre las canciones etiquetadas, la proporción misógina es de 78 % en el urbano latino y 18 % en el regional mexicano (H9) | Kworb ampliado al Top 200 completo; `es_misogina` vacío fuera de MiSonGyny; pesos por estado con Trends y usuarios de internet de cada año | Parcial: la etiqueta humana cubre el 12 % de los streams y el resto depende del clasificador; por estado es una estimación, con el 75 % de los streams repartido por el Trends del propio artista |
+| P2. Correlación entre la misoginia musical y los indicadores oficiales de violencia de género, mensual nacional y por entidad y año | Proporción misógina frente a tasas por 100 mil mujeres; población, internet, pobreza e impunidad como controles | La familiar y la sexual crecen hasta 2023 (H1, H2); las lesiones son sobre todo de hombres (H3); las diferencias entre estados reflejan el registro (H4); el feminicidio de 2015–2018 no es comparable (H5) | Tasas en lugar de conteos; violencia física con víctimas mujeres; ceros iniciales de feminicidio y lesiones sin sexo identificado como faltantes; RNPDNO como contraste | Parcial: el diseño es asociativo, y la correlación mensual más alta es con el homicidio de control (0.52), señal de tendencia compartida |
+| P3. Evolución de la misoginia en la música consumida, 2015–2025, por tipo de violencia | Participación de cada tipo en los streams de la música misógina, con media móvil de 12 meses | Las 175 canciones misóginas tienen categoría, y la sexualización es el 87 % de sus streams en el conjunto de la ventana | Categorías de MiSonGyny mapeadas a la LGAMVLV con la regla de E1; Kworb ampliado para tener canciones en todos los años | Parcial: la cobertura de la etiqueta baja a 6 % en 2025 y la respuesta depende del clasificador |
+| P4. Tipos de violencia que predominan en la música y si coinciden con los más reportados | Participación por tipo en la música misógina, en el SESNSP y en la ENDIREH 2021 | La mezcla oficial es estable (H7); la violencia sexual es primera en la música, segunda en la ENDIREH y tercera en el SESNSP | ENDIREH incorporada a staging; violencia física con víctimas mujeres | Parcial: la violencia económica, patrimonial y mediática no tiene fuente mensual, y el mapeo del clasificador es aproximado |
 : Estado de las preguntas de E0 después de E2 {#tbl-preguntas}
 
 ## Variables conservadas y la pregunta que responden
@@ -38,6 +38,6 @@ atributos, por si alguna consulta las necesita.
   `poblacion_total`, `poblacion_hombres` y `poblacion_mujeres_15_mas` salen del análisis por redundantes (ρ ≈ 1),
   pero se conservan para tasas específicas. `pct_usuarios_internet` y `usuarios_internet_estimados` también sirven al
   reparto de P1; `pct_pobreza` e `indice_impunidad`, este con nueve estados sin dato, son controles, y
-  `pct_viviendas_internet` sale del análisis por redundante con la pobreza (ρ = −0.86). Las `prevalencia_*` responden
+  `pct_viviendas_internet` sale del análisis por redundante con la pobreza de CONEVAL (ρ = −0.86). Las `prevalencia_*` responden
   P4, solo para 2016 y 2021.
 - `dim_entidad` y `dim_fecha`, con llaves, nombres, región, geometría y calendario, sirven a P1–P4.

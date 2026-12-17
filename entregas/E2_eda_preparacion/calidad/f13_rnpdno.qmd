@@ -9,8 +9,8 @@ identidad de las personas. No tiene llave natural, y 4,354 filas son idénticas.
 ## Qué encontramos
 
 La tabla no tiene un identificador de persona, porque `consecutivo_registro` solo toma ocho valores. Por eso las
-4,354 filas idénticas no son duplicados demostrables: 3,749 tienen todos sus datos testados y se ven iguales aunque
-sean personas distintas.
+De las 4,354 filas idénticas, 3,749 tienen todos sus datos testados y se ven iguales aunque sean personas distintas,
+así que no se puede demostrar que sean duplicados.
 
 Buena parte de los datos está reservada con la leyenda "ELIMINADO N". En 37,460 registros (32 %) están reservados a la
 vez el sexo, la entidad y la autoridad, y la fecha de desaparición falta o está reservada en el 80 % de las filas;
@@ -32,7 +32,7 @@ entidad sirven. Los 37,460 registros testados y las 13,151 mujeres sin fecha o e
 mujeres, porque no se pueden ubicar en el grano, y lo reportamos como limitación. Los 28 meses posteriores a agosto
 de 2023 no se rellenan con cero, porque un cero diría que no hubo desapariciones.
 
-Con 260 a 640 mujeres por año, el RNPDNO no sirve como indicador principal, así que lo usamos como fuente secundaria
+Con 260 a 640 mujeres por año, el RNPDNO es una base demasiado chica para ser el indicador principal, así que lo usamos como fuente secundaria
 de P2.
 
 [← Volver a calidad por fuente](../calidad.qmd)

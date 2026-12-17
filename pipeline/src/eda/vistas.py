@@ -62,7 +62,8 @@ def tasas_entidad_anio() -> pl.DataFrame:
 
     Returns:
         pl.DataFrame: una fila por entidad, año y tipo, con `carpetas` (int),
-            `victimas_mujeres` (int), `poblacion_mujeres` (int) y
+            `victimas_mujeres` (int, nulo en la física si no se identificó el
+            sexo de las víctimas), `poblacion_mujeres` (int) y
             `tasa_carpetas` y `tasa_victimas` (float, por 100 mil mujeres).
     """
     poblacion = contexto().select("cve_ent", pl.col("anio").cast(pl.Int32), "poblacion_mujeres")
@@ -71,6 +72,11 @@ def tasas_entidad_anio() -> pl.DataFrame:
         .filter((pl.col("origen") == "SESNSP") & pl.col("tipo_lgamvlv").is_in(TIPOS_ANALIZADOS))
         .group_by("cve_ent", "anio", "tipo_lgamvlv")
         .agg(pl.col("carpetas").sum(), pl.col("victimas_mujeres").sum())
+        # Una entidad que en todo el año no reporta mujeres lesionadas no identificó el sexo: es un faltante
+        .with_columns(
+            pl.when((pl.col("tipo_lgamvlv") == "física") & (pl.col("carpetas") > 0) & (pl.col("victimas_mujeres") == 0))
+            .then(None).otherwise(pl.col("victimas_mujeres")).alias("victimas_mujeres")
+        )
         .join(poblacion, on=["cve_ent", "anio"], how="left")
         .with_columns(
             (pl.col("carpetas") / pl.col("poblacion_mujeres") * POR_CADA).alias("tasa_carpetas"),

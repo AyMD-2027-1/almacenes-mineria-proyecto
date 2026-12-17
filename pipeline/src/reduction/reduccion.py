@@ -345,7 +345,8 @@ def figura_misoginia_por_macrogenero() -> None:
     for y, (pct, misoginas, canciones) in enumerate(etiquetadas.select("pct", "misoginas", "canciones").iter_rows()):
         ax.annotate(f"{pct:.0f} %  ({misoginas} de {canciones})", (pct, y), xytext=(4, 0),
                     textcoords="offset points", va="center")
-    ax.set_title("El urbano latino tiene cuatro veces más canciones misóginas que el regional mexicano")
+    ax.set_title("Entre las canciones etiquetadas, la proporción misógina del urbano latino\n"
+                 "es cuatro veces la del regional mexicano")
     ax.set_xlabel("Porcentaje de canciones misóginas entre las etiquetadas")
     ax.set_xlim(0, 100)
     ax.grid(axis="y", visible=False)
@@ -374,7 +375,7 @@ def figura_correlacion(pares: pl.DataFrame, columnas: list[str]) -> None:
     ax.set_yticks(range(k), columnas, fontsize=8)
     ax.grid(False)
     fig.colorbar(imagen, ax=ax, shrink=0.7, label="ρ de Spearman")
-    ax.set_title(f"Las cuatro poblaciones, las dos medidas de feminicidio y vivienda con internet frente a "
+    ax.set_title(f"Las cuatro poblaciones, las dos de feminicidio, las dos de lesiones y vivienda con internet frente a "
                  f"pobreza son redundantes\n(se muestra el valor cuando |ρ| ≥ {RHO_REDUNDANCIA})", fontsize=11)
     guardar(fig, "reduccion_correlacion")
 
@@ -480,8 +481,9 @@ def tabla_decision(
         "carpetas": ("violencia", "numérica (conteo)", "correlación", rho("tasa_sexual", "tasa_familiar_genero"),
                      "conservar y transformar a tasa", "medida principal de P2; las tasas de cada tipo no son redundantes entre sí"),
         "victimas_mujeres": ("violencia", "numérica (conteo)", "correlación",
-                             rho("tasa_feminicidio", "tasa_victimas_feminicidio"), "conservar en el hecho, no en el análisis",
-                             "donde existe es redundante con carpetas; se queda porque el RNPDNO solo tiene víctimas"),
+                             rho("tasa_feminicidio", "tasa_victimas_feminicidio"), "conservar",
+                             "en feminicidio es redundante con carpetas; en lesiones ordena casi igual a los estados, pero las "
+                             "carpetas incluyen hombres; el RNPDNO solo tiene víctimas"),
         "victimas_mujeres_menores": ("violencia", "numérica (conteo)", "ninguna", "ver registro de limpieza (edad no especificada)",
                                      "conservar", "P2 la pide; se aclara que es un mínimo"),
         "victimas_hombres": ("violencia", "numérica (conteo)", "ninguna", "solo para comparar", "conservar",

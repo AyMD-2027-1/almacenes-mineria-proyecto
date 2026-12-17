@@ -127,6 +127,12 @@ se aplica de forma medible a la música.
 > datos de violencia real. Además, recomiendo triangular con el mapa de feminicidios de María
 > Salguero, ya que sus cifras "difieren mucho de las cifras oficiales" del mismo periodo [6].
 
+*Corrección (diciembre de 2026):* la respuesta anterior simplifica la ley. Con la última reforma (DOF 15-01-2026), el
+artículo 6 tiene siete fracciones: psicológica, física, patrimonial, económica, sexual, a través de interpósita persona
+y cualquier otra forma análoga. La violencia feminicida se define aparte, en el artículo 21. Las modalidades son seis:
+familiar, laboral y docente, en la comunidad, institucional, política (desde 2020) y digital y mediática (desde 2021)
+[10]. En E1 usamos el texto vigente ([fuentes de E1](../E1_arquitectura_dw/fuentes.qmd)).
+
 **"¿Sería válido utilizar un modelo automático para clasificar canciones como misóginas o no misóginas?"** → *[Stakeholder/A]:*
 
 > Sí, con matices. Los corpus como AMI y EXIST ya han demostrado que es posible entrenar

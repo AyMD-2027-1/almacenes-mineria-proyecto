@@ -15,7 +15,11 @@
  *   2. Para géneros:  await descargarTodo(GENEROS_POR_ANIO, TEMAS_GENERO); exportarCSV("macrogenero", ...)
  *   3. Para artistas: await buscarTemas(Object.keys(ARTISTAS_POR_ANIO)); luego
  *      await descargarTodo(ARTISTAS_POR_ANIO, temas); exportarCSV("artista", ...)
- *      ARTISTAS_POR_ANIO es el top 50 de cada año de la muestra (artista: [años]).
+ *      ARTISTAS_POR_ANIO es la lista de años que se necesitan de cada artista (artista: [años]).
+ *
+ * Para completar artistas, src/ingestion/collection/trends_faltantes.py calcula la lista y
+ * genera dos archivos listos para pegar, que usan `ejecutarTemas` y `ejecutarDescarga`.
+ * Las dos guardan su avance en el navegador: si se interrumpen, basta volver a pegar el archivo.
  */
 
 // Tema de Google Trends de cada macrogénero (identificador del Knowledge Graph).
@@ -56,8 +60,9 @@ const PAUSA_TRAS_ERROR_MS = 30000;
 const esperar = (ms) => new Promise((resolver) => setTimeout(resolver, ms));
 
 // Las respuestas de Trends empiezan con caracteres de protección antes del JSON.
+// Una petición que no responde en 60 segundos se cancela y cuenta como error, para que se reintente.
 async function pedirJSON(url) {
-  const respuesta = await fetch(url);
+  const respuesta = await fetch(url, { signal: AbortSignal.timeout(60000) });
   const texto = await respuesta.text();
   if (!respuesta.ok) throw new Error(String(respuesta.status));
   return JSON.parse(texto.slice(texto.indexOf("{")));
@@ -115,6 +120,85 @@ async function descargarTodo(aniosPorTema, temas) {
   return resultados;
 }
 
+// Avance guardado en el navegador, para retomar si se cierra la pestaña o Google frena las consultas.
+const leerAvance = (llave) => JSON.parse(localStorage.getItem(llave) || "{}");
+const guardarAvance = (llave, avance) => localStorage.setItem(llave, JSON.stringify(avance));
+
+// Repite una consulta con pausas cada vez más largas; devuelve null si falla todas las veces.
+async function conReintentos(consulta, nombre) {
+  for (let intento = 1; intento <= 4; intento++) {
+    try {
+      return await consulta();
+    } catch (error) {
+      console.log(`${nombre}: ${error.message}, intento ${intento} de 4`);
+      if (intento < 4) await esperar(PAUSA_TRAS_ERROR_MS * intento);
+    }
+  }
+  return null;
+}
+
+function bajarArchivo(contenido, archivo, tipo) {
+  const enlace = document.createElement("a");
+  enlace.href = URL.createObjectURL(new Blob([contenido], { type: tipo }));
+  enlace.download = archivo;
+  document.body.appendChild(enlace);
+  enlace.click();
+  enlace.remove();
+}
+
+const FALLOS_SEGUIDOS_MAXIMOS = 3;
+
+// Paso 1: guarda todas las opciones del autocompletado de cada artista, para elegir el tema a mano.
+async function ejecutarTemas(artistas, llave) {
+  const avance = leerAvance(llave);
+  let seguidos = 0;
+  for (const [i, nombre] of artistas.entries()) {
+    if (avance[nombre]) continue;
+    const datos = await conReintentos(
+      () => pedirJSON(`/trends/api/autocomplete/${encodeURIComponent(nombre)}?hl=es&tz=360`), nombre);
+    seguidos = datos ? 0 : seguidos + 1;
+    if (seguidos === FALLOS_SEGUIDOS_MAXIMOS) {
+      console.log("Google está frenando las consultas. El avance quedó guardado: espera una hora y vuelve a pegar el archivo.");
+      return;
+    }
+    if (datos) {
+      avance[nombre] = datos.default.topics.map((t) => ({ keyword: t.mid, titulo: t.title, tipo: t.type }));
+      guardarAvance(llave, avance);
+    }
+    if ((i + 1) % 10 === 0) console.log(`${i + 1} de ${artistas.length} artistas`);
+    await esperar(PAUSA_ENTRE_PETICIONES_MS);
+  }
+  bajarArchivo(JSON.stringify(avance, null, 1), `${llave}.json`, "application/json");
+  const faltan = artistas.filter((a) => !avance[a]);
+  console.log(`LISTO: ${Object.keys(avance).length} artistas en ${llave}.json. Sin respuesta: ${faltan.join(", ") || "ninguno"}`);
+}
+
+// Paso 2: descarga el interés por estado de cada artista y año con los temas ya revisados.
+async function ejecutarDescarga(aniosPorTema, temas, llave) {
+  const avance = leerAvance(llave);
+  const pendientes = Object.entries(aniosPorTema).flatMap(([nombre, anios]) => anios.map((anio) => [nombre, anio]));
+  let seguidos = 0;
+  for (const [i, [nombre, anio]] of pendientes.entries()) {
+    const clave = `${nombre}|${anio}`;
+    if (avance[clave]) continue;
+    const filas = await conReintentos(() => descargarGeo(temas[nombre].keyword, anio), clave);
+    seguidos = filas ? 0 : seguidos + 1;
+    if (seguidos === FALLOS_SEGUIDOS_MAXIMOS) {
+      console.log("Google está frenando las consultas. El avance quedó guardado: espera una hora y vuelve a pegar el archivo.");
+      return;
+    }
+    if (filas) {
+      avance[clave] = filas;
+      guardarAvance(llave, avance);
+    }
+    if ((i + 1) % 10 === 0) console.log(`${i + 1} de ${pendientes.length} descargas`);
+    await esperar(PAUSA_ENTRE_DESCARGAS_MS);
+  }
+  exportarCSV("artista", avance, temas, `${llave}.csv`);
+  const faltan = pendientes.map((p) => p.join("|")).filter((c) => !avance[c]);
+  console.log(`LISTO: ${Object.keys(avance).length} descargas en ${llave}.csv. Sin respuesta: ${faltan.join(", ") || "ninguna"}`);
+}
+
 // Arma el CSV con las columnas de staging y lo descarga.
 function exportarCSV(nivel, resultados, temas, archivo) {
   const hoy = new Date().toISOString().slice(0, 10);
@@ -137,10 +221,5 @@ function exportarCSV(nivel, resultados, temas, archivo) {
       }
     }
   }
-  const enlace = document.createElement("a");
-  enlace.href = URL.createObjectURL(new Blob([lineas.join("\n") + "\n"], { type: "text/csv;charset=utf-8" }));
-  enlace.download = archivo;
-  document.body.appendChild(enlace);
-  enlace.click();
-  enlace.remove();
+  bajarArchivo(lineas.join("\n") + "\n", archivo, "text/csv;charset=utf-8");
 }

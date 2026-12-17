@@ -7,6 +7,8 @@ Gini sobre:
     los streams entre canciones y entre artistas de la muestra;
     las carpetas de feminicidio y de violencia familiar entre entidades,
     en conteo y en tasa por 100 mil mujeres.
+Pareto sobre:
+    las carpetas del SESNSP por subtipo de delito, 2015–2025.
 Entropía sobre:
     el macrogénero de los streams;
     el tipo de violencia de las carpetas, nacional y por entidad.
@@ -21,11 +23,13 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import polars as pl
+from matplotlib.patches import Patch
 
 sys.path.append(str(Path(__file__).resolve().parent.parent.parent))
 
 from config.rutas import RUTA_TABLAS_EDA  # noqa: E402
 from src.eda import vistas  # noqa: E402
+from src.eda.descriptiva import COLOR_TIPO, NOMBRE_TIPO, TRAMA_TIPO  # noqa: E402
 from src.eda.estilo import REFERENCIA, aplicar_estilo, estilo_serie, guardar  # noqa: E402
 from src.eda.medidas import curva_lorenz, indices_categoricos, indices_concentracion  # noqa: E402
 from src.registro import seccion  # noqa: E402
@@ -243,6 +247,64 @@ def figura_entropia_por_anio(entropia: pl.DataFrame) -> None:
     guardar(fig, "concentracion_entropia_anio")
 
 
+def figura_pareto_subtipos(mostrar: int = 20) -> None:
+    """Pareto de las carpetas del SESNSP por subtipo de delito, 2015–2025.
+
+    A la izquierda, el porcentaje de cada subtipo; a la derecha, el porcentaje
+    acumulado. Los de violencia de género llevan el color y la trama de su tipo.
+
+    Args:
+        mostrar (int): cuántos subtipos se dibujan.
+    """
+    violencia = vistas.violencia().filter(pl.col("origen") == "SESNSP")
+    tipo_de = dict(violencia.select("subtipo_de_delito", "tipo_lgamvlv").unique("subtipo_de_delito").iter_rows())
+    conteos = (
+        violencia.group_by("subtipo_de_delito").agg(pl.col("carpetas").sum())
+        .sort("carpetas", descending=True)
+        .with_columns((pl.col("carpetas").cum_sum() / pl.col("carpetas").sum() * 100).alias("acumulado"))
+    )
+    total = conteos["carpetas"].sum()
+    para_80 = conteos.filter(pl.col("acumulado") < 80).height + 1
+    datos = conteos.head(mostrar).with_columns((pl.col("carpetas") / total * 100).alias("pct"))
+    tipos = [tipo_de.get(s) if tipo_de.get(s) in COLOR_TIPO else None for s in datos["subtipo_de_delito"]]
+    posiciones = np.arange(datos.height)
+    fig, (ax, ax_acum) = plt.subplots(1, 2, figsize=(13, 7.5), sharey=True, width_ratios=[3, 2])
+    barras = ax.barh(posiciones, datos["pct"], height=0.7,
+                     color=[COLOR_TIPO[t] if t else "#d6d5d0" for t in tipos], edgecolor="white", linewidth=0.5)
+    for barra, tipo in zip(barras, tipos):
+        if tipo:
+            barra.set_hatch(TRAMA_TIPO[tipo])
+    for y, pct in enumerate(datos["pct"]):
+        ax.annotate(f"{pct:.1f} %", (pct, y), xytext=(4, 0), textcoords="offset points",
+                    va="center", fontsize=8, color=REFERENCIA)
+    ax.set_yticks(posiciones, datos["subtipo_de_delito"])
+    ax.invert_yaxis()
+    ax.set_xlim(0, datos["pct"].max() * 1.15)
+    ax.set_xlabel("Porcentaje de las carpetas de 2015–2025 que es de cada subtipo")
+    ax.set_title("Cada subtipo por separado", fontsize=10, loc="left")
+    ax.legend(handles=[Patch(facecolor=COLOR_TIPO[t], hatch=TRAMA_TIPO[t], edgecolor="white", label=NOMBRE_TIPO[t])
+                       for t in ["sin distinguir", "física", "sexual"]]
+              + [Patch(facecolor="#d6d5d0", label="Otros delitos")], loc="lower right", frameon=False, fontsize=9)
+    ax_acum.plot(datos["acumulado"], posiciones, color="#222222", marker="o", markersize=4, linewidth=1.2)
+    ax_acum.axvline(80, color=REFERENCIA, linestyle="--", linewidth=1)
+    ax_acum.annotate("80 %", (80, -0.6), xytext=(3, 0), textcoords="offset points",
+                     ha="left", va="center", fontsize=8, color=REFERENCIA)
+    for y, acumulado in enumerate(datos["acumulado"]):
+        ax_acum.annotate(f"{acumulado:.0f} %", (acumulado, y), xytext=(-7, 0), textcoords="offset points",
+                         ha="right", va="center", fontsize=8, color="#222222",
+                         bbox=dict(boxstyle="square,pad=0.1", facecolor="white", edgecolor="none"))
+    ax_acum.set_xlim(0, 100)
+    ax_acum.set_xlabel("Porcentaje acumulado de las carpetas")
+    ax_acum.set_title("Sumando los subtipos de arriba", fontsize=10, loc="left")
+    for eje in (ax, ax_acum):
+        eje.grid(axis="y", visible=False)
+    ax.tick_params(axis="y", labelsize=8)
+    fig.suptitle(f"{para_80} de los {conteos.height} subtipos de delito reúnen el 80 % de las carpetas, "
+                 "y la violencia familiar es el más frecuente", fontweight="bold", fontsize=11)
+    fig.subplots_adjust(left=0.27, right=0.98, wspace=0.08, top=0.88)
+    guardar(fig, "concentracion_pareto_subtipos")
+
+
 def ejecutar_concentracion() -> dict[str, pl.DataFrame]:
     """Calcula, imprime y guarda las medidas de concentración y heterogeneidad.
 
@@ -271,6 +333,7 @@ def ejecutar_concentracion() -> dict[str, pl.DataFrame]:
     figura_lorenz()
     figura_gini_por_anio(gini)
     figura_entropia_por_anio(entropia)
+    figura_pareto_subtipos()
 
     tablas = {"gini": gini, "entropia": entropia, "entropia_entidad": entropia_entidad}
     for nombre, tabla in tablas.items():

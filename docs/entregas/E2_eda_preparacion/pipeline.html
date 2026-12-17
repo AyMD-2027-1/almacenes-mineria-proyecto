@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.18">
+<meta name="generator" content="quarto-1.11.9">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -72,14 +72,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <meta name="quarto:offset" content="../../">
 <script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="../../site_libs/quarto-html/popper.min.js"></script>
 <script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-5db7610fca3ea74ceab0226f71e3f166.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-ab96d8af648005465c74c225fb44d324.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-6a0cbc7f6a8233d814b7099f353eb51f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-f9f3e43d90aa280141dde26915432b82.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -114,11 +115,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 </head>
 
-<body class="nav-fixed quarto-light">
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Saltar al contenido principal</a>
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Sitio web">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a href="../../index.html" class="navbar-brand navbar-brand-logo">
@@ -129,8 +130,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <span class="navbar-title">Proyecto Integrador — Almacenes y Minería de Datos</span>
     </a>
   </div>
-            <div id="quarto-search" class="" title="Buscar"></div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Navegación de palanca" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Navegación de palanca" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -291,6 +291,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </div>
 </a>
 </div>
+            <div id="quarto-search" class="" title="Buscar"></div>
       </div> <!-- /container-fluid -->
     </nav>
 </header>
@@ -299,7 +300,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <!-- sidebar -->
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" class="toc-active">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
     <h2 id="toc-title">En esta página</h2>
    
   <ul>
@@ -308,13 +309,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul class="collapse">
   <li><a href="#reproducibilidad" id="toc-reproducibilidad" class="nav-link" data-scroll-target="#reproducibilidad">Reproducibilidad</a></li>
   </ul></li>
-  <li><a href="#dw-poblado" id="toc-dw-poblado" class="nav-link" data-scroll-target="#dw-poblado">DW poblado</a></li>
+  <li><a href="#dw-poblado" id="toc-dw-poblado" class="nav-link" data-scroll-target="#dw-poblado">DW poblado</a>
+  <ul class="collapse">
+  <li><a href="#consistencia" id="toc-consistencia" class="nav-link" data-scroll-target="#consistencia">Evidencia de consistencia</a></li>
+  </ul></li>
   <li><a href="#datamart-consultas-ejecutadas" id="toc-datamart-consultas-ejecutadas" class="nav-link" data-scroll-target="#datamart-consultas-ejecutadas">DataMart: consultas ejecutadas</a></li>
   </ul>
 </nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content">
+<main class="content" id="quarto-document-content" tabindex="-1">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
@@ -343,6 +347,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-flujo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div>
+
 <pre class="mermaid mermaid-js" data-label="fig-flujo">%%{init: {'theme': 'neutral'}}%%
 flowchart TB
   F["Fuentes&lt;br/&gt;SESNSP, Kworb, Trends, INEGI, MusicBrainz…"] --&gt;|carga única| B[("misoginia_staging&lt;br/&gt;datos crudos")]
@@ -382,7 +387,7 @@ Figura&nbsp;1: Cada capa lee solo de la anterior: staging, silver, DW y DataMart
 <ol type="1">
 <li><code>ingesta</code> (<code>src/ingestion/ingesta.py</code>) copia a Parquet, en <code>data/data-raw/</code>, las tablas de staging declaradas en <code>config.yaml</code>, leyendo solo las columnas necesarias y con un tope de bytes facturados. Comprueba que cada consulta devuelva filas, y se detiene si una tabla declarada no existe en staging o si una copia local no tiene las columnas declaradas.</li>
 <li><code>calidad</code> (<code>src/eda/inspeccion.py</code>) revisa cada tabla antes de limpiar y produce el diagnóstico de <a href="../../entregas/E2_eda_preparacion/calidad.html">Calidad por fuente</a>.</li>
-<li><code>ensamblado</code> (<code>src/ingestion/ensamblado.py</code>) arma el dataset analítico al grano de E1: 415,065 filas de violencia, 69,982 de consumo y 352 de contexto. Comprueba que el grano no se repita, que ninguna víctima quede sin su delito, que estén las 32 entidades en cada fuente y que las sumas de carpetas, víctimas, streams y semanas coincidan con lo crudo.</li>
+<li><code>ensamblado</code> (<code>src/ingestion/ensamblado.py</code>) arma el dataset analítico al grano de E1: 415,065 filas de violencia, 69,982 de consumo y 352 de contexto. Comprueba que el grano no se repita, que ninguna víctima quede sin su delito, que toda canción tenga artista y que estén las 32 entidades en CONAPO, la ENDUTIH y la ENDIREH.</li>
 <li><code>eda</code> (<code>src/eda/</code>) calcula la descriptiva, el Gini, la entropía y la cobertura, y dibuja las figuras.</li>
 <li><code>limpieza</code> (<code>src/cleaning/limpieza.py</code>) aplica los tratamientos y escribe <code>logs/registro_limpieza.csv</code>. Comprueba que el grano siga siendo único, que toda la violencia tenga tipo, que toda canción del corpus tenga etiqueta y que las 32 entidades de Natural Earth tengan clave.</li>
 <li><code>reducción</code> (<code>src/reduction/reduccion.py</code>) corre χ², correlación y PCA, y arma la tabla de decisión.</li>
@@ -394,17 +399,17 @@ Figura&nbsp;1: Cada capa lee solo de la anterior: staging, silver, DW y DataMart
 <li><code>estrella</code> (<code>src/loading/estrella.py</code>) lee solo la capa silver y arma las cinco dimensiones y los dos hechos. Comprueba que las columnas y los tipos sean los del DDL, que las llaves primarias no se repitan, que todo hecho tenga su dimensión, que el reparto conserve los streams nacionales y que los valores estén en rango: pesos entre 0 y 1, conteos no negativos, porcentajes entre 0 y 100 y meses de 1 a 12.</li>
 <li><code>carga</code> (<code>src/loading/carga_dw.py</code>) carga el DW y recrea y ejecuta el DataMart. Comprueba que el esquema sea el del DW, que no haya nulos en columnas obligatorias, que las filas y las sumas coincidan con lo local, y que en el DW el grano sea único y no haya llaves huérfanas.</li>
 </ol>
-<p>Cada etapa anota en <code>logs/registro_etapas.csv</code> cuántas filas entran y salen de cada tabla; ese registro se reinicia cuando el pipeline corre desde el principio.</p>
+<p>Las etapas que transforman o cargan tablas anotan en <code>logs/registro_etapas.csv</code> cuántas filas entran y salen; ese registro se reinicia cuando el pipeline corre desde el principio.</p>
 <section id="reproducibilidad" class="level3">
 <h3 class="anchored" data-anchor-id="reproducibilidad">Reproducibilidad</h3>
 <p>Los parámetros principales están en <code>config.yaml</code>: el proyecto y los datasets de BigQuery, el tope de bytes, la semilla (42), la ventana de análisis, las columnas que se leen de cada tabla, las equivalencias de nombres de entidad, el mapeo de la LGAMVLV, las reglas de macrogénero, los umbrales de limpieza y de reducción y la regla de los pesos. Las rutas están en <code>config/rutas.py</code> y son relativas a la carpeta del proyecto, y las versiones de las librerías están fijadas en <code>requirements.txt</code>.</p>
-<p>El pipeline es idempotente: la ingesta reutiliza la copia local, la carga de silver reemplaza sus tablas, la carga del DW vacía las suyas y las vuelve a llenar, y las vistas se crean con <code>CREATE OR REPLACE VIEW</code>, así que correrlo dos veces deja el mismo resultado. Entre staging y el DW no hay pasos manuales. Las fuentes que se descargan de un sitio se suben a staging una sola vez, con los scripts de <code>src/ingestion/collection/</code> descritos en el README. Las credenciales son las de aplicación por defecto de <code>gcloud</code>, y en el repositorio no hay ningún archivo de llaves.</p>
+<p>El pipeline es idempotente. La ingesta reutiliza la copia local, la carga de silver reemplaza sus tablas, la carga del DW vacía las suyas y las vuelve a llenar, y las vistas se crean con <code>CREATE OR REPLACE VIEW</code>, así que correrlo dos veces deja el mismo resultado. Entre staging y el DW no hay pasos manuales. Las fuentes que se descargan de un sitio se suben a staging una sola vez, con los scripts de <code>src/ingestion/collection/</code> descritos en el README. Las credenciales son las de aplicación por defecto de <code>gcloud</code>, y en el repositorio no hay ningún archivo de llaves. Para correrlo hace falta acceso al proyecto de BigQuery, donde ya existen las tablas de staging y las del DW, que creamos en E1 con <code>sql/ddl_dw.sql</code>.</p>
 <p>La primera ingesta tarda de 1 a 2 minutos y escanea unos 130 MB en BigQuery; las siguientes usan la copia local y tardan segundos. De la etapa de calidad a la de estrella el pipeline corre en unos 10 segundos, y la carga con la validación y el DataMart toma alrededor de un minuto.</p>
 </section>
 </section>
 <section id="dw-poblado" class="level2">
 <h2 class="anchored" data-anchor-id="dw-poblado">DW poblado</h2>
-<p>Las tablas del esquema estrella ya existían desde E1, con sus descripciones y llaves. Para conservarlas no las recreamos: comprobamos que cada Parquet tuviera exactamente sus columnas y tipos, y las llenamos con <em>load jobs</em>, que BigQuery no cobra. Quedaron con estas filas:</p>
+<p>Las tablas del esquema estrella ya existían desde E1, con sus descripciones y llaves. Para conservarlas no las recreamos. Comprobamos que cada Parquet tuviera exactamente sus columnas y tipos, y las llenamos con <em>load jobs</em>, que BigQuery no cobra. Quedaron con estas filas:</p>
 <ul>
 <li><code>dim_fecha</code>: 132, con la llave <code>fecha_key</code> en formato AAAAMM01.</li>
 <li><code>dim_entidad</code>: 32.</li>
@@ -415,16 +420,142 @@ Figura&nbsp;1: Cada capa lee solo de la anterior: staging, silver, DW y DataMart
 <li><code>fact_consumo_musical</code>: 1,025,312, al grano de fecha, entidad y canción.</li>
 </ul>
 <p>Después de la carga, <code>carga_dw</code> ejecuta en BigQuery las revisiones de consistencia y guarda el resultado en <code>pipeline/data/data-processed/mart/consistencia_dw.parquet</code>. En los dos hechos el número de combinaciones distintas del grano es igual al de filas, 89,817 y 1,025,312, así que el grano es único. Ninguno tiene llaves nulas ni llaves huérfanas en <code>dim_fecha</code>, <code>dim_entidad</code>, <code>dim_tipo_violencia</code> ni <code>dim_contexto_entidad</code>, y <code>fact_consumo_musical</code> tampoco las tiene en <code>dim_cancion</code>. Las sumas del DW son las mismas que las locales: 5,115,477 carpetas, 767,029 víctimas mujeres y 146,734,645,797 streams estimados.</p>
+<section id="consistencia" class="level3">
+<h3 class="anchored" data-anchor-id="consistencia">Evidencia de consistencia</h3>
+<p>La <a href="#tbl-consistencia" class="quarto-xref">Tabla&nbsp;1</a> es la salida de <code>revisar_consistencia</code>, en <code>src/loading/carga_dw.py</code>, que también se puede ver en el cuaderno <code>pipeline/notebooks/guia_E2.ipynb</code>. El grano es único porque las filas son iguales a las combinaciones distintas de sus llaves.</p>
+<div id="tbl-consistencia" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-consistencia-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabla&nbsp;1: Consistencia de los hechos en BigQuery
+</figcaption>
+<div aria-describedby="tbl-consistencia-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Revisión</th>
+<th style="text-align: right;"><code>fact_violencia</code></th>
+<th style="text-align: right;"><code>fact_consumo_musical</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Filas</td>
+<td style="text-align: right;">89,817</td>
+<td style="text-align: right;">1,025,312</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Combinaciones distintas del grano</td>
+<td style="text-align: right;">89,817</td>
+<td style="text-align: right;">1,025,312</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Llaves nulas</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Huérfanas en <code>fecha_key</code></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Huérfanas en <code>entidad_key</code></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Huérfanas en <code>cancion_key</code></td>
+<td style="text-align: right;">no aplica</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Huérfanas en <code>tipo_violencia_key</code></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Huérfanas en <code>contexto_key</code></td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Estas consultas hacen la misma revisión para <code>fact_violencia</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode sql code-with-copy"><code class="sourceCode sql"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Grano único: las dos columnas deben ser iguales</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> filas,</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>       <span class="fu">COUNT</span>(<span class="kw">DISTINCT</span> <span class="fu">CONCAT</span>(<span class="fu">CAST</span>(fecha_key <span class="kw">AS</span> STRING), <span class="st">'-'</span>, <span class="fu">CAST</span>(entidad_key <span class="kw">AS</span> STRING), <span class="st">'-'</span>,</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>                             <span class="fu">CAST</span>(tipo_violencia_key <span class="kw">AS</span> STRING))) <span class="kw">AS</span> grano</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> misoginia_dw.fact_violencia;</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co">-- Llaves huérfanas: debe dar 0</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="fu">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> huerfanas</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> misoginia_dw.fact_violencia <span class="kw">AS</span> f</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="kw">LEFT</span> <span class="kw">JOIN</span> misoginia_dw.dim_entidad <span class="kw">AS</span> d <span class="kw">ON</span> d.entidad_key <span class="op">=</span> f.entidad_key</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> d.entidad_key <span class="kw">IS</span> <span class="kw">NULL</span>;</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
 </section>
 <section id="datamart-consultas-ejecutadas" class="level2">
 <h2 class="anchored" data-anchor-id="datamart-consultas-ejecutadas">DataMart: consultas ejecutadas</h2>
 <p>Ejecutamos las siete vistas de E1 sobre el DW poblado; los resultados completos están en <code>pipeline/data/data-processed/mart/</code>.</p>
-<p>La vista P1a usa <code>ROLLUP</code> y <code>GROUPING</code> para dar la proporción misógina por año y género con sus subtotales. En toda la ventana, el 48 % de los streams de canciones con etiqueta es de canciones misóginas. Por año sube de 38 % en 2015 a un máximo de 63 % en 2017, se mantiene arriba de 56 % entre 2019 y 2021 y baja a entre 35 y 44 % desde 2022. Ese recorrido coincide con las dos olas de H8: la proporción es alta mientras domina el urbano latino y baja cuando lo reemplaza el regional mexicano, que es menos misógino (H9). Lo que más pesa en la lectura es la cobertura: solo el 12 % de los streams tiene etiqueta, y en 2025 apenas el 6 %.</p>
-<p>La vista P1b ordena los estados con <code>RANK</code> y los compara con el promedio estatal. En 2025 la proporción estimada va de 34 % en Guanajuato a 49 % en Sonora. Es una estimación, porque el consumo de cada estado se reparte con Trends; en 2025, en promedio, el 84 % de los streams de cada estado se repartió con el interés del propio artista.</p>
-<p>Las vistas P2a y P2b comparan mes a mes la proporción misógina con las tasas de violencia y calculan su correlación con <code>CORR</code>. En 132 meses, la correlación más alta es con el homicidio que usamos de control (0.53), seguida del feminicidio (0.39) y las desapariciones (0.22, en 104 meses), y es negativa con la violencia sexual (−0.24), la familiar (−0.12) y la física (−0.10). Que el control tenga la correlación más alta indica que estas cifras reflejan tendencias que comparten las series en el tiempo y no una relación propia de la violencia de género; el modelado tendrá que quitar la tendencia antes de sacar conclusiones.</p>
-<p>La vista P2c arma el panel de estados y años y calcula la correlación con <code>CORR</code> como función de ventana. Entre estados la relación es débil en todos los tipos, entre −0.13 con la violencia sexual y 0.11 con las desapariciones, y por H4 también refleja cómo registra cada fiscalía.</p>
-<p>La vista P3 sigue la participación de cada tipo de violencia en la música misógina con una media móvil de 12 meses, usando un marco <code>RANGE</code>. La sexualización domina en todos los años, y las letras de odio y de violencia física aparecen poco.</p>
-<p>La vista P4 compara el orden de los tipos con <code>RANK</code> y <code>UNPIVOT</code>. En la música misógina etiquetada domina la violencia sexual (87 %), seguida de la física (7 %) y la psicológica (6 %). En las carpetas del SESNSP domina la familiar (51 %) y la sexual queda tercera (14 %), mientras que en la ENDIREH 2021 la más frecuente es la psicológica (29.4 %) y le sigue la sexual (23.3 %). La violencia sexual es el único tipo que aparece en las tres fuentes: primera en la música, segunda en la ENDIREH y tercera de cuatro en el SESNSP.</p>
+<p>La vista P1a usa <code>ROLLUP</code> y <code>GROUPING</code> para dar la proporción misógina por año y género con sus subtotales. En toda la ventana, el 48 % de los streams de canciones con etiqueta es de canciones misóginas. Por año sube de 38 % en 2015 a un máximo de 63 % en 2017, se mantiene arriba de 56 % entre 2019 y 2021 y baja a entre 35 y 44 % desde 2022. Ese recorrido coincide con las dos olas de H8. La proporción es alta mientras domina el urbano latino y baja cuando lo reemplaza el regional mexicano, que es menos misógino (H9). Lo que más pesa en la lectura es la cobertura, porque solo el 12 % de los streams tiene etiqueta, y en 2025 apenas el 6 %.</p>
+<p>La vista P1b ordena los estados con <code>RANK</code> y los compara con el promedio estatal. En 2025 la proporción estimada va de 33 % en Guanajuato a 51 % en Sonora. Es una estimación, porque el consumo de cada estado se reparte con Trends; en 2025, en promedio, el 89 % de los streams de cada estado se repartió con el interés del propio artista.</p>
+<p>Las vistas P2a y P2b comparan mes a mes la proporción misógina con las tasas de violencia y calculan su correlación con <code>CORR</code> (<a href="#tbl-p2b" class="quarto-xref">Tabla&nbsp;2</a>). En 132 meses, la correlación más alta es con el homicidio que usamos de control (0.52), seguida del feminicidio (0.41) y las desapariciones (0.22, en 104 meses), y es negativa con la violencia sexual (−0.24), la familiar (−0.12) y la física (−0.09). Que el control tenga la correlación más alta indica que estas cifras reflejan tendencias que comparten las series en el tiempo y no una relación propia de la violencia de género; el modelado tendrá que quitar la tendencia antes de sacar conclusiones. El control son los hombres víctimas de homicidio doloso por cada 100 mil hombres, porque el homicidio total incluye mujeres. Cada mes, la tasa divide solo entre la población de los estados que tienen el dato.</p>
+<div id="tbl-p2b" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-p2b-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tabla&nbsp;2: Resultado de <code>p2_correlacion_nacional</code>
+</figcaption>
+<div aria-describedby="tbl-p2b-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Tipo de violencia</th>
+<th style="text-align: right;">Meses</th>
+<th style="text-align: right;">Correlación de Pearson</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Homicidio doloso de hombres (control)</td>
+<td style="text-align: right;">132</td>
+<td style="text-align: right;">0.523</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Feminicida</td>
+<td style="text-align: right;">132</td>
+<td style="text-align: right;">0.410</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Desaparición</td>
+<td style="text-align: right;">104</td>
+<td style="text-align: right;">0.225</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Física</td>
+<td style="text-align: right;">132</td>
+<td style="text-align: right;">−0.085</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Familiar y de género</td>
+<td style="text-align: right;">132</td>
+<td style="text-align: right;">−0.119</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Sexual</td>
+<td style="text-align: right;">132</td>
+<td style="text-align: right;">−0.242</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>La vista P2c arma el panel de estados y años y calcula la correlación con <code>CORR</code> como función de ventana, solo con los años que la fuente cubre completos. Entre estados la relación es débil en todos los tipos, entre −0.13 con la violencia sexual y 0.11 con las desapariciones, y por H4 también refleja cómo registra cada fiscalía.</p>
+<p>La vista P3 sigue la participación de cada tipo de violencia en la música con etiqueta, misógina o no, con una media móvil de 12 meses, usando un marco <code>RANGE</code>. La sexualización domina en todos los años, y las letras de odio y de violencia física aparecen poco.</p>
+<p>La vista P4 compara el orden de los tipos con <code>RANK</code> y <code>UNPIVOT</code>. En la música misógina etiquetada domina la sexualización, que se compara con la violencia sexual (87 %), seguida de la violencia en la letra, que se compara con la física (7 %), y del odio, que se compara con la psicológica (6 %). En el SESNSP domina la familiar (64 %), y la sexual queda tercera (17 %), muy cerca de la física (19 %), mientras que en la ENDIREH 2021 la más frecuente es la psicológica (29.4 %) y le sigue la sexual (23.3 %). Solo la sexual y la física aparecen en las tres fuentes, y la sexual es primera en la música, segunda en la ENDIREH y tercera de cuatro en el SESNSP. La comparación es solo del orden, porque cada fuente mide algo distinto: streams; carpetas, o víctimas mujeres en la física (H3); y porcentaje de mujeres de 15 años y más. Además, el tipo de una canción es la violencia que representa la letra, mientras que las otras dos fuentes cuentan actos contra una víctima o lo que reportan las mujeres.</p>
 
 
 </section>
@@ -516,12 +647,31 @@ document.addEventListener("DOMContentLoaded", function () {
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp("https:\/\/jzarcoo\.github\.io\/almacenes-mineria-proyecto\/");
+        var filterRegex = new RegExp("https:\/\/aymd-2027-1\.github\.io\/almacenes-mineria-proyecto\/");
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -535,10 +685,72 @@ document.addEventListener("DOMContentLoaded", function () {
             if (link.getAttribute("rel") === null) {
               link.setAttribute("rel", "noopener");
             }
+            describeNewWindow(link);
+          if (!link.classList.contains('no-external-icon')) {
             // default icon
             link.classList.add("external");
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -552,6 +764,7 @@ document.addEventListener("DOMContentLoaded", function () {
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -714,44 +927,54 @@ document.addEventListener("DOMContentLoaded", function () {
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -849,6 +1072,9 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     }
   });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Código desplazable","output":"Salida desplazable"};
   </script>
 </div> <!-- /content -->
 <footer class="footer">

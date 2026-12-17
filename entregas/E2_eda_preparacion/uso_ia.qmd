@@ -1,59 +1,115 @@
 ---
-title: "Uso de herramientas de IA"
+title: "Documentación de uso de herramientas de IA"
 subtitle: "Entrega E2"
 ---
 
-En esta entrega trabajamos con Claude (Anthropic), modelo Opus 5.5, a través de Claude Code, un asistente que
-puede leer y escribir archivos del proyecto, correr comandos en la terminal y, cuando se lo permitimos, usar
-nuestro navegador. Las operaciones que escriben en BigQuery, como subir tablas a staging o cargar el DW, las
-ejecutamos nosotros.
+Usamos Claude (Anthropic) durante el análisis exploratorio, la preparación de los datos y la construcción del
+pipeline de esta entrega. Documentamos su uso a continuación, tal como lo pide el instructivo de la entrega.
 
-## Cómo repartimos el trabajo
+## 1. Herramienta utilizada
 
-Nosotros definimos el rumbo y tomamos las decisiones; la IA escribió la mayor parte del código y de los borradores,
-y cada resultado lo revisamos contra los datos antes de aceptarlo. Desde el inicio fijamos las reglas del trabajo. Le pedimos un plan a partir del instructivo y de lo que ya teníamos
-de E1, y le pusimos condiciones: cuidar los créditos de BigQuery, no hacer commits, usar polars como en el
-laboratorio y seguir la estructura de la práctica 5, con funciones documentadas y comentarios escritos como los
-escribiría una persona. También decidimos el alcance: llenar `es_misogina` solo con la etiqueta humana de MiSonGyny,
-dejar el RNPDNO como fuente de contraste y usar los tabulados de la ENDIREH en lugar del microdato.
+Claude (Anthropic), modelo Opus 5.5, mediante Claude Code, un asistente que puede leer y escribir archivos del
+proyecto, correr comandos en la terminal y, cuando se lo permitimos, usar nuestro navegador.
 
-Con esas reglas, la IA escribió los módulos del pipeline uno por uno. Nosotros los corríamos con nuestros datos,
-revisábamos la salida y pedíamos cambios antes de pasar al siguiente. Hizo también las descargas de Google Trends
-desde nuestro navegador, buscó los tabulados de INEGI y escribió los descargadores de Kworb y MusicBrainz; nosotros
-autorizamos cada descarga, revisamos las tablas y las subimos a staging.
+## 2. Tareas para las cuales lo usamos
 
-Las decisiones de fondo salieron de discutir los resultados. Cuando la IA propuso conservar la muestra de Kworb de
-E1, le pedimos medir su cobertura, y al ver que cubría una parte pequeña del consumo decidimos ampliar la fuente.
-Pedimos agregar la ENDUTIH de cada año porque usar solo 2024 deformaba el reparto por estado, y aprobamos medir la
-violencia física con víctimas mujeres. En las páginas de Quarto pedimos separar los hallazgos, no repetir la misma
-limitación en cada página y escribir de forma más directa.
+### a) Plan de trabajo y reglas
 
-## Lo que comprobamos
+Le pedimos un plan a partir del instructivo y de lo que ya teníamos de E1, y le pusimos condiciones: cuidar los
+créditos de BigQuery, no hacer commits, usar polars como en el laboratorio y seguir la
+estructura de la práctica 5, con funciones documentadas y comentarios escritos como los escribiría una persona.
+También decidimos el alcance. `es_misogina` se llena solo con la etiqueta humana de MiSonGyny, el RNPDNO queda
+como fuente de contraste y de la ENDIREH usamos los tabulados en lugar del microdato.
 
-El pipeline corre de principio a fin con un solo comando y se detiene si alguna validación falla; esas validaciones
-están descritas en [Pipeline](pipeline.qmd). Comparamos las fórmulas de Gini, entropía y η² con los ejemplos
-resueltos de los apuntes del curso y dieron lo mismo. Revisamos que las sumas de carpetas, víctimas y streams se
-conservaran en cada paso, desde staging hasta el DW, y que el reparto por estado devolviera el consumo nacional.
+### b) Código del pipeline
 
-También contrastamos cifras con fuentes externas. La prevalencia nacional de la ENDIREH 2021 (42.8 %) y el
-porcentaje de usuarios de internet de la ENDUTIH 2024 (83.1 %) coinciden con lo que publica INEGI, el reguetón de
-2021 coincide con la descarga que hicimos en E1, y los streams de Kworb coinciden con los de Kaggle para las mismas
-canciones. Las vistas del DataMart las probamos en seco en BigQuery antes de crearlas.
+Escribió los módulos del pipeline uno por uno. Nosotros los corríamos con nuestros datos, revisábamos la salida y
+pedíamos cambios antes de pasar al siguiente.
 
-## Lo que corregimos
+### c) Descargas de datos
 
-No todo lo que propuso la IA era correcto. Afirmó que 4,354 registros del RNPDNO eran duplicados y los eliminó;
-cuando le pedimos ejemplos vimos que eran personas distintas que se ven iguales porque al cargar staging quitamos
-los nombres, y cambiamos la decisión a conservarlos. Varios títulos de figuras decían algo que la figura no
-mostraba, el mapa tapaba la Ciudad de México con el Estado de México y los colores de cada tipo de violencia
-cambiaban de una figura a otra. En una tabla de cobertura escribió cifras de 2021 que no correspondían a los datos.
-Tampoco había notado que las carpetas de lesiones incluyen víctimas hombres hasta que revisamos la violencia física
-por sexo. Al bajar Trends para los artistas nuevos, el autocompletado eligió temas equivocados, como un álbum en
-lugar de The Chainsmokers o a Ariana Grande en lugar de Doja Cat, porque el script no reconocía el tipo "rapera";
-lo detectamos al revisar el tema de cada artista antes de usar los datos. También había un error en la limpieza:
-las canciones que solo estuvieron en el chart fuera de 2015–2025 quedaban sin género aunque su artista lo tuviera.
-Todo esto se corrigió contra las tablas que genera el pipeline.
+Escribió el script que descarga Google Trends, que corrió en nuestro navegador. También buscó los tabulados de
+INEGI y escribió los descargadores de Kworb y MusicBrainz. Nosotros autorizamos cada descarga y revisamos las tablas.
 
-En el informe solo dejamos interpretaciones que se sostienen con una cifra o una figura de nuestros datos. Con la
-muestra de E1, la diferencia de misoginia entre géneros no era significativa y no la afirmamos; solo la reportamos
-como hallazgo cuando el catálogo completo dio suficientes canciones etiquetadas para sostenerla.
+### d) Análisis exploratorio y preparación
+
+Calculó las medidas descriptivas, de concentración y de reducción, y generó las figuras. Las decisiones salieron
+de discutir los resultados. Cuando propuso conservar la muestra de Kworb de E1, le pedimos medir su cobertura, y al
+ver que cubría una parte pequeña del consumo decidimos ampliar la fuente. Pedimos agregar la ENDUTIH de cada año
+porque usar solo 2024 deformaba el reparto por estado, y aprobamos medir la violencia física con víctimas mujeres.
+
+### e) Redacción de las páginas
+
+Redactó los borradores de las páginas de Quarto. Le pedimos separar los hallazgos, no repetir la misma limitación
+en cada página y escribir de forma más directa.
+
+### f) Revisión final contra el instructivo
+
+Antes de entregar le pedimos revisar cada página contra los requisitos del instructivo. De esa revisión salieron
+la ampliación de Google Trends hasta cubrir el 90 % de los streams de cada año, cuatro figuras nuevas
+(localización, dispersión entre violencia familiar y sexual, Pareto de subtipos de delito y cobertura de Kworb),
+tramas para que las figuras se lean en escala de grises, una reescritura del texto con un lenguaje más natural y
+la verificación de las referencias. Quitamos la que no tenía una versión de acceso libre.
+
+## 3. Prompts empleados (resumen fiel)
+
+Para el plan le dimos el instructivo de E2 y las páginas de E1 y le pedimos proponer los pasos para ir de staging
+al DW con un solo comando, cuidando los créditos de BigQuery y sin escribir nada en la nube sin preguntarnos.
+
+Para el análisis exploratorio le pedimos describir cada variable según su tipo, con la medida y la figura que
+corresponden, calcular Gini y entropía por año y explicarnos qué significa cada resultado para las preguntas
+P1–P4 antes de escribirlo.
+
+Para la limpieza le pedimos mostrar ejemplos de cada problema antes de decidir qué hacer con él, y no borrar ni
+imputar nada sin una regla que pudiéramos justificar.
+
+Para las fuentes nuevas le pedimos medir primero cuánto del consumo cubría la muestra de E1 y, con esa cifra,
+proponer cómo ampliarla.
+
+Para la revisión final le pedimos revisar todo lo hecho en E2 siguiendo el instructivo de requisitos, página por
+página, y señalarnos lo que faltara o no se sostuviera con los datos.
+
+Para la redacción le pedimos un lenguaje más natural y directo, que dijera lo que es cada cosa sin frases
+rebuscadas, y sin cambiar ninguna cifra.
+
+Para las figuras le pedimos que cada una cumpliera los requisitos de calidad del instructivo, con título que diga
+lo que muestra, ejes con nombre y unidades, y que se leyera en escala de grises.
+
+Para las referencias le pedimos citar solo fuentes con una versión de acceso libre que cualquiera pudiera abrir, y
+quitar las que no la tuvieran.
+
+## 4. Qué hicimos con la salida obtenida
+
+Revisamos todo lo que produjo la IA antes de aceptarlo. Auditamos el código que escribió, módulo por módulo, y lo
+corrimos con nuestros datos para confirmar que hiciera lo que decía. Abrimos cada figura y revisamos que el título
+dijera lo que muestra, que los ejes tuvieran nombre y unidades, que las cifras coincidieran con las tablas y que se
+leyera en escala de grises. Leímos cada página completa, comparamos cada cifra del texto con las tablas que genera el
+pipeline y reescribimos lo que no estaba claro o no se sostenía con los datos. Además:
+
+- El pipeline corre de principio a fin con un solo comando y se detiene si alguna validación falla; esas
+  validaciones están descritas en [Pipeline](pipeline.qmd).
+- Comparamos las fórmulas de Gini, entropía y η² con los ejemplos resueltos de los apuntes del curso y dieron lo
+  mismo.
+- Revisamos que las sumas de carpetas, víctimas y streams se conservaran en cada paso, desde staging hasta el DW, y
+  que el reparto por estado devolviera el consumo nacional.
+- Contrastamos cifras con fuentes externas. La prevalencia nacional de la ENDIREH 2021 (42.8 %) y el porcentaje de
+  usuarios de internet de la ENDUTIH 2024 (83.1 %) coinciden con lo que publica INEGI, el reguetón de 2021
+  coincide con la descarga que hicimos en E1, y los streams de Kworb coinciden con los de Kaggle para las mismas
+  canciones.
+- Probamos las vistas del DataMart en seco en BigQuery antes de crearlas.
+- Después de cada reescritura del texto comparamos todas las cifras de cada página antes y después, y no cambió
+  ninguna.
+- Revisamos las referencias contra el texto de los artículos. La cita de Salganik et al. (2006) la comprobamos en
+  la copia de libre acceso que tiene uno de los autores.
+- Antes de aceptar que se eliminara un registro pedimos ejemplos. Así vimos que 4,354 filas del RNPDNO que parecían
+  duplicadas eran personas distintas, y las conservamos.
+- Revisamos a mano el tema de Google Trends de cada artista nuevo antes de usar sus datos, y corregimos 21 que el
+  autocompletado había elegido mal.
+- Revisamos la violencia física por sexo, y por eso la medimos con víctimas mujeres, ya que las carpetas de lesiones
+  incluyen hombres.
+- Revisamos que ninguna canción quedara sin género cuando su artista sí lo tenía.
+- Al regenerar las figuras comparamos cada una con la versión anterior, color por color, para no perder cambios.
+
+En el informe solo dejamos interpretaciones que se sostienen con una cifra o una figura de nuestros datos. Con la muestra de E1, la diferencia de misoginia entre
+géneros no era significativa y no la afirmamos; solo la reportamos como hallazgo cuando el catálogo completo dio
+suficientes canciones etiquetadas para sostenerla.

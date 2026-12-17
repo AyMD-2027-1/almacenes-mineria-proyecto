@@ -8,7 +8,7 @@ llave natural es el año, la entidad, la edad y el sexo, y no tiene filas idént
 
 ## Qué encontramos y qué decidimos
 
-La tabla está completa y sin marcadores: sus 77,440 filas son 11 años por 32 entidades por 2 sexos por 110 edades.
+La tabla está completa y sin marcadores, y sus 77,440 filas son 11 años por 32 entidades por 2 sexos por 110 edades.
 La leímos ya filtrada a 2015–2025 en BigQuery, para no escanear años que no usamos. Los nombres de las 32 entidades
 vienen en mayúsculas y sin acentos, así que la unimos a las demás fuentes por la clave INEGI, sin perder filas. Es la
 base de las 352 filas del contexto, porque es la única fuente con todas las entidades en todos los años.

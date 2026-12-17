@@ -8,12 +8,13 @@ leídas, una por entidad, sin filas idénticas ni llaves repetidas.
 
 ## Qué encontramos y qué decidimos
 
-A nivel estatal la tabla está completa: tiene las 32 entidades y el total nacional, sin nulos, porque las celdas
+A nivel estatal la tabla está completa. Tiene las 32 entidades y el total nacional, sin nulos, porque las celdas
 confidenciales del ITER (`*`) solo aparecen en localidades pequeñas, que no leímos. Excluimos la fila nacional del
 contexto estatal, porque no es una entidad.
 
 El dato es de un solo año, 2020, así que lo repetimos en los demás años, que son 320 de 352 celdas del contexto,
-porque el indicador cambia despacio. En la reducción resultó redundante con la pobreza (ρ = −0.86), así que lo sacamos
-del análisis y lo conservamos en la dimensión, porque la pobreza se mide en más años.
+porque el indicador cambia despacio. En la reducción resultó redundante con el porcentaje de población en pobreza de CONEVAL
+([F15](f15_coneval.qmd)), con ρ = −0.86, así que lo sacamos del análisis y lo conservamos en la dimensión, porque
+CONEVAL mide la pobreza en más años (2016, 2018, 2020 y 2022).
 
 [← Volver a calidad por fuente](../calidad.qmd)

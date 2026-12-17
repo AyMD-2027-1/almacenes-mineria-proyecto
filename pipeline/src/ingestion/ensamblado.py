@@ -163,7 +163,7 @@ def ensamblar_rnpdno(catalogo: pl.DataFrame, registros: pl.DataFrame | None = No
         catalogo (pl.DataFrame): catálogo de entidades.
         registros (pl.DataFrame | None): registros del RNPDNO; si es None se
             usa la copia de staging tal como viene. La limpieza pasa aquí los
-            registros ya sin duplicados.
+            registros con las edades imposibles en nulo.
 
     Returns:
         tuple[pl.DataFrame, int]: la tabla al grano de entidad y mes, con las

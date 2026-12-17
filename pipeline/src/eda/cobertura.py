@@ -135,7 +135,7 @@ def figura_cobertura(cobertura: pl.DataFrame) -> None:
     ax.set_ylabel("Cobertura del Top 200 diario")
     ax.legend(loc="upper left")
     inicio, fin = cobertura.row(0, named=True), cobertura.row(-1, named=True)
-    ax.set_title(f"Las 300 canciones cubren {inicio['cobertura_streams']:.0%} de los streams del Top 200 en "
+    ax.set_title(f"Las canciones de Kworb cubren {inicio['cobertura_streams']:.0%} de los streams del Top 200 en "
                  f"{inicio['anio']} y {fin['cobertura_streams']:.0%} en {fin['anio']}", fontsize=11)
     guardar(fig, "cobertura_kworb")
 

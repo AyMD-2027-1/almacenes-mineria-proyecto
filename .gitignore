@@ -17,3 +17,5 @@ __pycache__/
 *.parquet
 !pipeline/data/sample/*.csv
 *.json
+# Los temas de Trends revisados a mano sí se versionan, para repetir la descarga igual.
+!pipeline/src/ingestion/collection/trends_temas_revisados.json

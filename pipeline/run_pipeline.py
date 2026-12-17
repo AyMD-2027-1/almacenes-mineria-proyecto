@@ -110,8 +110,13 @@ def elegir_etapas(desde: str | None, solo: str | None, sin_carga: bool = False) 
 
     Returns:
         list[str]: nombres de las etapas, en orden.
+
+    Raises:
+        ValueError: si se pide correr solo una etapa de carga y a la vez omitir las cargas.
     """
     nombres = list(ETAPAS)
+    if solo and sin_carga and solo in ETAPAS_BIGQUERY:
+        raise ValueError(f"--solo {solo} escribe en BigQuery y no se puede combinar con --sin-carga")
     if solo:
         return [solo]
     elegidas = nombres[nombres.index(desde):] if desde else nombres

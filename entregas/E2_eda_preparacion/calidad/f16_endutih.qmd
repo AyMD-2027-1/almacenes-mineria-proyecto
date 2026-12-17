@@ -12,14 +12,14 @@ entidad, sin filas idénticas.
 ## Por qué agregamos una tabla en E2
 
 Con solo el microdato de 2024, el reparto usaba esos usuarios para toda la década. Pero el acceso creció de 56 % en
-2015 a 87 % en 2025, y de forma desigual: Chiapas pasó de 33 a 74 % y la Ciudad de México de 73 a 96 %. Con 2024 para
+2015 a 87 % en 2025, y de forma desigual, porque Chiapas pasó de 33 a 74 % y la Ciudad de México de 73 a 96 %. Con 2024 para
 todo, en 2015 el peso de Chiapas quedaba 36 % inflado y el de la Ciudad de México 27 % por debajo. Por eso tomamos los
 tabulados de INEGI "Usuarios de internet, por entidad federativa, según sexo" de cada año con
 `src/ingestion/collection/endutih.py`.
 
 ## Qué encontramos y qué decidimos
 
-Las 1,146 filas idénticas del microdato son personas distintas: el identificador de vivienda, hogar y persona no está
+Las 1,146 filas idénticas del microdato son personas distintas, porque el identificador de vivienda, hogar y persona no está
 entre las columnas leídas, y el factor de expansión lo comparten las personas de una misma unidad de muestreo. Las
 conservamos, porque con todas las filas el porcentaje ponderado de usuarios da 83.1 %, la cifra de INEGI.
 

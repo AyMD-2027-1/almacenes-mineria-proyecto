@@ -3,13 +3,13 @@ title: "F6. MiSonGyny · etiquetas de misoginia"
 ---
 
 Es un corpus de letras en español etiquetadas a mano. La tarea 1 dice si la letra es misógina o no (M o NM), y la
-tarea 2 en qué categoría cae: odio (H), sexualización (S), violencia (V) o no relacionada (NR). En staging está en
+tarea 2 en qué categoría cae, entre odio (H), sexualización (S), violencia (V) o no relacionada (NR). En staging está en
 `stg_misongyny`, con 4,913 filas y 5 columnas; su llave natural es el archivo de origen y el `id`, y no tiene filas
 idénticas ni llaves repetidas.
 
 ## Qué encontramos
 
-La tabla junta seis archivos: los de entrenamiento de la tarea 1 (2,104 filas) y de la tarea 2 (1,168), los de prueba
+La tabla junta seis archivos, que son los de entrenamiento de la tarea 1 (2,104 filas) y de la tarea 2 (1,168), los de prueba
 de cada tarea (527 y 293), que vienen sin etiqueta, y los TEST_LABELS con esas etiquetas, ligadas por `id`. De ahí sale
 el 16.7 % de nulos de la etiqueta. Además, una fila con archivo de origen "archivo_origen" es el encabezado del
 archivo, que se cargó como si fuera un dato.
@@ -20,8 +20,13 @@ Eliminamos la fila del encabezado, porque no es una canción, y unimos las etiqu
 `id`, como las publica el corpus. A las 4,795 de 5,177 canciones del chart que no están en el corpus les dejamos
 `es_misogina` vacío, porque solo usamos la etiqueta humana y el clasificador corresponde al modelado.
 
+En E1 advertimos que estas categorías no corresponden a los tipos del artículo 6 de la LGAMVLV, que describen actos
+contra una víctima, y que se acercan más a la violencia mediática. Por eso el tipo que les asignamos (S a sexual, V a
+física y H a psicológica) se lee como la violencia que la letra representa; solo sirve para comparar el orden de los
+tipos en P4.
+
 El emparejamiento con Kworb es por título y artista simplificados, y descartamos 280 títulos iguales que pertenecían
 a otro artista. Quedan 382 canciones, 175 misóginas y 207 no, que suman el 12 % de los streams. Las 175 misóginas
-tienen categoría de la tarea 2: 139 de sexualización, 20 de violencia y 16 de odio.
+tienen categoría de la tarea 2, con 139 de sexualización, 20 de violencia y 16 de odio.
 
 [← Volver a calidad por fuente](../calidad.qmd)

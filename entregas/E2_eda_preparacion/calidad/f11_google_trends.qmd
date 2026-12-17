@@ -4,7 +4,7 @@ title: "F11. Google Trends · interés por estado"
 
 El interés de búsqueda por estado es la base para repartir el consumo nacional entre entidades. E1 definió repartir
 el consumo con el Trends del artista en cada año y, si no lo hay, con el de su género, pero en staging solo estaba el
-reguetón de 2021 (`stg_trends_regueton_tema_2021`, 32 filas). En E2 agregamos tres tablas, sin filas idénticas ni
+reguetón de 2021 (`stg_trends_regueton_tema_2021`, 32 filas). En E2 agregamos cuatro tablas, sin filas idénticas ni
 llaves repetidas:
 
 - `stg_trends_macrogenero_anio` (2,464 filas): un tema por cada uno de los 7 macrogéneros, por año y estado.
@@ -12,20 +12,24 @@ llaves repetidas:
   artistas en total.
 - `stg_trends_artista_anio_completo` (9,376 filas): los 293 artista-año de 173 artistas que entraron a ese top al
   ampliar Kworb.
+- `stg_trends_artista_anio_ampliado` (19,680 filas): 615 artista-año de 391 artistas, los que faltaban en cada año
+  para que el 90 % de sus streams tenga Trends propio.
 
 Todas se descargaron una vez por año de 2015 a 2025 con `pipeline/src/ingestion/collection/trends_descarga.js`; su
 contenido y validación se resumen en [Datos agregados en E2](../datos_nuevos.qmd#tablas-nuevas).
 
 ## Qué encontramos
 
-Las 77 descargas por género y las 663 por artista traen los 32 estados, sin nulos ni duplicados, y el reguetón de
-2021 descargado en E2 coincide con el de E1, con un Spearman de 0.99 y una diferencia media de 1.1 puntos. Algunos
-estados aparecen sin valor en estados con poco volumen: el regional mexicano tiene 17 celdas en cero y la electrónica
-43, y 34 de las 663 descargas por artista tienen menos de 28 estados con valor.
+Las 77 descargas por género y las 1,278 por artista traen los 32 estados, sin nulos ni duplicados, y el reguetón de 2021
+descargado en E2 coincide con el de E1, con un Spearman de 0.99 y una diferencia media de 1.1 puntos. Algunas
+búsquedas aparecen sin valor en estados con poco volumen. El regional mexicano tiene 17 celdas en cero y la
+electrónica 43, y 146 de las 1,278 descargas por artista tienen menos de 28 estados con valor.
 
-El autocompletado de Trends, que elige el tema de cada artista, se equivocó en cuatro casos: The Chainsmokers quedó
+El autocompletado de Trends, que elige el tema de cada artista, se equivocó en cuatro casos. The Chainsmokers quedó
 como uno de sus álbumes, El Fantasma como el musical *El fantasma de la ópera*, Rich Music LTD como una tienda de
-instrumentos y Doja Cat como Ariana Grande. Otros cuatro artistas, Mora, MAGIC!, OMI y Los Legendarios, no tienen tema
+instrumentos y Doja Cat como Ariana Grande. En la tercera tabla revisamos a mano el tema de los 265 artistas nuevos y corregimos 21,
+como LISA, a la que asignamos el tema de la integrante de BLACKPINK, o Firme, que es Grupo Firme; otros 18 no
+tienen tema de artista y su nombre es ambiguo, como LP o Passenger. Otros cuatro artistas, Mora, MAGIC!, OMI y Los Legendarios, no tienen tema
 de artista y su nombre es una palabra común, así que su búsqueda mide otra cosa, como la fruta en el caso de Mora.
 Trends escribe algunos estados de otra forma, como "Coahuila de Zaragoza", y usa el código anterior de la Ciudad de
 México, `MX-DIF`.
@@ -33,11 +37,12 @@ México, `MX-DIF`.
 ## Qué decidimos
 
 Elegimos a mano el tema correcto de los cuatro artistas mal identificados y dejamos la corrección en
-`TEMAS_CORREGIDOS` del script, para que la descarga se pueda repetir igual. A los cuatro cuyo nombre es una palabra
-común no les usamos la búsqueda (`trends_excluidos` en `config.yaml`), y su peso sale del género. Las 34 descargas de
+`TEMAS_CORREGIDOS` del script, y los de la tercera tabla en `trends_temas_revisados.json`, para que la descarga se
+pueda repetir igual. Los 18 artistas ambiguos no se buscaron y su peso sale del género. A los cuatro cuyo nombre es una palabra
+común no les usamos la búsqueda (`trends_excluidos` en `config.yaml`), y su peso sale del género. Las 146 descargas de
 artista y 3 de género con menos de 28 entidades con valor pasan al siguiente nivel del reparto, como define E1.
 Unimos por el código ISO y no por el nombre, porque es estable entre fuentes, y guardamos `MX-CMX`, el código
-vigente, en `dim_entidad`. Con este reparto, el 75 % de los streams usa el Trends del propio artista, el 15 % el de su
-género y el 9.5 % solo los usuarios de internet.
+vigente, en `dim_entidad`. Con este reparto, el 88 % de los streams usa el Trends del propio artista, el 6.6 % el de su
+género y el 5.6 % solo los usuarios de internet.
 
 [← Volver a calidad por fuente](../calidad.qmd)

@@ -2,20 +2,37 @@
 title: "Parte A · Análisis exploratorio"
 ---
 
-Hicimos el análisis exploratorio sobre el dataset analítico ensamblado al grano de E1, antes de limpiar y con solo
-los tipos y las fechas convertidos, para que las decisiones de la Parte B salieran de los datos tal como llegan. La
-única excepción son los streams por canción y mes, que describimos solo en los meses en que la canción estuvo en el
-chart: fuera de él valen cero por construcción, y esos ceros medirían cuántos meses faltan, no cuánto se escucha.
+Hicimos el análisis exploratorio sobre el dataset analítico ensamblado al grano de E1, antes de limpiarlo. Solo
+convertimos los tipos y las fechas, para que las decisiones de la Parte B salieran de los datos tal como llegan. Los
+streams por canción y mes los describimos únicamente en los meses en que cada canción estuvo en el chart, porque en
+los demás meses valen cero por construcción y esos ceros mezclarían el consumo con el tiempo que la canción pasó
+fuera del chart.
 
-Los resultados están en tres páginas: la [estadística descriptiva](eda_descriptiva.qmd) en sus cuatro dimensiones y
+Los resultados se reparten en tres páginas, la [estadística descriptiva](eda_descriptiva.qmd) en sus cuatro dimensiones y
 por grupo, la [concentración y heterogeneidad](eda_concentracion.qmd) con el Gini y la entropía, y los
 [hallazgos](hallazgos.qmd) que se desprenden para las preguntas de E0. La calidad de cada fuente a su granularidad
 original está en [Calidad por fuente](calidad.qmd). Todo se reproduce con `python run_pipeline.py --solo eda`, que
 deja las tablas en `pipeline/data/data-processed/eda/` y las figuras en `img/`.
 
+## Cómo elegimos los gráficos
+
+Elegimos cada gráfico según el tipo de variable y la pregunta que responde.
+
+- Los streams por canción, una sola variable numérica, van en un histograma, porque interesa la forma de la
+  distribución; la escala logarítmica se justifica en [su apartado](eda_descriptiva.qmd#escala-log).
+- Las tasas por año y por región, una numérica por grupos, van en boxplots, que muestran la mediana, la dispersión y los
+  estados atípicos.
+- Las carpetas por mes, el Gini y la entropía por año van en líneas, porque el eje es el tiempo.
+- El macrogénero va en barras ordenadas por participación, porque tiene más de cinco categorías y un pastel no dejaría
+  compararlas.
+- La mezcla de tipos por estado cruza dos categóricas y va en barras apiladas al 100 %.
+- Las diferencias entre estados van en un mapa de tasas, porque uno de conteos mostraría dónde vive más gente.
+- La concentración va en curvas de Lorenz, que acompañan al Gini, y la correlación en un mapa de calor, porque son 16
+  variables.
+
 ## Datos de partida
 
-El dataset analítico tiene una tabla por cada grano de E1, y las tres cubren de enero de 2015 a diciembre de 2025:
+El dataset analítico tiene una tabla por cada grano de E1, y las tres cubren de enero de 2015 a diciembre de 2025.
 
 - `analitico_violencia`: 415,065 filas y 12 variables, por entidad, delito o registro y mes, en las 32 entidades.
   Viene del SESNSP (F1) y del RNPDNO (F13), que solo llega a agosto de 2023.
@@ -37,7 +54,7 @@ registros de mujeres por entidad y mes.
 
 En consumo, Kworb publica semanas que terminan en jueves. Repartimos los streams de cada semana entre los meses
 según cuántos de sus siete días caen en cada uno, lo que conserva la suma, y las semanas en el chart y la mejor
-posición se cuentan en el mes en que termina la semana. El país y el macrogénero se asignan por artista: de
+posición se cuentan en el mes en que termina la semana. El país y el macrogénero se asignan por artista. De
 MusicBrainz tomamos el primer resultado si el nombre coincide, y el macrogénero sale de sus cinco etiquetas más
 votadas.
 

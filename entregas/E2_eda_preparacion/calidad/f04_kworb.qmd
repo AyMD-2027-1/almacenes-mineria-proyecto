@@ -13,7 +13,7 @@ las que usa el pipeline. Por qué ampliamos la fuente y cuánto cubre cada versi
 ## Qué encontramos
 
 En la tabla completa, el 54.8 % de las celdas tiene `--`, que significa que esa semana la canción no estuvo en el
-chart: es un cero, no un faltante, y abunda porque cada canción aparece en todas las semanas de su página aunque solo
+chart. Ese valor es un cero, y abunda porque cada canción aparece en todas las semanas de su página aunque solo
 haya estado en el chart en algunas. Hay 10,363 filas que no son semanas, casi todas de resumen ("Total" y "Peak"), y
 9,905 meses de canción fuera de la ventana. De las 5,177 canciones, 55 no tienen historial, 54 porque su página no
 trae la columna de México y una porque la página ya no existe, y dos vienen sin título. Para las mismas canciones,
@@ -23,7 +23,8 @@ Kworb coincide con el Top 200 diario de Kaggle, con un Spearman de 0.93 a 0.97 y
 
 Al ensamblar excluimos las filas de resumen y los meses fuera de 2015–2025, y repartimos los streams de cada semana
 entre meses según sus días, lo que conserva exacta la suma. Al limpiar eliminamos las 37,941 de 69,982 filas de
-canción y mes con 0 streams, porque son un cero estructural: la canción no estaba en el chart.
+canción y mes con 0 streams, porque son un cero estructural de los meses en que la canción no estaba en el
+chart.
 
 Las 55 canciones sin historial quedan en el catálogo pero sin consumo, y las dos sin título se conservan, porque la
 llave es el identificador de Spotify. Los 1,946 meses de streams fuera de las cercas de Tukey también se conservan y

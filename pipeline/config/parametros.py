@@ -66,7 +66,7 @@ CANCIONES_MUESTRA = PARAMETROS["muestreo"]["canciones_muestra"]
 TOLERANCIA_HALLAZGOS = PARAMETROS["verificacion"]["tolerancia"]
 
 # Reparto del consumo nacional entre entidades.
-ARTISTAS_POR_ANIO = PARAMETROS["pesos"]["artistas_por_anio"]
+COBERTURA_TRENDS = PARAMETROS["pesos"]["cobertura_trends"]
 ENTIDADES_MINIMAS = PARAMETROS["pesos"]["entidades_minimas"]
 TABLAS_TRENDS_ARTISTA = PARAMETROS["pesos"]["trends_artista"]
 TRENDS_EXCLUIDOS = PARAMETROS["pesos"]["trends_excluidos"]

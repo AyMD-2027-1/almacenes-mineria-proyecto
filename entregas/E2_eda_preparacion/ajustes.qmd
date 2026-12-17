@@ -2,10 +2,10 @@
 title: "Ajustes a E1"
 ---
 
-El análisis exploratorio no cambió el grano, las dimensiones ni el DDL de E1: las siete tablas del esquema estrella
+El análisis exploratorio no cambió el grano, las dimensiones ni el DDL de E1, y las siete tablas del esquema estrella
 se poblaron tal como se diseñaron. Lo que sí cambió fueron algunas fuentes, el uso de otras y dos consultas del
 DataMart. La versión original de E1 se conserva intacta en `entregas/E1_arquitectura_dw/`, y la versión vigente, que
-llamamos E1 v2, está en `sql/` y en `pipeline/`. No hubo pivote: el objetivo de minería de datos, las preguntas P1–P4
+llamamos E1 v2, está en `sql/` y en `pipeline/`. No hubo pivote. El objetivo de minería de datos, las preguntas P1–P4
 y el criterio de éxito de E0 siguen siendo los mismos.
 
 ## Fuentes agregadas a staging
@@ -18,8 +18,9 @@ muestra de E1 medía solo una parte pequeña de la música más escuchada de la 
 completa en esta etapa.
 
 Google Trends solo tenía el reguetón de 2021. Agregamos el interés por estado de 7 géneros en 11 años y el de los
-artistas del top 50 de cada año, incluidos los que entraron a ese top al ampliar Kworb. Es el reparto por estado que
-definió E1; solo faltaban los datos para aplicarlo.
+artistas que, en orden de streams, cubren el 90 % de lo escuchado en cada año, incluidos los que entraron al ampliar
+Kworb. Primero bajamos solo el top 50 de cada año, pero en 2015–2021 dejaba fuera más de un tercio de los streams. Es
+el reparto por estado que definió E1; solo faltaban los datos para aplicarlo.
 
 Los usuarios de internet eran solo los del microdato de 2024, pero el acceso creció de 56 a 87 % en la década, y con
 2024 para toda la década el peso de Chiapas en 2015 quedaba 36 % inflado. Agregamos los tabulados de 2015 a 2025, con
@@ -32,7 +33,7 @@ llena las columnas `prevalencia_*` que el DDL ya tenía previstas para P4.
 
 E1 dejó la capa silver para esta entrega, en el dataset `misoginia_silver`. La limpieza se hace en Python, y el
 pipeline sube el resultado a BigQuery con los nombres de E1, como se puede ver en la @tbl-silver. Se respeta la regla
-de E1 de que cada nivel solo lee del anterior: el esquema estrella se arma únicamente con estas tablas, leídas de
+de E1 de que cada nivel solo lee del anterior, porque el esquema estrella se arma únicamente con estas tablas, leídas de
 BigQuery después de subirlas. Con `--sin-carga`, que no se conecta para escribir, se usa la copia local de las mismas
 tablas.
 
@@ -62,8 +63,14 @@ ahora se recrean desde `sql/consultas_mart.sql` en cada carga, para que el repos
 corre.
 
 En E1 el indicador de P2 eran las carpetas en todos los tipos, pero el 56 % de las víctimas de lesiones son hombres
-(hallazgo H3). Como P2 trata de la violencia contra las mujeres, en `p2_serie_mensual_nacional` y
-`p2_panel_entidad_anio` la violencia física se mide ahora con víctimas mujeres.
+(hallazgo H3). Como P2 y P4 tratan de la violencia contra las mujeres, en `p2_serie_mensual_nacional`,
+`p2_panel_entidad_anio` y `p4_tipos_musica_vs_oficial` la violencia física se mide ahora con víctimas mujeres.
+
+Al revisar la entrega corregimos tres cosas más. En P2, la población deja fuera a los estados sin dato, el panel anual
+solo usa años completos y el control pasó del homicidio total a los hombres víctimas de homicidio, por lo que la
+columna `tasa_indicador_100k_mujeres` ahora se llama `tasa_indicador_100k`. En P3, un tipo sin canciones en un mes
+cuenta como 0 en la media móvil. Ningún tipo cambia de lugar en P4 y las correlaciones nacionales de P2 cambian a lo
+más 0.02.
 
 ## Uso de las fuentes
 
@@ -73,8 +80,9 @@ como fuente secundaria de contraste; P2 sigue cubierta por el SESNSP, y la limit
 ## Presentación de las entidades y del sitio
 
 Natural Earth y Google Trends usan el código anterior de la Ciudad de México, y E1 no definía cuál guardar;
-`dim_entidad.iso_3166_2` guarda `MX-CMX`, el código vigente que el formato del DDL ya pedía. Cada fuente escribe
-los nombres de entidad a su manera, y el SESNSP usa formas largas como "Coahuila de Zaragoza" o "México"; por eso
-`dim_entidad.entidad`, que tomaba el nombre del catálogo de nombres, ahora usa los 32 nombres oficiales definidos en `config.yaml`, y como las uniones siguen siendo por la clave INEGI, ninguna cifra
-cambia. Por último, agregamos `lang: es` a `_quarto.yml` para que las referencias de las páginas salgan en español;
-las páginas de E0 y E1 no se volvieron a generar.
+`dim_entidad.iso_3166_2` guarda `MX-CMX`, el código vigente que el formato del DDL ya pedía. Cada fuente escribe los
+nombres de entidad a su manera, y el SESNSP usa formas largas como "Coahuila de Zaragoza" o "México"; por eso
+`dim_entidad.entidad`, que tomaba el nombre del catálogo de nombres, ahora usa los 32 nombres oficiales definidos en
+`config.yaml`, y como las uniones siguen siendo por la clave INEGI, ninguna cifra cambia. Por último, agregamos `lang:
+es` a `_quarto.yml` para que las referencias de las páginas salgan en español, y volvimos a generar las páginas de E0
+y E1 para que el menú incluya E2; su contenido no cambió.

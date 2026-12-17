@@ -19,25 +19,29 @@ No imputamos víctimas, sexo ni edad, porque eso inventaría personas, y no rell
 el contexto interpolamos entre mediciones y repetimos la más cercana en los extremos, porque esos indicadores cambian
 despacio; la ENDIREH queda vacía fuera de 2016 y 2021.
 
-El caso contrario son los ceros que en realidad faltan: ocho estados empiezan la serie de feminicidio con 12 meses o
-más en cero, 900 celdas en total. Los convertimos en faltantes, porque la fiscalía todavía no clasificaba el delito y
-un cero diría que no hubo feminicidios.
+El caso contrario son los ceros que en realidad faltan. Ocho estados empiezan la serie de feminicidio con 12 meses o
+más en cero. Son 225 combinaciones de estado y mes, o 900 celdas, porque cada una se repite en las cuatro modalidades
+del delito. Los convertimos en faltantes, porque la fiscalía todavía no clasificaba el delito y un cero diría que no
+hubo feminicidios. Pasa lo mismo con las víctimas de lesiones de Aguascalientes en toda la ventana y de la Ciudad de
+México de 2015 a 2017, donde hay miles de carpetas y ninguna víctima mujer porque no se identificó el sexo. Son 672 celdas,
+en las que anulamos las víctimas y conservamos las carpetas.
 
 ### Duplicados
 
 No hay llaves repetidas en las fuentes que tienen llave, pero hay filas idénticas en el RNPDNO (4,354) y en la ENDUTIH
 (1,146). Las conservamos, porque ninguna de las dos fuentes trae un identificador de persona, y en el RNPDNO casi
-todas esas filas están testadas: son personas distintas que se ven iguales. En MiSonGyny, una canción aparece repetida con
-etiquetas distintas y el corpus no dice cuál es la correcta; usamos la del primer `id` en orden alfabético para que
-el resultado no cambie entre corridas.
+todas esas filas están testadas, así que son personas distintas que se ven iguales. En MiSonGyny, una canción aparece repetida
+con etiquetas distintas y el corpus no dice cuál es la correcta; usamos la del primer `id` en orden alfabético para
+que el resultado no cambie entre corridas.
 
 ### Atípicos
 
 Hay 1,946 meses de streams fuera de las cercas de Tukey, 320 meses de violencia atípicos dentro de su estado (puntaje
-z robusto mayor a 3.5 en valor absoluto) y 625 fuera de las cercas entre estados. Los conservamos, porque los éxitos
-y los picos de denuncias son el fenómeno de P1 y P2, y para que no dominen los cálculos comparamos los streams en
-escala logarítmica ([por qué](eda_descriptiva.qmd#escala-log)), donde solo quedan 806 fuera de las cercas, y la violencia en tasas. Las 7 edades del RNPDNO
-mayores a 110 años pasan a faltantes, porque una edad de 1,832 años es un error de captura.
+z robusto mayor a 3.5 en valor absoluto) y 625 fuera de las cercas entre estados. Los conservamos, porque los éxitos y
+los picos de carpetas son el fenómeno de P1 y P2, y para que no dominen los cálculos comparamos los streams en escala
+logarítmica ([por qué](eda_descriptiva.qmd#escala-log)), donde solo quedan 806 fuera de las cercas, y la violencia en
+tasas. Las 7 edades del RNPDNO mayores a 110 años pasan a faltantes, porque una edad de 1,832 años es un error de
+captura.
 
 ### Categorías inconsistentes
 
@@ -74,6 +78,7 @@ apartados anteriores.
 | stg_sesnsp_victimas.sexo | víctimas con sexo no identificado | 251,413 / 2,216,675 | no asignarlas a mujeres ni a hombres |
 | stg_sesnsp_victimas.rango_de_edad | mujeres víctimas sin edad especificada | 77,637 / 763,007 | no imputar |
 | analitico_violencia.carpetas (feminicidio) | estados que empiezan la serie con 12 meses o más en cero | 900 / 16,896 | volver nulo, no cero |
+| analitico_violencia.victimas_mujeres (lesiones) | entidad y año con carpetas y ninguna víctima mujer, porque no se identificó el sexo | 672 / 16,896 | volver nulo, no cero |
 | analitico_violencia, tasa mensual | mes atípico dentro de la serie de su estado | 320 / 20,895 | conservar |
 | analitico_violencia, tasa mensual | fuera de las cercas de Tukey entre estados | 625 / 20,895 | conservar y analizar en tasas |
 | stg_rnpdno.fila | registros idénticos en las 8 columnas | 4,354 / 116,945 | conservar |
@@ -114,28 +119,31 @@ reportamos además la prueba exacta de Fisher. Todas las pruebas dieron *p* de H
 - El tipo de violencia frente a la entidad en 2025, en 511,591 carpetas, tiene V = 0.20.
 
 En las pruebas de misoginia, el resto y los otros incluyen 64 canciones sin género, 31 de ellas misóginas. Con las
-382 canciones etiquetadas, el género se asocia con fuerza a la misoginia: son misóginas 105 de 134 canciones de urbano
+382 canciones etiquetadas, el género se asocia con fuerza a la misoginia. Son misóginas 105 de 134 canciones de urbano
 latino (78 %) y 15 de 85 de regional mexicano (18 %). Con la muestra de E1 la diferencia no era significativa; el
 resultado cambió porque ahora hay suficientes casos, no porque cambiara la regla.
 
-El país del artista también se asocia con la misoginia, pero va casi junto con el macrogénero: entre las etiquetadas,
+El país del artista también se asocia con la misoginia, pero va casi junto con el macrogénero. Entre las etiquetadas,
 el urbano latino tiene 2 artistas mexicanos de 134 y el regional mexicano 8 extranjeros de 85. Con estos datos no se
 puede separar el efecto del país del del género, así que el país sale del análisis y queda como atributo. El tipo de
-violencia por año es el caso de *n* enorme: significativo, pero sin importancia práctica. En el tipo por entidad la
-frecuencia esperada mínima es 0.2, pero solo el 3.9 % de las celdas queda por debajo de 5, y la regla de Cochran
-acepta hasta el 20 %, así que la prueba es confiable.
+violencia por año es el caso de *n* enorme, significativo y sin importancia práctica. En el tipo por entidad la
+frecuencia esperada mínima es 0.2, y aunque solo el 3.9 % de las celdas queda por debajo de 5, la regla de Cochran
+pide además que ninguna sea menor a 1. Como las carpetas tampoco son observaciones independientes, en las dos pruebas
+de violencia no nos apoyamos en la *p* sino en la V de Cramér.
 
 ### Correlación
 
 ![Correlación de Spearman entre las variables numéricas del panel entidad × año. Se escribe el valor cuando \|ρ\| ≥ 0.85.](img/reduccion_correlacion.png){#fig-correlacion}
 
-La @fig-correlacion muestra tres grupos redundantes. Las cuatro poblaciones tienen ρ ≈ 1, y se queda
+La @fig-correlacion muestra cuatro grupos redundantes. Las cuatro poblaciones tienen ρ ≈ 1, y se queda
 `poblacion_mujeres`, el denominador de las tasas. La tasa de feminicidio y la de sus víctimas tienen ρ = 1.00, y se
-queda la de carpetas. Las viviendas con internet y la pobreza tienen ρ = −0.86, y se queda la pobreza, medida en más
-años; como las viviendas con internet solo se miden en 2020 y los demás años repiten ese valor, repetimos el cálculo
-con una fila por entidad en 2020 y dio ρ = −0.83, todavía muy cerca del umbral. Las tasas de los distintos tipos de
-violencia no son redundantes entre sí, porque la correlación más alta, sexual con familiar, es de 0.83: miden cosas
-distintas.
+queda la de carpetas. En las lesiones, las carpetas y las víctimas mujeres tienen ρ = 0.93 y ordenan casi igual a los
+estados, pero las carpetas incluyen a los hombres, así que para la violencia física usamos las víctimas mujeres. Las
+viviendas con internet y la pobreza tienen ρ = −0.86, y se queda la pobreza, medida en más años; como las viviendas
+con internet solo se miden en 2020 y los demás años repiten ese valor, repetimos el cálculo con una fila por entidad
+en 2020 y dio ρ = −0.83, apenas debajo del umbral. La quitamos del análisis sobre todo porque solo tiene un año de
+medición y la pobreza tiene cuatro. Cada tasa de violencia aporta información propia, porque la
+correlación más alta entre ellas, sexual con familiar, es de 0.83.
 
 ### PCA
 
@@ -152,7 +160,7 @@ cargan casi igual. PC2 explica otro 25 %, para un acumulado de 96 %, y es casi s
 Decidimos conservar las variables originales. Dos componentes alcanzan el objetivo de 85 %, pero con cuatro
 variables eso ahorra muy poco, la segunda componente es prácticamente la población, que ya está en la dimensión, y
 las variables originales se interpretan directo y la dimensión de contexto del DW las necesita por separado. Lo que
-sí deja el PCA es la confirmación de lo que mostró la correlación: entre estados, internet y pobreza miden casi lo
+sí deja el PCA es la confirmación de lo que mostró la correlación, que entre estados internet y pobreza miden casi lo
 mismo.
 
 Para evitar fuga de información, `ajustar_pca()` recibe la tabla con la que se ajusta. En E2 la ajustamos con todos
@@ -172,7 +180,7 @@ numérica de cada variable, está en `pipeline/data/data-processed/reduccion/tab
 | bien_juridico_afectado, tipo_de_delito, subtipo_de_delito, modalidad | categórica | jerarquía | combinar en dim_tipo_violencia | son niveles de la misma jerarquía de delito; el subtipo define el tipo de la LGAMVLV y la modalidad evita duplicar carpetas |
 | tipo_lgamvlv | categórica | χ² | conservar | variable de P4; la mezcla de tipos cambia entre estados (V = 0.20) |
 | carpetas | conteo | correlación | conservar y transformar a tasa | medida principal de P2; las tasas por tipo no son redundantes (ρ máximo de 0.83) |
-| victimas_mujeres | conteo | correlación | conservar en el hecho, no en el análisis | redundante con carpetas donde existen las dos (ρ = 1.00); el RNPDNO solo tiene víctimas |
+| victimas_mujeres | conteo | correlación | conservar | en feminicidio es redundante con carpetas (ρ = 1.00); en lesiones el orden es casi el mismo (ρ = 0.93), pero las carpetas incluyen hombres, así que ahí mide la violencia física (H3); el RNPDNO solo tiene víctimas |
 | victimas_mujeres_menores | conteo | ninguna | conservar | P2 la pide; es un mínimo por las edades no especificadas |
 | victimas_hombres | conteo | ninguna | conservar | referencia para ver si la violencia es específica contra mujeres |
 | streams | numérica | correlación | conservar y usar log10 | medida principal de P1 y P3 |
@@ -189,7 +197,7 @@ numérica de cada variable, está en `pipeline/data/data-processed/reduccion/tab
 | poblacion_mujeres | numérica | correlación | conservar | denominador de todas las tasas |
 | poblacion_total, poblacion_hombres, poblacion_mujeres_15_mas | numérica | correlación | descartar del análisis, conservar en la dimensión | redundantes con poblacion_mujeres (ρ = 1.00) |
 | pct_usuarios_internet, pct_pobreza | numérica | correlación + PCA | conservar originales | con cuatro variables las componentes no ahorran casi nada y se interpretan peor |
-| pct_viviendas_internet | numérica | correlación + PCA | descartar del análisis, conservar en la dimensión | redundante con la pobreza (ρ = −0.86), que se mide en más años |
+| pct_viviendas_internet | numérica | correlación + PCA | descartar del análisis, conservar en la dimensión | redundante con la pobreza de CONEVAL (ρ = −0.86), que se mide en más años |
 | indice_impunidad | numérica | correlación | conservar fuera del PCA | 9 de 32 entidades sin dato, y el PCA no admite nulos |
 | poblacion_6_mas | numérica | ninguna | conservar como auxiliar | universo de la ENDUTIH para pasar los usuarios a porcentaje |
 | usuarios_internet | numérica | ninguna | conservar | factor del reparto del consumo de E1 |
@@ -199,7 +207,7 @@ numérica de cada variable, está en `pipeline/data/data-processed/reduccion/tab
 ## Muestreo
 
 El muestreo no aplica. El dataset limpio tiene 89,817 filas de violencia, 32,041 de consumo, 5,177 canciones y 352 de
-contexto: cabe completo en memoria, el pipeline local corre en segundos y la carga al DW se hace con *load jobs*, que
+contexto, así que cabe completo en memoria, el pipeline local corre en segundos y la carga al DW se hace con *load jobs*, que
 BigQuery no cobra. Tampoco hay una variable objetivo con clases desbalanceadas ni redundancia fuerte entre registros.
 La etapa `muestreo` del pipeline lo comprueba en cada corrida y falla si una tabla pasa de 5 millones de filas. Lo
 único que muestreamos, con semilla fija, es la copia pequeña que se sube al repositorio en `pipeline/data/sample/`.
@@ -219,12 +227,13 @@ sobre el dataset limpio.
 
 ![Hallazgos del EDA antes y después de limpiar.](img/verificacion_antes_despues.png){#fig-antes-despues}
 
-La preparación conserva el fenómeno que estudiamos. En los streams, más de la mitad de las filas eran meses fuera del
-chart, y al quitarlas la mediana deja de ser cero y la distribución queda algo menos sesgada sin perder un solo
-stream. Por la misma razón, la entropía del macrogénero y el Gini entre artistas quedan exactamente iguales
-(@fig-antes-despues); la decisión que sí podría moverlos, dejar fuera a los artistas sin género, se mide aparte con la
-cobertura de género en [concentración](eda_concentracion.qmd#entropia). En el feminicidio se pierden 24 entidad-año:
-los años sin ningún registro y el primer año incompleto de cada estado. El único hallazgo que cambia es la
-desigualdad del feminicidio entre estados en 2015–2018, cuyo Gini de 2015 baja de 0.54 a 0.38. No es una señal de
-alerta sino una corrección, porque esos ceros venían de estados que todavía no registraban el delito, y la tendencia
+La prueba KS es solo descriptiva, porque los datos de después son parte de los de antes y las dos muestras no son
+independientes. La preparación conserva el fenómeno que estudiamos. En los streams, más de la mitad de las filas eran
+meses fuera del chart, y al quitarlas la mediana deja de ser cero y la distribución queda algo menos sesgada sin
+perder un solo stream. Por la misma razón, la entropía del macrogénero y el Gini entre artistas quedan exactamente
+iguales (@fig-antes-despues); la decisión que sí podría moverlos, dejar fuera a los artistas sin género, se mide
+aparte con la cobertura de género en [concentración](eda_concentracion.qmd#entropia). En el feminicidio se pierden 24
+entidad-año: los años sin ningún registro y el primer año incompleto de cada estado. El único hallazgo que cambia es
+la desigualdad del feminicidio entre estados en 2015–2018, cuyo Gini de 2015 baja de 0.54 a 0.38. Es una corrección,
+porque esos ceros venían de estados que todavía no registraban el delito, y la tendencia
 se mantiene. El pipeline falla si algún hallazgo cambia de dirección.

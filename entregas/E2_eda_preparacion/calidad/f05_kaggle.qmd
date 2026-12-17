@@ -11,7 +11,7 @@ el chart, la fecha y la posición, y no tiene filas idénticas ni llaves repetid
 El Top 200 tiene 358,343 filas del 1 de enero de 2017 al 30 de noviembre de 2021, todas con streams, y el
 identificador de Spotify de cada canción viene dentro de su URL. El Viral 50 tiene 90,489 filas hasta diciembre de
 2021, pero no publica streams, y de ahí sale el 20.2 % de nulos de esa columna; lo excluimos, porque no sirve para
-medir consumo. Como la fuente solo cubre 2017–2021, la usamos únicamente para validar Kworb: mezclar las dos fuentes
-rompería la serie.
+medir consumo. Como la fuente solo cubre 2017–2021, la usamos únicamente para validar Kworb, porque mezclar las dos
+fuentes rompería la serie.
 
 [← Volver a calidad por fuente](../calidad.qmd)

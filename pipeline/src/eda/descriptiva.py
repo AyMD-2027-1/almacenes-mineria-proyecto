@@ -54,6 +54,9 @@ NOMBRE_TIPO = {"feminicida": "Feminicidio", "sexual": "Sexual", "física": "Fís
 # Cada tipo de violencia conserva su color en todas las figuras.
 COLOR_TIPO = {"sin distinguir": COLORES[0], "física": COLORES[1], "sexual": COLORES[2], "feminicida": COLORES[3]}
 
+# Trama de cada tipo en barras, para que se distingan también impresos en escala de grises.
+TRAMA_TIPO = {"sin distinguir": "", "física": "///", "sexual": "...", "feminicida": "xxx"}
+
 LOCALIZACION = ["n", "media", "mediana", "moda", "media_recortada_10", "p10", "q1", "q3", "p90"]
 VARIABILIDAD = ["minimo", "maximo", "rango", "desv_estandar", "iqr", "mad", "coef_variacion"]
 FORMA = ["media_sobre_mediana", "de_sobre_iqr_normal", "asimetria", "curtosis"]
@@ -155,7 +158,7 @@ def comparacion_por_grupo() -> pl.DataFrame:
         resumen = (
             datos.group_by(pl.col(grupo).cast(pl.String).alias("grupo"))
             .agg(
-                pl.len().alias("n"),
+                pl.col(valor).count().alias("n"),
                 pl.col(valor).median().alias("mediana"),
                 pl.col(valor).quantile(0.25).alias("q1"),
                 pl.col(valor).quantile(0.75).alias("q3"),
@@ -232,23 +235,29 @@ def figura_streams() -> None:
 
 
 def figura_tasas_por_anio() -> None:
-    """Boxplots de la tasa de carpetas por entidad para cada año, uno por tipo de violencia."""
+    """Boxplots de la tasa por entidad para cada año, uno por tipo de violencia.
+
+    La física usa víctimas mujeres, porque las carpetas de lesiones incluyen
+    víctimas hombres (hallazgo H3); los demás tipos usan carpetas.
+    """
     tasas = vistas.tasas_entidad_anio()
     anios = sorted(tasas["anio"].unique().to_list())
     fig, ejes = plt.subplots(2, 2, figsize=(11, 7), sharex=True)
     for tipo, ax in zip(vistas.TIPOS_ANALIZADOS, ejes.flat):
         color = COLOR_TIPO[tipo]
-        datos = [tasas.filter((pl.col("tipo_lgamvlv") == tipo) & (pl.col("anio") == a))["tasa_carpetas"].to_numpy()
+        columna = "tasa_victimas" if tipo == "física" else "tasa_carpetas"
+        datos = [tasas.filter((pl.col("tipo_lgamvlv") == tipo) & (pl.col("anio") == a))[columna].drop_nulls().to_numpy()
                  for a in anios]
         ax.boxplot(datos, tick_labels=[str(a) for a in anios], widths=0.6, patch_artist=True,
                    boxprops={"facecolor": color, "alpha": 0.35, "edgecolor": color},
                    medianprops={"color": color, "linewidth": 2},
                    whiskerprops={"color": color}, capprops={"color": color},
                    flierprops={"marker": "o", "markersize": 3, "markerfacecolor": color, "markeredgecolor": "none"})
-        ax.set_title(f"Violencia {tipo}" if tipo != "sin distinguir" else "Violencia familiar y de género", fontsize=11)
+        titulo = "Violencia familiar y de género" if tipo == "sin distinguir" else f"Violencia {tipo}"
+        ax.set_title(titulo + (" (solo víctimas mujeres)" if tipo == "física" else ""), fontsize=11)
         ax.tick_params(axis="x", rotation=45)
-        ax.set_ylabel("Carpetas por 100 mil mujeres")
-    fig.suptitle("Las tasas por entidad varían mucho entre estados y la familiar crece casi cada año",
+        ax.set_ylabel(("Víctimas mujeres" if tipo == "física" else "Carpetas") + " por 100 mil mujeres")
+    fig.suptitle("Las tasas por entidad varían mucho entre estados y la familiar crece hasta 2023",
                  x=0.02, ha="left", fontweight="bold")
     fig.tight_layout()
     guardar(fig, "descriptiva_box_tasas_anio")
@@ -292,10 +301,11 @@ def figura_series_violencia() -> None:
     for tipo, ax in zip(vistas.TIPOS_ANALIZADOS, ejes.flat):
         datos = serie.filter(pl.col("tipo_lgamvlv") == tipo)
         ax.plot(datos["fecha"], datos["carpetas"], color=COLOR_TIPO[tipo], linewidth=1.6)
-        ax.set_title(f"Violencia {tipo}" if tipo != "sin distinguir" else "Violencia familiar y de género", fontsize=11)
+        titulo = "Violencia familiar y de género" if tipo == "sin distinguir" else f"Violencia {tipo}"
+        ax.set_title(titulo + (" (carpetas con víctimas de ambos sexos)" if tipo == "física" else ""), fontsize=11)
         ax.set_ylabel("Carpetas por mes")
         ax.set_ylim(bottom=0)
-    fig.suptitle("Las carpetas de violencia sexual y familiar se triplican de 2015 a 2023; "
+    fig.suptitle("De 2015 a 2023 las carpetas de violencia sexual casi se triplican y las de familiar se duplican;\n"
                  "el feminicidio sube hasta 2021 y después baja",
                  x=0.02, ha="left", fontweight="bold")
     fig.tight_layout()
@@ -306,7 +316,7 @@ def figura_lesiones_por_sexo() -> None:
     """Víctimas de lesiones dolosas por año y sexo a nivel nacional.
 
     Muestra que la mayoría de las víctimas de las carpetas de lesiones son
-    hombres, y que las víctimas mujeres casi no cambian en la década.
+    hombres. Son solo las víctimas con sexo identificado.
     """
     anual = (
         vistas.violencia()
@@ -322,7 +332,7 @@ def figura_lesiones_por_sexo() -> None:
         porcentaje = anual[columna].sum() / total * 100
         ax.annotate(f"{etiqueta}, {porcentaje:.0f} %", (anual["anio"][-1], anual[columna][-1] / 1000),
                     xytext=(8, 0), textcoords="offset points", va="center", color=color)
-    ax.set_title("En las lesiones dolosas la mayoría de las víctimas son hombres")
+    ax.set_title("En las lesiones dolosas, la mayoría de las víctimas con sexo identificado son hombres")
     ax.set_xlabel("Año")
     ax.set_ylabel("Víctimas de lesiones dolosas (miles)")
     ax.set_ylim(bottom=0)
@@ -438,6 +448,94 @@ def figura_mapa_tasas() -> None:
     guardar(fig, "descriptiva_mapa_tasas")
 
 
+# Variables de la tabla de localización que se dibujan, con su título y unidad en la figura.
+PANELES_LOCALIZACION = [
+    ("streams_anio", "Streams por canción y año", "Millones de streams (escala logarítmica)"),
+    ("tasa_sin_distinguir", "Violencia familiar y de género", "Carpetas por 100 mil mujeres"),
+    ("tasa_sexual", "Violencia sexual", "Carpetas por 100 mil mujeres"),
+    ("tasa_victimas_fisica_mujeres", "Lesiones, víctimas mujeres", "Víctimas mujeres por 100 mil mujeres"),
+    ("tasa_feminicida", "Feminicidio", "Carpetas por 100 mil mujeres"),
+    ("pct_usuarios_internet", "Usuarios de internet", "Porcentaje de la población"),
+    ("pct_pobreza", "Pobreza", "Porcentaje de la población"),
+    ("indice_impunidad", "Impunidad del feminicidio", "Porcentaje de casos sin resolver"),
+]
+
+
+def figura_localizacion() -> None:
+    """Histograma de cada variable de la tabla de localización con sus medidas encima.
+
+    Marca la media, la mediana, la media recortada al 10 %, el P90 y la franja
+    entre Q1 y Q3, calculados con `resumen_numerico`, igual que la tabla. Los
+    streams van en escala logarítmica por las razones de su apartado.
+    """
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Patch
+
+    variables = variables_numericas()
+    fig, ejes = plt.subplots(4, 2, figsize=(11, 13))
+    # Los tipos de violencia conservan su color; las demás variables usan colores que no se confunden con ellos.
+    colores = [COLORES[0], COLOR_TIPO["sin distinguir"], COLOR_TIPO["sexual"], COLOR_TIPO["física"],
+               COLOR_TIPO["feminicida"], COLORES[5], COLORES[6], COLORES[4]]
+    colores[0] = REFERENCIA
+    for (nombre, titulo, unidad), ax, color in zip(PANELES_LOCALIZACION, ejes.flat, colores):
+        valores = variables[nombre][1].drop_nulls().cast(pl.Float64)
+        escala = 1e6 if nombre == "streams_anio" else 1
+        x = valores.to_numpy() / escala
+        m = {k: v / escala if k != "n" else v for k, v in resumen_numerico(valores).items()}
+        if nombre == "streams_anio":
+            ax.hist(x, bins=np.logspace(np.log10(x.min()), np.log10(x.max()), 30), color=color, alpha=0.55,
+                    edgecolor="white", linewidth=0.5)
+            ax.set_xscale("log")
+        else:
+            ax.hist(x, bins=25, color=color, alpha=0.55, edgecolor="white", linewidth=0.5)
+        ax.axvspan(m["q1"], m["q3"], color=REFERENCIA, alpha=0.15, zorder=0)
+        ax.axvline(m["media"], color="#c0392b", linewidth=2)
+        ax.axvline(m["mediana"], color="#222222", linestyle="--", linewidth=1.8)
+        ax.axvline(m["media_recortada_10"], color="#6250d6", linestyle=":", linewidth=2)
+        ax.axvline(m["p90"], color=REFERENCIA, linestyle="-.", linewidth=1.4)
+        formato = (lambda v: f"{v:,.1f} M") if nombre == "streams_anio" else (
+            (lambda v: f"{v:.2f}") if nombre == "tasa_feminicida" else (lambda v: f"{v:,.1f}"))
+        # El recuadro va del lado contrario a la cola para no tapar las barras.
+        izquierda = m["media"] < m["mediana"]
+        ax.text(0.02 if izquierda else 0.98, 0.95, f"media {formato(m['media'])}\nmediana {formato(m['mediana'])}",
+                transform=ax.transAxes, ha="left" if izquierda else "right", va="top", fontsize=9,
+                bbox={"facecolor": "white", "alpha": 0.8, "edgecolor": "none", "pad": 2})
+        ax.set_title(f"{titulo} (n = {int(m['n']):,})", fontsize=11)
+        ax.set_xlabel(unidad, fontsize=9)
+        ax.set_ylabel("Observaciones", fontsize=9)
+        ax.yaxis.get_major_locator().set_params(integer=True)
+    leyenda = [Line2D([], [], color="#c0392b", linewidth=2, label="Media"),
+               Line2D([], [], color="#222222", linestyle="--", linewidth=1.8, label="Mediana"),
+               Line2D([], [], color="#6250d6", linestyle=":", linewidth=2, label="Media recortada 10 %"),
+               Patch(color=REFERENCIA, alpha=0.3, label="Entre Q1 y Q3"),
+               Line2D([], [], color=REFERENCIA, linestyle="-.", linewidth=1.4, label="P90")]
+    fig.legend(handles=leyenda, loc="upper center", ncol=5, frameon=False, bbox_to_anchor=(0.5, 0.962))
+    fig.suptitle("La media se aleja de la mediana hacia la cola larga, a la derecha en los streams y la violencia\n"
+                 "y a la izquierda en el acceso a internet y la impunidad", x=0.02, ha="left", fontweight="bold")
+    fig.tight_layout(rect=(0, 0, 1, 0.955))
+    guardar(fig, "descriptiva_localizacion")
+
+
+def figura_dispersion_familiar_sexual() -> None:
+    """Dispersión de la tasa familiar contra la sexual, un punto por estado y año."""
+    from scipy.stats import spearmanr
+
+    tasas = (
+        vistas.tasas_entidad_anio()
+        .pivot(on="tipo_lgamvlv", index=["cve_ent", "anio"], values="tasa_carpetas")
+        .drop_nulls(["sin distinguir", "sexual"])
+    )
+    rho = spearmanr(tasas["sin distinguir"], tasas["sexual"])[0]
+    fig, ax = plt.subplots(figsize=(7.5, 5.5))
+    ax.scatter(tasas["sin distinguir"], tasas["sexual"], s=18, alpha=0.45, color=COLOR_TIPO["sexual"],
+               edgecolors="none")
+    ax.set_xlabel("Violencia familiar y de género (carpetas por 100 mil mujeres)")
+    ax.set_ylabel("Violencia sexual (carpetas por 100 mil mujeres)")
+    ax.set_title(f"Donde se registra más violencia familiar también se registra más violencia sexual\n"
+                 f"ρ de Spearman = {rho:.2f} en {tasas.height} estados y años")
+    guardar(fig, "descriptiva_dispersion_familiar_sexual")
+
+
 def figura_tipos_por_entidad() -> None:
     """Barras apiladas al 100 % de la mezcla de tipos de violencia en cada entidad (año reciente)."""
     nombres = entidades().select("cve_ent", "entidad")
@@ -453,7 +551,7 @@ def figura_tipos_por_entidad() -> None:
     izquierda = np.zeros(mezcla.height)
     for tipo in ["sin distinguir", "física", "sexual", "feminicida"]:
         ax.barh(mezcla["entidad"], mezcla[tipo], left=izquierda, color=COLOR_TIPO[tipo], height=0.75,
-                edgecolor="white", linewidth=0.5, label=NOMBRE_TIPO[tipo])
+                edgecolor="white", linewidth=0.5, hatch=TRAMA_TIPO[tipo], label=NOMBRE_TIPO[tipo])
         izquierda += mezcla[tipo].to_numpy()
     ax.set_xlim(0, 100)
     ax.set_xlabel(f"Porcentaje de las carpetas de violencia de género, {ANIO_RECIENTE}")
@@ -473,7 +571,7 @@ def figura_tasas_por_region() -> None:
         color = COLOR_TIPO[tipo]
         datos = tasas.filter(pl.col("tipo_lgamvlv") == tipo)
         orden = datos.group_by("region").agg(pl.col(columna).median()).sort(columna)["region"].to_list()
-        valores = [datos.filter(pl.col("region") == r)[columna].to_numpy() for r in orden]
+        valores = [datos.filter(pl.col("region") == r)[columna].drop_nulls().to_numpy() for r in orden]
         ax.boxplot(valores, tick_labels=orden, widths=0.55, patch_artist=True,
                    boxprops={"facecolor": color, "alpha": 0.35, "edgecolor": color},
                    medianprops={"color": color, "linewidth": 2},
@@ -520,6 +618,8 @@ def ejecutar_descriptiva() -> dict[str, pl.DataFrame]:
     figura_lesiones_por_sexo()
     figura_series_violencia()
     figura_canciones_por_anio()
+    figura_localizacion()
+    figura_dispersion_familiar_sexual()
     figura_mapa_tasas()
     figura_tipos_por_entidad()
     figura_tasas_por_region()
