@@ -36,7 +36,7 @@ el resultado no cambie entre corridas.
 Hay 1,946 meses de streams fuera de las cercas de Tukey, 320 meses de violencia atípicos dentro de su estado (puntaje
 z robusto mayor a 3.5 en valor absoluto) y 625 fuera de las cercas entre estados. Los conservamos, porque los éxitos
 y los picos de denuncias son el fenómeno de P1 y P2, y para que no dominen los cálculos comparamos los streams en
-escala logarítmica, donde solo quedan 806 fuera de las cercas, y la violencia en tasas. Las 7 edades del RNPDNO
+escala logarítmica ([por qué](eda_descriptiva.qmd#escala-log)), donde solo quedan 806 fuera de las cercas, y la violencia en tasas. Las 7 edades del RNPDNO
 mayores a 110 años pasan a faltantes, porque una edad de 1,832 años es un error de captura.
 
 ### Categorías inconsistentes

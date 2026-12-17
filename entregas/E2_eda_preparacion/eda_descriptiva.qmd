@@ -57,6 +57,24 @@ La violencia registrada es más desigual entre estados que las condiciones socio
 
 ![Distribución de los streams anuales por canción (escala logarítmica, porque abarcan cinco órdenes de magnitud).](img/descriptiva_hist_streams.png){#fig-streams}
 
+### Por qué los streams se comparan en escala logarítmica {#escala-log}
+
+Usamos escala logarítmica en los streams, y no en las tasas de violencia, por dos razones. La primera viene de los
+datos: los streams anuales por canción abarcan cinco órdenes de magnitud, llegan a cerca de 403 millones y tienen
+asimetría cercana a 4, así que en escala lineal casi todas las canciones quedarían en la primera barra del histograma
+(@fig-streams). La segunda viene del fenómeno: la popularidad musical crece por ventaja acumulada, porque lo que ya se
+escucha se recomienda y se vuelve a escuchar. En un experimento con 14,341 participantes y canciones desconocidas,
+mostrar cuántas veces se había descargado cada canción aumentó la desigualdad y la imprevisibilidad del éxito
+[[1]](#referencias), y en el entretenimiento pequeñas diferencias entre artistas se traducen en diferencias enormes de
+audiencia e ingresos [[2]](#referencias). Un crecimiento multiplicativo se vuelve aditivo en logaritmos, y por eso es
+la escala en que se comparan bien canciones y géneros.
+
+El logaritmo tiene tres cuidados. No existe para el cero, y por eso solo describimos los meses en que la canción
+estuvo en el chart. En esa escala una diferencia es una razón: pasar de 1 a 10 millones cuenta igual que pasar de 10
+a 100 millones. Y el promedio de los logaritmos corresponde a la media geométrica, menor que la media aritmética; por
+eso usamos la escala logarítmica solo para describir y comparar, y las proporciones de P1 y P3 se calculan con los
+streams reales.
+
 ## Comparación entre grupos
 
 ### Por año {#por-anio}
@@ -126,3 +144,9 @@ cerca de un tercio de los streams no tiene género asignado. La @fig-tipos muest
 tipo más frecuente en 25 de los 32 estados; en 6 domina la física, entre ellos Michoacán, Tlaxcala, Campeche y el
 Estado de México, y en Chiapas la sexual. En Michoacán es la otra cara del problema de registro descrito arriba, y en
 Tlaxcala la física domina porque todos los tipos se registran poco.
+
+## Referencias {#referencias}
+
+1. Salganik, M. J., Dodds, P. S. y Watts, D. J. (2006). Experimental study of inequality and unpredictability in an
+   artificial cultural market. *Science*, *311*(5762), 854–856. <https://doi.org/10.1126/science.1121066>
+2. Rosen, S. (1981). The economics of superstars. *The American Economic Review*, *71*(5), 845–858.
