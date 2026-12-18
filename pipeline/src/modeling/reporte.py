@@ -14,6 +14,7 @@ import polars as pl
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
 
+from config.parametros import CHART  # noqa: E402
 from config.rutas import RUTA_RESULTADOS_E3  # noqa: E402
 from src.registro import seccion  # noqa: E402
 
@@ -234,6 +235,70 @@ def reporte_correlacion() -> None:
         [[f["fuente"], f["categoria"], f["tipo_lgamvlv"], f"{f['valor']:.0%}", f["unidad"]] for f in mezcla.to_dicts()]))
 
 
+def caja(titulo: str, valor: str, contexto: str, icono: str, color: str = "light") -> str:
+    """Arma una caja de valor de Quarto Dashboards en Markdown.
+
+    Args:
+        titulo (str): qué mide la cifra.
+        valor (str): la cifra.
+        contexto (str): contra qué compararla (meta, periodo anterior o promedio).
+        icono (str): nombre de un ícono de Bootstrap.
+        color (str): color de la caja.
+
+    Returns:
+        str: el bloque de la caja.
+    """
+    return f'::: {{.valuebox icon="{icono}" color="{color}"}}\n{titulo}\n\n{valor}\n\n{contexto}\n:::\n'
+
+
+def reporte_dashboard() -> None:
+    """Escribe las cajas de indicadores del dashboard, cada una con su contexto."""
+    metricas = json.loads((RUTA_RESULTADOS_E3 / "metrics_chart.json").read_text(encoding="utf-8"))
+    anual = pl.read_csv(RUTA_RESULTADOS_E3 / "chart_indice_anual.csv").sort("anio")
+    primero = anual.row(0, named=True)
+    pico = anual.sort("indice").row(-1, named=True)
+    generos = pl.read_csv(RUTA_RESULTADOS_E3 / "chart_indice_genero.csv")
+    urbano = generos.filter(pl.col("macrogenero") == "urbano latino").row(0, named=True)
+    por_anio = pl.read_csv(RUTA_RESULTADOS_E3 / "chart_indice_genero_anio.csv").filter(
+        (pl.col("macrogenero") == "regional mexicano") & (pl.col("canciones") >= CHART["canciones_minimas_anio"]))
+    regional_min = por_anio.sort("indice").row(0, named=True)
+    regional_fin = por_anio.sort("anio").row(-1, named=True)
+    entre = pl.read_csv(RUTA_RESULTADOS_E3 / "correlacion_entre_entidades.csv").filter(
+        (pl.col("indice") == "indice") & (pl.col("muestra") != "sin registro dudoso"))
+    positivas = entre.filter((pl.col("spearman") > 0) & (pl.col("p_spearman") < 0.05))
+    mayor = entre.sort("spearman").row(-1, named=True)
+    nacional = metricas["indice_2015_2025"]
+    guardar("dash_portada", "\n".join([
+        caja("Índice 2015–2025", f"{nacional:.1%}",
+             f"{primero['indice']:.0%} en {primero['anio']}, {pico['indice']:.0%} en {pico['anio']}",
+             "music-note-list", "primary"),
+        caja("Urbano latino", f"{urbano['indice']:.1%}", f"{urbano['indice'] / nacional:.1f} veces el índice nacional",
+             "soundwave"),
+        caja(f"Regional mexicano en {regional_fin['anio']}", f"{regional_fin['indice']:.0%}",
+             f"{regional_min['indice']:.0%} en {regional_min['anio']}", "graph-up-arrow"),
+        caja("Relación con la violencia por entidad", "Ninguna" if positivas.is_empty() else f"{positivas.height}",
+             f"la más alta: {mayor['spearman']:.2f} (p = {mayor['p_spearman']:.2f})", "geo-alt"),
+    ]))
+    validacion = json.loads((RUTA_RESULTADOS_E3 / "metrics_validacion.json").read_text(encoding="utf-8"))
+    modelos = pl.read_csv(RUTA_RESULTADOS_E3 / "modelos_validacion.csv")
+    base = modelos.filter(pl.col("modelo") == "línea base").row(0, named=True)
+    elegido = modelos.filter((pl.col("modelo") == "regresión logística") & pl.col("mejor_del_modelo")).row(0, named=True)
+    indice, umbral = validacion["indice"], validacion["validacion_umbral_elegido"]
+    grupos = pl.read_csv(RUTA_RESULTADOS_E3 / "indice_por_genero.csv")
+    urbano_val = grupos.filter(pl.col("grupo") == "urbano latino").row(0, named=True)
+    regional_val = grupos.filter(pl.col("grupo") == "regional mexicano").row(0, named=True)
+    guardar("dash_modelo", "\n".join([
+        caja("F1 macro del clasificador", f"{elegido['f1_macro']:.2f}", f"línea base: {base['f1_macro']:.2f}",
+             "check2-circle", "primary"),
+        caja("Índice estimado en validación", f"{indice['con_probabilidades']:.1%}", f"real: {indice['real']:.1%}",
+             "bullseye"),
+        caja(f"Precisión con umbral {validacion['umbral']:.2f}", f"{umbral['precision']:.0%}",
+             f"pero solo encuentra {umbral['recall']:.0%} de las misóginas", "funnel"),
+        caja("Urbano latino no misógino marcado", f"{urbano_val['falsos_positivos']:.0%}",
+             f"regional mexicano: encuentra {regional_val['recall']:.0%} de las misóginas", "exclamation-triangle"),
+    ]))
+
+
 def ejecutar_reporte() -> None:
     """Escribe todos los fragmentos para los que ya hay resultados."""
     seccion("Tablas del reporte de E3")
@@ -251,6 +316,9 @@ def ejecutar_reporte() -> None:
         reporte_chart()
     if (RUTA_RESULTADOS_E3 / "metrics_correlacion.json").exists():
         reporte_correlacion()
+    if all((RUTA_RESULTADOS_E3 / f).exists() for f in ("metrics_chart.json", "metrics_correlacion.json",
+                                                         "metrics_validacion.json")):
+        reporte_dashboard()
 
 
 if __name__ == "__main__":

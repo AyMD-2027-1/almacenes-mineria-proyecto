@@ -93,6 +93,8 @@ website:
             text: "Uso de herramientas de IA"
       - text: "E3 · Entrega final"
         menu:
+          - href: entregas/E3_entrega_final/dashboard.qmd
+            text: "Dashboard"
           - href: entregas/E3_entrega_final/modelado.qmd
             text: "Modelado"
           - href: entregas/E3_entrega_final/evaluacion.qmd
