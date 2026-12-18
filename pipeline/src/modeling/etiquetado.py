@@ -58,12 +58,12 @@ REGLAS = """
 que dice la letra, sin pensar en la fama del artista o del género.</p>
 <h3>Tipos</h3>
 <dl>
-<dt>Sexualización (S) · violencia sexual</dt>
+<dt>Sexualización (S) · se acerca a la violencia sexual</dt>
 <dd>Expresiones que implican o mencionan conducta sexual, usan términos sexuales o hacen insinuaciones. Cuenta cuando
 reduce a la mujer a su cuerpo, la trata como objeto o premio, o ignora si consiente.</dd>
-<dt>Violencia (V) · violencia física</dt>
+<dt>Violencia (V) · se acerca a la violencia física</dt>
 <dd>Amenazas, daño físico o abuso verbal. Amenazar, golpear, matar, forzar o presumir el daño.</dd>
-<dt>Odio (H) · violencia psicológica</dt>
+<dt>Odio (H) · se acerca a la violencia psicológica</dt>
 <dd>Lenguaje ofensivo o sesgado, desprecio o antagonismo. Insultos, humillación, celotipia, control, decir que las
 mujeres valen menos.</dd>
 <dt>Económica o patrimonial (E)</dt>

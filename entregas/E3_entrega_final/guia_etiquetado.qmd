@@ -60,10 +60,11 @@ Cada canción toma de 2 a 3 minutos, así que 66 canciones son unas 3 horas. Con
 Una letra es misógina cuando degrada, cosifica, controla, amenaza o desprecia a las mujeres por ser mujeres. Se juzga
 solo lo que dice la letra, sin pensar en la fama del artista o del género.
 
-Los tipos son los de la tarea 2 de MiSonGyny 2025 [1], con su correspondencia en la Ley General de Acceso de las
-Mujeres a una Vida Libre de Violencia, artículo 6 [2]:
+Los tipos son los de la tarea 2 de MiSonGyny 2025 [1], con el tipo del artículo 6 de la Ley General de Acceso de las
+Mujeres a una Vida Libre de Violencia al que más se acercan [2]. La correspondencia es aproximada, como explica
+[modelado](modelado.qmd#tipo-de-misoginia).
 
-| Tipo | Definición de MiSonGyny | En la LGAMVLV | Ejemplos de lo que cuenta |
+| Tipo | Definición de MiSonGyny | Tipo más cercano en la LGAMVLV | Ejemplos de lo que cuenta |
 |---|---|---|---|
 | Sexualización (S) | Expresiones que implican o mencionan conducta sexual, usan términos sexuales o hacen insinuaciones | Violencia sexual | Reducir a la mujer a su cuerpo, tratarla como objeto o premio, ignorar si consiente |
 | Violencia (V) | Expresiones con amenazas, daño físico o abuso verbal | Violencia física | Amenazar, golpear, matar, forzar, presumir el daño |
