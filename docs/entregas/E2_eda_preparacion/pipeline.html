@@ -308,6 +308,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#etapas" id="toc-etapas" class="nav-link" data-scroll-target="#etapas">Etapas</a>
   <ul class="collapse">
   <li><a href="#reproducibilidad" id="toc-reproducibilidad" class="nav-link" data-scroll-target="#reproducibilidad">Reproducibilidad</a></li>
+  <li><a href="#prueba-externa" id="toc-prueba-externa" class="nav-link" data-scroll-target="#prueba-externa">Prueba externa</a></li>
   </ul></li>
   <li><a href="#dw-poblado" id="toc-dw-poblado" class="nav-link" data-scroll-target="#dw-poblado">DW poblado</a>
   <ul class="collapse">
@@ -404,7 +405,58 @@ Figura&nbsp;1: Cada capa lee solo de la anterior: staging, silver, DW y DataMart
 <h3 class="anchored" data-anchor-id="reproducibilidad">Reproducibilidad</h3>
 <p>Los parámetros principales están en <code>config.yaml</code>: el proyecto y los datasets de BigQuery, el tope de bytes, la semilla (42), la ventana de análisis, las columnas que se leen de cada tabla, las equivalencias de nombres de entidad, el mapeo de la LGAMVLV, las reglas de macrogénero, los umbrales de limpieza y de reducción y la regla de los pesos. Las rutas están en <code>config/rutas.py</code> y son relativas a la carpeta del proyecto, y las versiones de las librerías están fijadas en <code>requirements.txt</code>.</p>
 <p>El pipeline es idempotente. La ingesta reutiliza la copia local, la carga de silver reemplaza sus tablas, la carga del DW vacía las suyas y las vuelve a llenar, y las vistas se crean con <code>CREATE OR REPLACE VIEW</code>, así que correrlo dos veces deja el mismo resultado. Entre staging y el DW no hay pasos manuales. Las fuentes que se descargan de un sitio se suben a staging una sola vez, con los scripts de <code>src/ingestion/collection/</code> descritos en el README. Las credenciales son las de aplicación por defecto de <code>gcloud</code>, y en el repositorio no hay ningún archivo de llaves. Para correrlo hace falta acceso al proyecto de BigQuery, donde ya existen las tablas de staging y las del DW, que creamos en E1 con <code>sql/ddl_dw.sql</code>.</p>
-<p>La primera ingesta tarda de 1 a 2 minutos y escanea unos 130 MB en BigQuery; las siguientes usan la copia local y tardan segundos. De la etapa de calidad a la de estrella el pipeline corre en unos 10 segundos, y la carga con la validación y el DataMart toma alrededor de un minuto.</p>
+<p>La primera ingesta tarda de 1 a 2 minutos y escanea unos 150 MB en BigQuery; las siguientes usan la copia local y tardan segundos. De la etapa de calidad a la de estrella el pipeline corre en unos 10 segundos, y la carga con la validación y el DataMart toma alrededor de un minuto.</p>
+</section>
+<section id="prueba-externa" class="level3">
+<h3 class="anchored" data-anchor-id="prueba-externa">Prueba externa</h3>
+<p>La hizo Julieta, que no escribió el pipeline. Clonó el repositorio desde GitHub en una carpeta nueva y siguió <code>pipeline/README.md</code> sin ningún paso adicional.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Dato</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Fecha</td>
+<td>18 de diciembre de 2026</td>
+</tr>
+<tr class="even">
+<td>Commit probado</td>
+<td><code>45b1cc4</code></td>
+</tr>
+<tr class="odd">
+<td>Máquina</td>
+<td>MacBook con macOS y Python 3.12, con las credenciales de <code>gcloud</code> ya configuradas</td>
+</tr>
+<tr class="even">
+<td>Instalación</td>
+<td><code>python3.12 -m venv .venv</code> y <code>pip install -r requirements.txt</code>, sin errores</td>
+</tr>
+<tr class="odd">
+<td>Comando</td>
+<td><code>python run_pipeline.py --sin-carga</code></td>
+</tr>
+<tr class="even">
+<td>Tiempo</td>
+<td>1 minuto 54 segundos, de los que 95 segundos son la ingesta desde BigQuery (151.1 MB escaneados)</td>
+</tr>
+<tr class="odd">
+<td>Totales</td>
+<td>5,115,477 carpetas, 767,029 víctimas mujeres y 146,734,645,797 streams estimados, iguales a los del DW</td>
+</tr>
+<tr class="even">
+<td>Problemas</td>
+<td>ninguno; solo un aviso de la librería de BigQuery de que el módulo BigQuery Storage no está instalado, así que lee las tablas por la API REST</td>
+</tr>
+</tbody>
+</table>
+<p>Usamos <code>--sin-carga</code> para no volver a escribir en BigQuery las mismas tablas. Esa opción corre todas las etapas, desde la lectura de staging hasta el esquema estrella con sus validaciones, y solo omite subir silver y el DW.</p>
 </section>
 </section>
 <section id="dw-poblado" class="level2">

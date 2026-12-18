@@ -92,9 +92,28 @@ credenciales son las de aplicación por defecto de `gcloud`, y en el repositorio
 correrlo hace falta acceso al proyecto de BigQuery, donde ya existen las tablas de staging y las del DW, que creamos
 en E1 con `sql/ddl_dw.sql`.
 
-La primera ingesta tarda de 1 a 2 minutos y escanea unos 130 MB en BigQuery; las siguientes usan la copia local y
+La primera ingesta tarda de 1 a 2 minutos y escanea unos 150 MB en BigQuery; las siguientes usan la copia local y
 tardan segundos. De la etapa de calidad a la de estrella el pipeline corre en unos 10 segundos, y la carga con la
 validación y el DataMart toma alrededor de un minuto.
+
+### Prueba externa {#prueba-externa}
+
+La hizo Julieta, que no escribió el pipeline. Clonó el repositorio desde GitHub en una carpeta nueva y siguió
+`pipeline/README.md` sin ningún paso adicional.
+
+| Dato | Resultado |
+|---|---|
+| Fecha | 18 de diciembre de 2026 |
+| Commit probado | `45b1cc4` |
+| Máquina | MacBook con macOS y Python 3.12, con las credenciales de `gcloud` ya configuradas |
+| Instalación | `python3.12 -m venv .venv` y `pip install -r requirements.txt`, sin errores |
+| Comando | `python run_pipeline.py --sin-carga` |
+| Tiempo | 1 minuto 54 segundos, de los que 95 segundos son la ingesta desde BigQuery (151.1 MB escaneados) |
+| Totales | 5,115,477 carpetas, 767,029 víctimas mujeres y 146,734,645,797 streams estimados, iguales a los del DW |
+| Problemas | ninguno; solo un aviso de la librería de BigQuery de que el módulo BigQuery Storage no está instalado, así que lee las tablas por la API REST |
+
+Usamos `--sin-carga` para no volver a escribir en BigQuery las mismas tablas. Esa opción corre todas las etapas,
+desde la lectura de staging hasta el esquema estrella con sus validaciones, y solo omite subir silver y el DW.
 
 ## DW poblado
 
