@@ -72,7 +72,7 @@ def test_reproducible_con_semilla(muestra: tuple) -> None:
     x, y, grupos = muestra
     assert (particion.separar_prueba(y, grupos) == particion.separar_prueba(y, grupos)).all()
     pliegues = particion.pliegues_validacion(y, grupos)
-    for nombre in ("regresión logística", "bosque aleatorio"):
+    for nombre in ("regresión logística", "árbol CART", "bosque aleatorio"):
         modelo = clasificacion.modelos_candidatos()[nombre][0][1]
         _, primera = clasificacion.validar(modelo, x, y, pliegues)
         _, segunda = clasificacion.validar(modelo, x, y, pliegues)

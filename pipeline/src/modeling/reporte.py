@@ -83,7 +83,7 @@ def reporte_clasificacion() -> None:
     modelos = pl.read_csv(RUTA_RESULTADOS_E3 / "modelos_validacion.csv").filter("mejor_del_modelo")
     guardar("modelos", tabla_markdown(
         ["Modelo", "Hiperparámetros", *METRICAS.values()],
-        [[f["modelo"].capitalize(), f["hiperparametros"], *[f"{f[m]:.2f} ± {f[m + '_de']:.2f}" for m in METRICAS]]
+        [[f["modelo"][:1].upper() + f["modelo"][1:], f["hiperparametros"], *[f"{f[m]:.2f} ± {f[m + '_de']:.2f}" for m in METRICAS]]
          for f in modelos.to_dicts()]))
 
     umbrales = pl.read_csv(RUTA_RESULTADOS_E3 / "umbrales.csv")

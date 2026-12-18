@@ -147,6 +147,10 @@ Elegimos la regresión logística. Su PR-AUC es apenas mayor que la del bosque (
 variación entre pliegues, pero detecta más canciones misóginas con el umbral por omisión y se puede explicar palabra
 por palabra.
 
+El árbol CART, podado por costo-complejidad, queda por debajo de los otros dos. Con la poda más fuerte se reduce a unas
+seis hojas que se leen como reglas del tipo "si aparece tal palabra, entonces…", pero una letra se reconoce por muchas
+palabras a la vez y no por unas cuantas, que es justo lo que suma la regresión logística.
+
 Como referencia externa, la línea base oficial de MiSonGyny 2025 obtuvo un F1 macro de 0.743 y el equipo ganador,
 0.881 ([fuentes](investigacion.qmd#el-modelo-frente-al-estado-del-arte)). Nuestro 0.78 queda entre los dos, con un
 modelo mucho más sencillo. La comparación es aproximada: ellos se midieron en la prueba oficial y nosotros en
@@ -202,12 +206,32 @@ EDA, donde la sexualización es la categoría más frecuente.
 La @fig-importancia también muestra un problema. "Pa", "to" y "baby" no tienen nada de misógino: son habla urbana y
 caribeña. El modelo aprendió en parte a reconocer el **estilo** del urbano latino y no solo el contenido. La
 @tbl-indice lo confirma: la lista señala sin razón al 26 % de las canciones limpias de ese género y a casi ninguna de
-los demás, y no encuentra las misóginas del regional mexicano, que usan otro vocabulario. Cambiar la ortografía urbana
-por la estándar ("pa" por "para"), agregar fragmentos de palabras y combinar modelos no mejoró el PR-AUC de validación
-(entre 0.76 y 0.77 en todas las variantes), así que el límite está en contar palabras y no en el ajuste.
+los demás, y con un solo umbral no marca ninguna del regional mexicano. El problema es el umbral y no la capacidad de
+ordenar: de las 20 canciones de regional mexicano con mayor probabilidad, 12 son misóginas, cuando en todo el género
+lo son el 15 %.
+
+### Lo que probamos para mejorarlo
+
+Cambiar la ortografía urbana por la estándar ("pa" por "para"), agregar fragmentos de palabras y combinar modelos sobre
+TF-IDF no mejoró el PR-AUC de validación (entre 0.76 y 0.77 en todas las variantes). Los mejores sistemas de MiSonGyny
+usan modelos de lenguaje preentrenados que leen el contexto ([fuentes](investigacion.qmd#el-modelo-frente-al-estado-del-arte)),
+así que probamos lo mismo en pequeño, con los mismos pliegues y sin tocar la prueba:
+
+- **Embeddings más regresión logística.** Es la segunda representación del capítulo de minería de textos del curso:
+  cada letra se convierte en un vector denso con un modelo preentrenado multilingüe y sobre él se ajusta la misma
+  regresión. Solo, no supera al TF-IDF (PR-AUC de 0.77).
+- **Combinación.** Una regresión logística que combina las probabilidades del TF-IDF y de dos modelos de embeddings
+  sube el PR-AUC de 0.774 a 0.796.
+- **Ajuste fino de BETO**, un BERT en español. En los dos pliegues que alcanzó a completar en una laptop no superó al
+  TF-IDF.
+
+No adoptamos la combinación. La mejora es poco mayor que la variación entre pliegues, señala sin razón a más
+canciones limpias de urbano latino (34 % contra 26 %), necesita descargar unos 2 GB de modelos y es más difícil de
+auditar. Es lo que anticipa el propio curso: con vocabulario estable, un TF-IDF con regresión logística es una línea
+base rápida, interpretable y difícil de superar por mucho margen.
 
 Para quien monitorea medios, esto significa que el modelo sirve para estimar proporciones por género, pero no para
-dictaminar sobre una canción; recomendamos publicar solo el índice, que una persona confirme cualquier lista, y lo
+dictaminar sobre una canción. Cualquier lista que se publique debe llevar su error y pasar por revisión humana, y lo
 monitorearíamos con los falsos positivos y el recall de cada género.
 
 ### Ficha del modelo
@@ -220,5 +244,5 @@ monitorearíamos con los falsos positivos y el recall de cada género.
 | Modelo | Regresión logística (C = 3) sobre TF-IDF de palabras y pares, con probabilidades calibradas |
 | Métricas en prueba | Pendientes: se evalúan una sola vez después del checkpoint |
 | Variables principales | Vocabulario sobre el cuerpo, la posesión y apelativos; también rasgos del habla urbana |
-| Limitaciones | Cuenta palabras y no entiende ironía, cita ni contexto; la lista marca de más al urbano latino y no detecta al regional mexicano; solo español |
+| Limitaciones | Cuenta palabras y no entiende ironía, cita ni contexto; con un solo umbral, la lista marca de más al urbano latino y no marca al regional mexicano; solo español |
 | Usos no recomendados | Censurar o sancionar canciones, señalar artistas, o decidir sin revisión humana |

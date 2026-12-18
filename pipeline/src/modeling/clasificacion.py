@@ -1,6 +1,7 @@
 """
-Clasificador de misoginia en letras (P1 y P3): línea base, regresión logística y
-bosque aleatorio sobre TF-IDF, comparados con validación cruzada por artista.
+Clasificador de misoginia en letras (P1 y P3): línea base, regresión logística,
+árbol CART podado y bosque aleatorio sobre TF-IDF, comparados con validación
+cruzada por artista.
 
 El conjunto de prueba se aparta antes de entrenar. `ejecutar_clasificacion` no lo
 usa; solo lo toca `evaluar_prueba`, que se corre una vez, cuando el modelo y el
@@ -36,6 +37,7 @@ from sklearn.metrics import (
     roc_auc_score,
 )
 from sklearn.pipeline import Pipeline, make_pipeline
+from sklearn.tree import DecisionTreeClassifier
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
 
@@ -75,6 +77,9 @@ def modelos_candidatos() -> dict[str, list[tuple[str, Pipeline]]]:
         "regresión logística": [
             (f"C={c}", con_texto(LogisticRegression(C=c, class_weight="balanced", max_iter=2000, random_state=SEMILLA)))
             for c in CLASIFICACION["regresion_logistica_c"]],
+        "árbol CART": [
+            (f"poda α={a}", con_texto(DecisionTreeClassifier(ccp_alpha=a, class_weight="balanced", random_state=SEMILLA)))
+            for a in CLASIFICACION["arbol_alfa_poda"]],
         "bosque aleatorio": [
             (f"hojas mínimas={h}", con_texto(RandomForestClassifier(
                 CLASIFICACION["bosque_arboles"], min_samples_leaf=h, class_weight="balanced_subsample",
