@@ -15,7 +15,7 @@ import pytest
 
 from config.parametros import REGLAS
 from config.rutas import RUTA_ESTRELLA
-from src.modeling import alternativa_texto, clasificacion, corpus, particion, reglas, tipo
+from src.modeling import alternativa_texto, chart, clasificacion, corpus, correlacion, particion, reglas, tipo
 
 GRANO_DW = {
     "dim_cancion": ["spotify_id"],
@@ -198,3 +198,39 @@ def test_prueba_se_evalua_una_vez(tmp_path, monkeypatch: pytest.MonkeyPatch) -> 
     monkeypatch.setattr(clasificacion, "RUTA_RESULTADOS_E3", tmp_path)
     with pytest.raises(RuntimeError, match="una sola vez"):
         clasificacion.evaluar_prueba()
+
+
+def test_idioma_de_la_letra():
+    """Las letras se separan en español e inglés por sus palabras vacías."""
+    assert chart.idioma("que la noche es para ti y para mí cuando todo se acaba") == chart.ESPANOL
+    assert chart.idioma("you know that I like it when you call my name") == chart.INGLES
+    assert chart.idioma(None) is None
+
+
+def test_indice_del_chart_ponderado_por_streams():
+    """El índice pondera por streams y deja fuera de él a las canciones sin clasificar."""
+    consumo = pl.DataFrame({
+        "anio": [2020, 2020, 2020], "track_id": ["a", "b", "c"], "streams": [300.0, 100.0, 600.0],
+        "p_misogina": [1.0, 0.0, None], "p_S": [0.5, 0.0, None], "p_V": [0.3, 0.0, None], "p_H": [0.2, 0.0, None],
+        "p_sin_estilo": [0.5, 0.0, None], "vista_al_entrenar": [True, False, None],
+    })
+    fila = chart.indice_ponderado(consumo, ["anio"]).row(0, named=True)
+    assert fila["cobertura"] == pytest.approx(0.4)
+    assert fila["indice"] == pytest.approx(0.75)
+    assert fila["indice_S"] + fila["indice_V"] + fila["indice_H"] == pytest.approx(fila["indice"])
+    assert fila["indice_sin_estilo"] == pytest.approx(0.375)
+    assert fila["vistas_al_entrenar"] == pytest.approx(0.75)
+
+
+def test_doble_centrado_quita_entidad_y_anio():
+    """Tras quitar el promedio de entidad y de año, un panel aditivo queda en cero."""
+    panel = pl.DataFrame({"cve_ent": [1, 1, 2, 2], "anio": [2020, 2021, 2020, 2021],
+                          "x": [1.0, 3.0, 11.0, 13.0]})
+    centrado = correlacion.quitar_efectos(panel, ["x"])
+    assert np.allclose(centrado["x"].to_numpy(), 0)
+
+
+def test_correlacion_ignora_faltantes():
+    """La correlación descarta los pares con algún faltante y reporta cuántos usó."""
+    r = correlacion.correlacionar(np.array([1.0, 2.0, 3.0, np.nan]), np.array([2.0, 4.0, 6.0, 1.0]))
+    assert r["n"] == 3 and r["spearman"] == pytest.approx(1.0) and r["pearson"] == pytest.approx(1.0)

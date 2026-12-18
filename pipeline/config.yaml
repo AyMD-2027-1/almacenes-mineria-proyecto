@@ -324,6 +324,29 @@ tipo:
   # Palabras con más peso que se reportan por tipo.
   palabras_por_tipo: 10
 
+chart:
+  # Palabras vacías para decidir el idioma de una letra: gana el idioma con más
+  # coincidencias. Se excluyen las que existen en los dos ("no", "me", "a").
+  palabras_espanol: [que, de, la, el, en, y, lo, se, tu, por, con, una, es, para, pero, yo, como, si, ya, mas, más,
+                     cuando, todo, esta, está, porque, quiero, los, las, del, mi, te]
+  palabras_ingles: [the, you, i, to, and, my, it, is, that, on, your, be, of, all, we, "don't", "i'm", can, know, just,
+                    like, what, so, with, this, but]
+  # Prueba de sensibilidad: palabras del habla urbana sin contenido misógino. Se
+  # anula su peso (y el de los pares que las contienen) y se recalcula el índice.
+  palabras_estilo: [pa, baby, to, eh, yeah, ma, mami, dale, bebé, bebe, oh, ey, uh, yeh, girl, shorty, prr, wuh]
+  # Figura por género: cuántos macrogéneros, cuáles no se dibujan y cuántas
+  # canciones clasificadas necesita un año para dibujarse.
+  generos_en_figura: 4
+  generos_fuera_de_figura: [sin etiqueta, otro]
+  canciones_minimas_anio: 15
+
+correlacion:
+  # Años que se comparan (los del chart y del SESNSP).
+  anios: [2015, 2025]
+  # Entidades que registran distinto según E2 (H4): Chiapas, Michoacán, Tlaxcala
+  # y Yucatán. Las correlaciones entre entidades se repiten sin ellas.
+  entidades_registro_dudoso: [7, 16, 29, 31]
+
 alternativa_texto:
   # Modelos preentrenados que convierten cada letra en un vector (embeddings).
   # Solo los usa src/modeling/alternativa_texto.py, que no corre por omisión.

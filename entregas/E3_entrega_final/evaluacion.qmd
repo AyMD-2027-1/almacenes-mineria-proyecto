@@ -1,53 +1,66 @@
 ---
 title: "Evaluación"
-subtitle: "Criterios de éxito de E0, limitaciones, riesgos éticos y siguientes pasos"
+subtitle: "Respuestas a E0, criterios de éxito, limitaciones, riesgos éticos y siguientes pasos"
 ---
 
 ::: {.callout-important}
-**Borrador del 17 de diciembre.** Las cifras son de validación: el conjunto de prueba se evalúa una sola vez,
-después del [checkpoint](stakeholder.qmd). Los criterios marcados como pendientes dependen de clasificar las
-canciones del Top 200 de 2015 a 2025, cuyas letras se están descargando.
+**Borrador del 18 de diciembre.** Las cifras son de validación, porque el conjunto de prueba se evalúa una sola vez,
+después del [checkpoint](stakeholder.qmd). El único criterio pendiente es la muestra del chart etiquetada a mano.
 :::
+
+## Respuestas a las preguntas de E0
+
+Las [preguntas](../E0_comprension_negocio/preguntas.qmd) son las de E0, con el alcance de la
+[versión 2](../E0_comprension_negocio/e0_v2.qmd).
+
+| Pregunta | Respuesta | Qué tan firme es |
+|---|---|---|
+| **P1.** ¿Qué proporción de la música que se consume en México es misógina, y cómo varía por género y entidad? | El 46.6 % de lo que se escuchó en español en el Top 200 de 2015 a 2025. Por género, urbano latino 74 %, regional mexicano 31 %, pop 29 % y rock 25 %. Por entidad, de 43 % (Zacatecas) a 51 % (Quintana Roo) ([modelado](modelado.qmd#el-índice-en-el-chart)) | Las comparaciones son más firmes que el nivel, que no se ha validado en el chart. El dato por entidad es una estimación con Google Trends y refleja sobre todo qué géneros se buscan en cada una |
+| **P2.** ¿Se relaciona la misoginia de la música con la violencia de género registrada? | No. Entre entidades no hay correlación con el SESNSP. En la serie nacional, la que aparece se explica por la tendencia, porque el homicidio de control se relaciona igual o más. La única señal es débil y aparece dentro de cada entidad. Cuando el índice sube también suben un poco los delitos sexuales (Spearman 0.21, p < 0.001, n = 338) ([modelado](modelado.qmd#relación-con-la-violencia-registrada)) | Firme en que no hay una relación fuerte. La señal de los delitos sexuales necesita confirmarse con más años |
+| **P3.** ¿Cómo cambió en la década, y fue parejo entre tipos? | No fue parejo. El total sube de 31 % (2015) a 58 % (2020) y baja a 41 % (2024), casi todo por sexualización y siguiendo el auge y la caída del urbano latino. Violencia y odio suben todo el periodo, de 7.7 % a 15.3 %. El regional mexicano pasa de 12 % a 41 % ([modelado](modelado.qmd#por-año)) | Firme en la dirección. 2015 y 2016 solo cubren la parte en español, que era menos de la mitad del chart |
+| **P4.** ¿Qué tipos predominan y coinciden con los que más se registran? | En la música, sexualización (73 % de lo misógino), luego violencia (16 %) y odio (11 %). No coincide, porque en el SESNSP domina la violencia familiar (64 %) y en la ENDIREH la psicológica (30 %), que en la música es la menos presente ([modelado](modelado.qmd#tipos-de-violencia)) | Parcial. Violencia y odio llevan más error del modelo, y la violencia económica y patrimonial no se puede medir en la música porque el corpus no la etiqueta |
 
 ## Criterios de éxito
 
 Los criterios son los de [E0](../E0_comprension_negocio/criterio_exito.qmd), con el ajuste de alcance de
-[E1](../E1_arquitectura_dw/pivote.qmd): el consumo se mide en el Top 200 de Spotify México y la variación por
-entidad se estima con Google Trends.
+[E1](../E1_arquitectura_dw/pivote.qmd), que mide el consumo en el Top 200 de Spotify México y estima la variación
+por entidad con Google Trends.
 
 | Criterio de E0 | Meta | Resultado | ¿Se cumple? | Comentario |
 |---|---|---|---|---|
-| Índice de misoginia reproducible | Calcularlo desde el pipeline, no a mano | Clasificador e índice calibrado que se reconstruyen con un comando; pruebas automáticas y modo de muestra en GitHub Actions. En validación, el índice estimado es 31 % y el real, 31 % ([modelado](modelado.qmd#índice-sin-umbral)) | Parcial | Falta aplicarlo a las canciones del chart, que es lo que mide el consumo |
-| Desagregado por género musical | Una cifra confiable por género | Error de 2 puntos o menos en regional mexicano, rock y urbano latino; 5 puntos en cumbia y 6 en pop | Parcial | Pop se sobreestima (17 % contra 11 %). El 58 % del corpus no tiene macrogénero asignado |
-| Desagregado por entidad | Una cifra por entidad | — | Pendiente | Se obtiene al repartir el índice del chart con Google Trends, como se diseñó en E1 |
+| Índice de misoginia reproducible | Calcularlo con el pipeline | Clasificador e índice calibrado que se reconstruyen con un comando; pruebas automáticas y modo de muestra en GitHub Actions. En validación, el índice estimado es 31 % y el real, 31 % ([modelado](modelado.qmd#índice-sin-umbral)). Aplicado al chart, cubre el 90 % de los streams y da 46.6 % para 2015–2025 ([modelado](modelado.qmd#el-índice-en-el-chart)) | Sí | El nivel en el chart no está validado contra etiquetas humanas; confiamos más en las tendencias |
+| Desagregado por género musical | Una cifra confiable por género | Error de 2 puntos o menos en regional mexicano, rock y urbano latino; 5 puntos en cumbia y 6 en pop. En el chart, por género y año | Parcial | Pop se sobreestima (17 % contra 11 %). En el chart, "sin etiqueta" es el 32 % de los streams clasificados y el 46 % en 2025 |
+| Desagregado por entidad | Una cifra por entidad | 32 cifras, de 43 % (Zacatecas) a 51 % (Quintana Roo), repartiendo el consumo con Google Trends como se diseñó en E1 | Parcial | Las diferencias reflejan casi solo la mezcla de géneros que se busca en cada entidad (correlación de 0.97 con la parte de urbano latino) |
 | Desagregado por tipo de violencia | Sexual, física y psicológica | Segundo clasificador con los tipos de la tarea 2 de MiSonGyny. Por género, el índice de cada tipo se equivoca 1.8 puntos en promedio, contra 3.5 si se reparte con la misma mezcla en todos ([modelado](modelado.qmd#el-índice-por-tipo)) | Parcial | La sexualización se estima bien; violencia y odio se confunden con ella y llevan más incertidumbre |
-| Desagregado por periodo | Mensual y anual, 2015–2025 | — | Pendiente | El corpus no tiene fechas; el periodo sale de las semanas del chart |
-| Correlación con la violencia de género (SESNSP) | Coeficiente, p-valor y tamaño de muestra | — | Pendiente | Se calcula con el índice del chart, en la serie mensual nacional y en el panel por entidad |
-| Monitoreo continuo y no de una sola vez | Que se pueda volver a correr con datos nuevos | Pipeline por etapas, parámetros en `config.yaml`, pruebas y registro de cada corrida | Sí | Para un chart nuevo basta con descargar sus letras y correr la clasificación |
-| Éxito técnico: precisión y recall por periodo, contra una muestra etiquetada a mano | Reportarlos sin umbral mínimo | — | Pendiente | Muestra de unas 100 canciones del chart, etiquetadas por el equipo con la guía de MiSonGyny |
+| Desagregado por periodo | Mensual y anual, 2015–2025 | Serie anual y mensual, total y por tipo; sube de 31 % en 2015 a 58 % en 2020 y baja a 41 % en 2024 | Sí | En 2015 y 2016 el inglés era más de la mitad de los streams y queda fuera; esos años describen solo el chart en español |
+| Correlación con la violencia de género (SESNSP) | Coeficiente, p-valor y tamaño de muestra | Spearman y Pearson con p-valor y n, entre entidades (n = 32), dentro de cada entidad (n = 338) y en la serie nacional (n = 120); también con la ENDIREH y con el homicidio como control ([modelado](modelado.qmd#relación-con-la-violencia-registrada)) | Sí | No hay relación fuerte; la única señal es débil y está en los delitos sexuales |
+| Monitoreo continuo | Que se pueda volver a correr con datos nuevos | Pipeline por etapas, parámetros en `config.yaml`, pruebas y registro de cada corrida | Sí | Para un chart nuevo basta con descargar sus letras y correr la clasificación |
+| Éxito técnico: precisión y recall por periodo, contra una muestra etiquetada a mano | Reportarlos sin umbral mínimo | Sin resultado todavía | Pendiente | Muestra de unas 100 canciones del chart, etiquetadas por el equipo con la guía de MiSonGyny |
 | Clasificador mejor que la línea base | Superarla con margen | PR-AUC de 0.77 contra 0.31 y F1 macro de 0.78 contra 0.50 | Sí | Tres familias comparadas: regresión logística, CART y bosque aleatorio |
 
 ## Limitaciones
 
-1. **El corpus no es la música que se escucha en México.** MiSonGyny reúne canciones en español de varios países y
-   épocas. El modelo aprende ahí y se aplicará al Top 200 mexicano, donde pesan más el urbano latino y el regional
-   mexicano. Si el vocabulario cambia, la calibración puede moverse; por eso la muestra etiquetada a mano del chart
-   es necesaria y no opcional.
-2. **No hay fechas en el corpus.** No podemos saber todavía si el modelo funciona peor con canciones recientes, que
-   es justo lo que E0 pidió vigilar. Se medirá con la muestra manual del chart, separada por periodo.
-3. **El modelo confunde estilo con contenido.** Palabras como "pa", "to" y "baby" empujan hacia "misógina" sin
-   serlo. Con un solo umbral, la lista marca al 26.5 % de las canciones limpias de urbano latino y a ninguna del
-   regional mexicano.
-4. **Faltan letras y géneros.** El 10 % de las canciones etiquetadas no tiene letra en LRCLIB, y el 58 % de las
-   que sí tienen no pudo asignarse a un macrogénero, porque su artista no aparece en el chart de E2.
-5. **El costo de los errores es un supuesto.** Que un falso positivo cueste el doble que un falso negativo es
-   nuestra propuesta, basada en la [investigación](investigacion.qmd#qué-error-es-peor); el umbral cambia si el
+1. El corpus es distinto de la música que se escucha en México. MiSonGyny reúne canciones en español de varios
+   países y épocas, y el modelo se aplica al Top 200 mexicano, donde pesan más el urbano latino y el regional
+   mexicano. Si el vocabulario cambia, la calibración puede moverse, y por eso la muestra etiquetada a mano del chart
+   es necesaria.
+2. El corpus no tiene fechas, así que todavía no sabemos si el modelo funciona peor con canciones recientes, que es
+   justo lo que E0 pidió vigilar. Se medirá con la muestra manual del chart, separada por periodo.
+3. El modelo confunde estilo con contenido. Palabras como "pa", "to" y "baby" empujan hacia "misógina" sin serlo, y
+   con un solo umbral la lista marca al 26.5 % de las canciones limpias de urbano latino y a ninguna del regional
+   mexicano.
+4. Faltan letras y géneros. El 10 % de las canciones etiquetadas no tiene letra en LRCLIB, y el 58 % de las que sí
+   tienen no pudo asignarse a un macrogénero, porque su artista no aparece en el chart de E2.
+5. El costo de los errores es un supuesto. Que un falso positivo cueste el doble que un falso negativo es nuestra
+   propuesta, basada en la [investigación](investigacion.qmd#qué-error-es-peor), y el umbral cambia si el
    stakeholder pondera distinto (0.59 con costos iguales, 0.72 con un costo triple).
-6. **Un solo tipo por canción.** MiSonGyny asigna un tipo a cada canción misógina, aunque muchas mezclan
-   sexualización, violencia y odio. El modelo hereda esa simplificación, y por eso violencia y odio se confunden con
-   sexualización.
-7. **Solo español y solo letra.** No se mide el video, la interpretación ni el contexto de la canción, y una letra
-   que cita o critica la misoginia se lee igual que una que la promueve.
+6. MiSonGyny asigna un solo tipo a cada canción misógina, aunque muchas mezclan sexualización, violencia y odio. El
+   modelo hereda esa simplificación, y por eso violencia y odio se confunden con sexualización.
+7. El modelo solo lee la letra en español. El video, la interpretación y el contexto de la canción quedan fuera, y
+   una letra que cita o critica la misoginia se lee igual que una que la promueve. En el chart quedan fuera las
+   canciones en inglés, que en 2015 eran el 63 % de los streams.
+8. El chart es nacional, y la cifra de cada entidad es el índice de cada artista repartido según cuánto se le busca
+   en Google Trends. Sirve para el panel con la violencia por entidad, y no dice qué canciones suenan en cada lugar.
 
 ## Riesgos éticos y métricas por grupo
 
@@ -63,34 +76,40 @@ Validación con 5 pliegues por artista. La lista usa el umbral de menor costo; e
 probabilidades calibradas.
 :::
 
-- **Riesgo de estigmatizar un género.** La lista señala sin razón a una de cada cuatro canciones limpias de urbano
-  latino, un género de origen afrocaribeño y popular. Si se publicara como dictamen, reforzaría un
-  prejuicio en vez de medir un problema. Por eso el resultado principal es el índice por género, que no depende del
-  umbral, y cualquier lista lleva su error y pasa por revisión humana.
-- **Riesgo de invisibilizar otro.** El regional mexicano no aparece en la lista con un solo umbral, aunque el 15 %
-  de sus canciones es misógina. Concluir que "no tiene misoginia" sería falso. Dentro del género el modelo sí ordena
-  bien (12 de sus 20 canciones con mayor probabilidad son misóginas), así que la revisión debe hacerse por género.
-- **Riesgo de ver menos la misoginia más grave.** El modelo binario marca el 59 % de las canciones de
-  sexualización, pero solo el 27 % de las de violencia y el 16 % de las de odio
-  ([modelado](modelado.qmd#lo-que-el-modelo-binario-no-ve)). Una lista que se lea como "las canciones misóginas"
-  subrepresentaría justo la violencia y el odio. El índice por tipo lo compensa en el agregado, pero hay que decirlo
-  junto a cualquier lista.
-- **Riesgo de señalar personas.** El modelo califica canciones, no artistas, y no recomendamos publicar rankings de
-  artistas.
-- **Por qué no hay métricas por sexo ni por región.** El corpus no registra el sexo de quien canta ni de quien
-  escucha, y la región no es una variable del modelo: entra después, al repartir el índice nacional con Google
-  Trends. El sesgo regional se revisará en esa etapa, comparando entidades con mucho y poco dato de Trends.
+La lista señala sin razón a una de cada cuatro canciones limpias de urbano latino, un género de origen afrocaribeño y
+popular. Publicada como dictamen, reforzaría un prejuicio. Por eso el resultado principal es el índice por género, que
+no depende del umbral, y cualquier lista lleva su error y pasa por revisión humana.
+
+El riesgo contrario está en el regional mexicano, que no aparece en la lista con un solo umbral aunque el 15 % de sus
+canciones es misógina. Concluir que no tiene misoginia sería falso. Dentro del género el modelo sí ordena bien (12 de
+sus 20 canciones con mayor probabilidad son misóginas), así que la revisión debe hacerse por género.
+
+El modelo binario marca el 59 % de las canciones de sexualización, y solo el 27 % de las de violencia y el 16 % de
+las de odio ([modelado](modelado.qmd#lo-que-el-modelo-binario-no-ve)). Una lista que se lea como "las canciones
+misóginas" dejaría ver menos justo la misoginia más grave. El índice por tipo lo compensa en el agregado, y hay que
+advertirlo junto a cualquier lista.
+
+El modelo califica canciones. No recomendamos usarlo para publicar rankings de artistas.
+
+No hay métricas por sexo porque el corpus no registra el sexo de quien canta ni de quien escucha. La región tampoco es
+una variable del modelo, porque entra después, al repartir el índice nacional con Google Trends. Al hacerlo, el 89 %
+de los streams se repartió con el interés de búsqueda del propio artista y el resto con respaldos (género o usuarios
+de internet). El riesgo regional está en la lectura del mapa, que sigue casi por completo a cuánto urbano latino se
+busca en cada entidad ([modelado](modelado.qmd#por-entidad)). Recomendamos presentarlo como un dato de contexto para
+el panel con la violencia registrada, y evitar titulares sobre "las entidades que escuchan más misoginia".
 
 ## Siguientes pasos
 
-- **Clasificar el chart 2015–2025** con el modelo elegido y calcular el índice por género, entidad y periodo, que es
-  el producto que pidió el stakeholder.
-- **Etiquetar a mano unas 100 canciones del chart**, estratificadas por año y género, para medir precisión y recall
-  por periodo y recalibrar si hace falta.
-- **Mejorar violencia y odio**, que hoy se confunden con sexualización: más canciones etiquetadas de esos tipos o
+- Etiquetar a mano unas 100 canciones del chart, estratificadas por año y género, para medir precisión y recall por
+  periodo y recalibrar si hace falta. En esa muestra se agregará la violencia económica y patrimonial, el único tipo
+  de la ENDIREH que hoy no podemos estimar en la música.
+- Mejorar violencia y odio, que hoy se confunden con sexualización, con más canciones etiquetadas de esos tipos o con
   una etiqueta que permita varios tipos por canción.
-- **Correr la correlación con el SESNSP** con el índice final, reportando coeficiente, p-valor y tamaño de muestra.
-- **Con más tiempo y GPU:** la combinación de TF-IDF y embeddings, que mejoró el PR-AUC de 0.774 a 0.797 y el
-  error del índice por tipo de 1.8 a 1.4 puntos en validación ([modelado](modelado.qmd#alternativa-de-minería-de-textos)), y técnicas para reducir el sesgo por
-  dialecto que ya probó la literatura, como entrenar con letras en las que se normaliza la ortografía o penalizar
-  que el modelo reconozca el género musical.
+- Repetir la correlación con los delitos sexuales cada vez que se agregue un año, para confirmar o descartar la única
+  señal que encontramos.
+- Completar el género de los artistas nuevos, que en 2025 son casi la mitad de los streams sin macrogénero.
+- Con más tiempo y GPU, probar en el conjunto de prueba la combinación de TF-IDF y embeddings, que mejoró el PR-AUC de
+  0.774 a 0.797 y el error del índice por tipo de 1.8 a 1.4 puntos en validación
+  ([modelado](modelado.qmd#alternativa-de-minería-de-textos)), y las técnicas para reducir el sesgo por dialecto que
+  ya probó la literatura, como entrenar con letras en las que se normaliza la ortografía o penalizar que el modelo
+  reconozca el género musical.

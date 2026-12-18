@@ -15,6 +15,8 @@ Etapas, en orden (cada una lee lo que dejó la anterior):
     reglas         reglas de asociación entre características y misoginia (E3)
     clasificacion  línea base y clasificadores de letras, en validación (E3)
     tipo           tipo de misoginia (sexualización, violencia, odio), en validación (E3)
+    chart          índice de misoginia del Top 200 por año, mes, género y entidad (E3)
+    correlacion    índice frente a la violencia registrada (SESNSP, ENDIREH) y tipos (E3)
     reporte        tablas de Markdown de las páginas de E3
     pesos          reparto del consumo nacional entre entidades
     silver         capa silver en local, única entrada de la estrella
@@ -59,6 +61,8 @@ from src.loading.carga_silver import ejecutar_carga_silver
 from src.loading.estrella import ejecutar_estrella
 from src.loading.pesos import ejecutar_pesos
 from src.loading.silver import ejecutar_silver
+from src.modeling.chart import chart_o_aviso
+from src.modeling.correlacion import correlacion_o_aviso
 from src.modeling.clasificacion import clasificacion_o_aviso, ejecutar_clasificacion
 from src.modeling.corpus import RUTA_MUESTRA_LETRAS
 from src.modeling.reglas import RUTA_MUESTRA_TRANSACCIONES, ejecutar_reglas
@@ -94,6 +98,8 @@ ETAPAS: dict[str, Callable[[], object]] = {
     "reglas": ejecutar_reglas,
     "clasificacion": clasificacion_o_aviso,
     "tipo": tipo_o_aviso,
+    "chart": chart_o_aviso,
+    "correlacion": correlacion_o_aviso,
     "reporte": ejecutar_reporte,
     "pesos": ejecutar_pesos,
     "silver": ejecutar_silver,

@@ -1,11 +1,12 @@
 ---
 title: "Modelado"
-subtitle: "Reglas de asociación, clasificación, tipo de misoginia y alternativa de minería de textos"
+subtitle: "Reglas, clasificación, tipo de misoginia, índice del chart, relación con la violencia y alternativa de minería de textos"
 ---
 
-Esta página responde con modelos tres partes de E0: qué características tienen las canciones misóginas del chart (P1 y
-P3), si una letra se puede clasificar de forma automática, para medir también las canciones que nadie ha etiquetado, y
-de qué tipo es su misoginia, para compararla con la violencia registrada (P3 y P4).
+Esta página responde con modelos las cuatro preguntas de E0. Las reglas de asociación describen qué características
+tienen las canciones misóginas del chart (P1 y P3). El clasificador mide también las canciones que nadie ha etiquetado,
+y el modelo de tipo separa la misoginia en sexualización, violencia y odio para compararla con la violencia registrada
+(P2, P3 y P4).
 Las tablas y figuras salen de `pipeline/src/modeling/`.
 
 ## Reglas de asociación
@@ -13,13 +14,13 @@ Las tablas y figuras salen de `pipeline/src/modeling/`.
 ### Transacciones e ítems
 
 Una **transacción** es una canción del chart de Spotify México (2015–2025) que tiene etiqueta humana en MiSonGyny. Sus
-**ítems** son sus características: macrogénero y país del artista, época en la que entró al chart, mejor posición,
-semanas que permaneció y si la letra es misógina. Son 374 transacciones y 20 ítems distintos, y el 46 % de las
+**ítems** son el macrogénero y el país del artista, la época en la que entró al chart, su mejor posición, las semanas
+que permaneció y si la letra es misógina. Son 374 transacciones y 20 ítems distintos, y el 46 % de las
 canciones es misógina. Esta definición sirve para P1 y P3 porque una regla que concluye "misógina" dice en qué parte
 del consumo se concentra ese contenido.
 
-No hay una estructura transaccional natural, como la de un ticket de compra: la construimos a partir de los atributos
-de cada canción. Los números se discretizaron con cortes del dominio. Las épocas siguen las dos olas de género de E2
+Las canciones no traen una estructura transaccional natural, como la de un ticket de compra, así que la construimos a
+partir de los atributos de cada canción. Los números se discretizaron con cortes del dominio. Las épocas siguen las dos olas de género de E2
 ([H8](../E2_eda_preparacion/hallazgos.qmd)); la posición separa el top 10 y el top 50, y la permanencia corta en un mes
 y en medio año. La categoría de misoginia (sexualización, violencia u odio) no es un ítem, porque implica por
 definición que la canción es misógina. Los artistas sin género conocido no generan ítem de género.
@@ -40,7 +41,7 @@ Elegimos soporte de 5 % y confianza de 60 %. Con 5 %, cada regla se apoya en al 
 misóginas), así que toda regla dice más que suponer la clase más común.
 
 De las reglas que pasan los umbrales quitamos las que no concluyen nada sobre la letra (que una canción de regional
-mexicano tenga artista mexicano es cierto, pero trivial), las de lift menor o igual a 1 y las redundantes: una regla
+mexicano tenga artista mexicano es cierto, pero trivial), las de lift menor o igual a 1 y las redundantes. Una regla
 más larga solo se queda si sube la confianza al menos 5 puntos frente a una más corta con la misma conclusión.
 
 ### Reglas principales
@@ -54,43 +55,44 @@ Las 10 reglas con mayor lift.
 
 ![Reglas útiles según soporte y confianza; el color es el lift.](img/reglas_dispersion.png){#fig-reglas}
 
-El género domina: aparece en ocho de las diez reglas de la @tbl-reglas. En la @fig-reglas, la regla de urbano latino
-destaca entre las que concluyen que la letra es misógina: cubre 28 % de las canciones con un lift de 1.70, mientras que
-las de lift más alto cubren menos de 12 %.
+El género aparece en ocho de las diez reglas de la @tbl-reglas. En la @fig-reglas, la regla de urbano latino es la
+que más canciones cubre entre las que concluyen que la letra es misógina, con 28 % de las canciones y un lift de 1.70.
+Las de lift más alto cubren menos de 12 %.
 
 ### Tres reglas para actuar
 
 **1. Si la canción es de urbano latino, la letra es misógina** (confianza 79 %, lift 1.70, 104 canciones).
 
-- *Lectura:* casi 8 de cada 10 canciones etiquetadas de este género son misóginas, 1.7 veces la proporción general.
-- *Para* quien monitorea medios, *esto significa* que el nivel de misoginia del consumo depende de cuánto urbano latino
-  se escuche ese año; *recomendamos* reportar siempre el índice por género y no solo el total, *y lo monitorearíamos con*
-  la proporción misógina de los streams de cada macrogénero.
+Casi 8 de cada 10 canciones etiquetadas de este género son misóginas, 1.7 veces la proporción general. *Para* quien
+monitorea medios, *esto significa* que el nivel de misoginia del consumo depende de cuánto urbano latino se escuche
+ese año. *Recomendamos* reportar siempre el índice por género además del total, *y lo monitorearíamos con* la
+proporción misógina de los streams de cada macrogénero.
 
 **2. Si es de urbano latino y no pasó del top 51–200, la letra es misógina** (confianza 84 %, lift 1.82, 43 canciones).
 
-- *Lectura:* dentro del urbano latino, las canciones menos visibles son misóginas más seguido (84 %) que las que
-  llegaron al top 10 (71 %).
-- *Para* quien monitorea medios, *esto significa* que revisar solo los éxitos deja fuera parte del problema;
-  *recomendamos* monitorear el Top 200 completo, *y lo monitorearíamos con* la proporción misógina por tramo de posición.
+Dentro del urbano latino, las canciones menos visibles son misóginas más seguido (84 %) que las que llegaron al top
+10 (71 %). *Para* quien monitorea medios, *esto significa* que revisar solo los éxitos deja fuera parte del problema.
+*Recomendamos* monitorear el Top 200 completo, *y lo monitorearíamos con* la proporción misógina por tramo de
+posición.
 
 **3. Si es de regional mexicano y duró hasta 4 semanas, la letra no es misógina** (confianza 92 %, lift 1.71, 23
 canciones).
 
-- *Lectura:* el género que más creció desde 2019 tiene pocas letras misóginas entre las etiquetadas (83 % no lo son), y
-  menos todavía entre las de paso breve.
-- *Para* quien diseña campañas, *esto significa* que no hay base para señalar al regional mexicano en conjunto;
-  *recomendamos* dirigir los materiales por contenido y no por género, *y lo monitorearíamos con* la misma proporción en
-  las canciones nuevas de cada año.
+El género que más creció desde 2019 tiene pocas letras misóginas entre las etiquetadas (83 % no lo son), y menos
+todavía entre las de paso breve. *Para* quien diseña campañas, *esto significa* que no hay base para señalar al
+regional mexicano en conjunto. *Recomendamos* dirigir los materiales según el contenido de cada canción, *y lo
+monitorearíamos con* la misma proporción en las canciones nuevas de cada año. El índice del chart, más abajo, muestra
+que el regional de los últimos años es más misógino que el de las canciones etiquetadas ([Por género](#por-género)).
 
-La regla "top 10 implica misógina" (confianza 61 %) también pasa los umbrales, pero no la recomendamos: 48 de las 72
-canciones etiquetadas que llegaron al top 10 son de urbano latino, y dentro de ese género la relación se invierte. Es
-el género, no la posición, lo que explica la regla.
+La regla "top 10 implica misógina" (confianza 61 %) también pasa los umbrales, pero no la recomendamos. De las 72
+canciones etiquetadas que llegaron al top 10, 48 son de urbano latino, y dentro de ese género la relación se invierte.
+Lo que explica la regla es el género.
 
 ### Qué limita a estas reglas
 
-Las canciones etiquetadas no son una muestra aleatoria del chart: son las que coinciden con MiSonGyny, que cubren el
-12 % de los streams y pocas canciones recientes. Las reglas describen asociaciones dentro de ese grupo y no causas.
+Las canciones etiquetadas son las del chart que coinciden con MiSonGyny, que cubren el 12 % de los streams y pocas
+canciones recientes, así que no son una muestra aleatoria. Las reglas describen asociaciones dentro de ese grupo y no
+dicen nada sobre causas.
 
 ## Clasificación
 
@@ -110,8 +112,8 @@ Canciones etiquetadas con una letra de al menos 20 palabras.
 
 ![Distribución de clases entre las canciones con letra.](img/clases.png){#fig-clases}
 
-Las clases están desbalanceadas (@fig-clases): un modelo que siempre dijera "no misógina" acertaría el 69 % de las
-veces sin detectar nada. Por eso no usamos la exactitud para decidir.
+Las clases están desbalanceadas (@fig-clases). Un modelo que siempre dijera "no misógina" acertaría el 69 % de las
+veces sin detectar nada, por eso no usamos la exactitud para decidir.
 
 ### Partición
 
@@ -125,9 +127,9 @@ Conjuntos del modelado.
 La partición se hizo antes de entrenar y es estratificada por grupos. Dos canciones quedan siempre del mismo lado si
 comparten al artista principal o si su letra es casi la misma (similitud coseno de 0.80 o más), como en los covers. Así
 el modelo no puede acertar por reconocer a un artista o una letra que ya vio. El vocabulario se ajusta dentro de cada
-pliegue, solo con las canciones de entrenamiento, y el conjunto de prueba no se ha usado: se evalúa una sola vez,
-cuando el modelo y el umbral queden decididos después del [checkpoint](stakeholder.qmd). No usamos el género musical
-como variable, porque el modelo servirá para comparar géneros y no debe darlos por sabidos.
+pliegue, solo con las canciones de entrenamiento. El conjunto de prueba no se ha usado y se evaluará una sola vez,
+cuando el modelo y el umbral queden decididos después del [checkpoint](stakeholder.qmd). El género musical queda
+fuera de las variables, porque el modelo servirá para comparar géneros y no debe darlos por sabidos.
 
 ### Comparación de modelos
 
@@ -149,19 +151,19 @@ variación entre pliegues, pero detecta más canciones misóginas con el umbral 
 por palabra.
 
 El árbol CART, podado por costo-complejidad, queda por debajo de los otros dos. Con la poda más fuerte se reduce a unas
-seis hojas que se leen como reglas del tipo "si aparece tal palabra, entonces…", pero una letra se reconoce por muchas
-palabras a la vez y no por unas cuantas, que es justo lo que suma la regresión logística.
+seis hojas que se leen como reglas del tipo "si aparece tal palabra, entonces…". Una letra misógina se reconoce por
+muchas palabras a la vez, y sumar el peso de muchas palabras es lo que hace la regresión logística.
 
 Como referencia externa, la línea base oficial de MiSonGyny 2025 obtuvo un F1 macro de 0.743 y el equipo ganador,
 0.881 ([fuentes](investigacion.qmd#el-modelo-frente-al-estado-del-arte)). Nuestro 0.78 queda entre los dos, con un
-modelo mucho más sencillo. La comparación es aproximada: ellos se midieron en la prueba oficial y nosotros en
+modelo mucho más sencillo. La comparación es aproximada, porque ellos se midieron en la prueba oficial y nosotros en
 validación, con artistas separados y solo con las canciones que tienen letra en LRCLIB.
 
 ### Métrica y umbral
 
 La métrica para comparar modelos es el PR-AUC, que resume precisión y recall de la clase misógina sin depender de un
 umbral. Para decidir desde qué probabilidad se marca una canción partimos del costo de cada error. Un falso positivo
-señala sin razón a una canción y a su artista; un falso negativo deja fuera contenido que sí importa. Como propuesta
+señala sin razón a una canción y a su artista, y un falso negativo deja fuera contenido que sí importa. Como propuesta
 para el checkpoint, el primero cuesta el doble ([por qué](investigacion.qmd#qué-error-es-peor)).
 
 ![Efecto de mover el umbral en validación.](img/umbral.png){#fig-umbral}
@@ -174,7 +176,7 @@ Errores y costo según el umbral, en validación. Hay 579 canciones misóginas e
 :::
 
 El umbral de menor costo es 0.68 (@fig-umbral). Marca con 85 % de precisión, pero solo detecta el 47 % de las canciones
-misóginas: sirve para una lista de canciones por revisar, no para calcular una proporción.
+misóginas. Sirve para hacer una lista de canciones por revisar, y para calcular una proporción hace falta otro método.
 
 ### Índice sin umbral
 
@@ -191,8 +193,8 @@ formas de calcularlo con la etiqueta humana, en total y por género.
 Índice y errores de la lista por macrogénero, en validación. "Sin dato" son artistas que no están en el chart.
 :::
 
-Contar las canciones marcadas da un índice equivocado y, peor, sesgado por género (@fig-indice): en regional mexicano y
-rock no marca ninguna canción, cuando cerca del 15 % es misógina. El promedio de probabilidades acierta en el total
+Contar las canciones marcadas da un índice equivocado y sesgado por género (@fig-indice). En regional mexicano y rock
+no marca ninguna canción, cuando cerca del 15 % es misógina. El promedio de probabilidades acierta en el total
 (31 %) y queda a 2 puntos o menos en urbano latino, regional mexicano y rock. Falla más en pop, donde estima 17 % y lo
 real es 11 %, y en cumbia y tropical, con solo 43 canciones. El índice del proyecto se calculará así.
 
@@ -204,25 +206,25 @@ Hacia "misógina" empujan el cuerpo ("cuerpo", "tu cuerpo"), la posesión ("mía
 ("nena", "mami"); hacia "no misógina", el vocabulario del desamor ("sin ti", "corazón", "alma"). Es coherente con el
 EDA, donde la sexualización es la categoría más frecuente.
 
-La @fig-importancia también muestra un problema. "Pa", "to" y "baby" no tienen nada de misógino: son habla urbana y
-caribeña. El modelo aprendió en parte a reconocer el **estilo** del urbano latino y no solo el contenido. La
-@tbl-indice lo confirma: la lista señala sin razón al 26 % de las canciones limpias de ese género y a casi ninguna de
-los demás, y con un solo umbral no marca ninguna del regional mexicano. El problema es el umbral y no la capacidad de
-ordenar: de las 20 canciones de regional mexicano con mayor probabilidad, 12 son misóginas, cuando en todo el género
-lo son el 15 %.
+La @fig-importancia también muestra un problema. "Pa", "to" y "baby" son habla urbana y caribeña sin nada de
+misógino, y aun así empujan hacia esa clase. El modelo aprendió en parte a reconocer el **estilo** del urbano latino
+además del contenido. La @tbl-indice lo confirma. La lista señala sin razón al 26 % de las canciones limpias de ese
+género y a casi ninguna de los demás, y con un solo umbral no marca ninguna del regional mexicano. Lo que falla es el
+umbral, porque el modelo sí ordena bien dentro del regional. De sus 20 canciones con mayor probabilidad, 12 son
+misóginas, cuando en todo el género lo son el 15 %.
 
 ### Lo que probamos para mejorarlo
 
 Primero intentamos mejorar el mismo modelo de palabras: cambiar la ortografía urbana por la estándar ("pa" por "para"),
 agregar fragmentos de palabras (n-gramas de caracteres), un SVM lineal calibrado, Naive Bayes y votación entre
-regresión logística y bosque. Ninguna variante mejoró el PR-AUC de validación: todas quedaron entre 0.76 y 0.77. El
-límite está en contar palabras y no en el ajuste.
+regresión logística y bosque. Todas quedaron con un PR-AUC de validación entre 0.76 y 0.77, así que ninguna mejoró.
+El límite está en representar la letra contando palabras.
 
 Los mejores sistemas de MiSonGyny usan modelos de lenguaje preentrenados. Los probamos como alternativa de minería de
 textos en su [propia sección](#alternativa-de-minería-de-textos), para este modelo y para el de tipo.
 
-Para quien monitorea medios, esto significa que el modelo sirve para estimar proporciones por género, pero no para
-dictaminar sobre una canción. Cualquier lista que se publique debe llevar su error y pasar por revisión humana, y lo
+Para quien monitorea medios, esto significa que el modelo sirve para estimar proporciones por género y que una
+canción sola necesita revisión humana. Cualquier lista que se publique debe llevar su error y pasar por revisión humana, y lo
 monitorearíamos con los falsos positivos y el recall de cada género.
 
 ### Ficha del modelo
@@ -233,27 +235,27 @@ monitorearíamos con los falsos positivos y el recall de cada género.
 | Datos | 2,354 canciones de MiSonGyny con letra de LRCLIB; el corpus no trae la fecha de cada canción |
 | Partición | 1,885 de entrenamiento con 5 pliegues y 469 de prueba, separadas por artista y letra |
 | Modelo | Regresión logística (C = 3) sobre TF-IDF de palabras y pares, con probabilidades calibradas |
-| Métricas en prueba | Pendientes: se evalúan una sola vez después del checkpoint |
-| Variables principales | Vocabulario sobre el cuerpo, la posesión y apelativos; también rasgos del habla urbana |
-| Limitaciones | Cuenta palabras y no entiende ironía, cita ni contexto; con un solo umbral, la lista marca de más al urbano latino y no marca al regional mexicano; solo español |
+| Métricas en prueba | Pendientes, se evalúan una sola vez después del checkpoint |
+| Variables principales | Vocabulario sobre el cuerpo, la posesión y apelativos, y también rasgos del habla urbana |
+| Limitaciones | Cuenta palabras y no entiende ironía, cita ni contexto. Con un solo umbral, la lista marca de más al urbano latino y no marca al regional mexicano. Solo lee español |
 | Usos no recomendados | Censurar o sancionar canciones, señalar artistas, o decidir sin revisión humana |
 
 ## Tipo de misoginia
 
 E0 pide el índice por tipo de violencia, para compararlo con la violencia que registran el SESNSP y la ENDIREH (P3 y
 P4). MiSonGyny trae, en su tarea 2, el tipo de cada canción misógina, y lo usamos para un segundo clasificador. Cada
-tipo corresponde a una violencia de la Ley General de Acceso de las Mujeres a una Vida Libre de Violencia (LGAMVLV):
-sexualización a la sexual, violencia a la física y odio a la psicológica.
+tipo corresponde a una violencia de la Ley General de Acceso de las Mujeres a una Vida Libre de Violencia (LGAMVLV).
+La sexualización corresponde a la sexual, la violencia a la física y el odio a la psicológica.
 
 ### Diseño en dos pasos
 
-El modelo de tipo se entrena solo con las 579 canciones misóginas de entrenamiento y responde: si esta canción fuera
-misógina, ¿de qué tipo sería? Para cada canción, la probabilidad de un tipo es la de ser misógina por la de ese tipo,
-así que los tres tipos suman exactamente el índice de misoginia. Usa la misma partición por artista, el mismo
-vocabulario y no toca la prueba.
+El modelo de tipo se entrena solo con las 579 canciones misóginas de entrenamiento y estima de qué tipo sería una
+canción si fuera misógina. Para cada canción, la probabilidad de un tipo es la de ser misógina por la de ese tipo, así
+que los tres tipos suman exactamente el índice de misoginia. Usa la misma partición por artista y el mismo vocabulario,
+y tampoco toca la prueba.
 
-Los tipos están desbalanceados: 394 canciones de sexualización, 111 de violencia y 74 de odio. Por eso la regresión se
-entrena con pesos balanceados, que la obligan a reconocer los tipos raros. Ese ajuste exagera cuántos hay (estima que
+Los tipos están desbalanceados, con 394 canciones de sexualización, 111 de violencia y 74 de odio. Por eso la
+regresión se entrena con pesos balanceados, que la obligan a reconocer los tipos raros. Ese ajuste exagera cuántos hay (estima que
 un tercio de las misóginas son de violencia, cuando son el 19 %), así que para el índice sus probabilidades se calibran
 con una regresión multinomial, ajustada pliegue por pliegue como en el paso binario.
 
@@ -267,10 +269,10 @@ F1 macro de los tres tipos y exactitud, media ± desviación estándar en 5 plie
 canciones misóginas. Para cada canción se toma el tipo más probable, antes de calibrar.
 :::
 
-La regresión logística es el único modelo que separa los tipos: el bosque aleatorio predice casi siempre
-sexualización, que es lo más frecuente, y su exactitud parece buena solo por eso. Separar los tipos es mucho más difícil
-que detectar la misoginia: en la tarea 2 de MiSonGyny 2026, con otro conjunto de canciones, los equipos obtuvieron un
-F1 macro de entre 0.40 y 0.74 ([fuentes](investigacion.qmd#el-modelo-frente-al-estado-del-arte)).
+La regresión logística es el único modelo que separa los tipos. El bosque aleatorio predice casi siempre
+sexualización, que es lo más frecuente, y su exactitud parece buena solo por eso. Separar los tipos es mucho más
+difícil que detectar la misoginia. En la tarea 2 de MiSonGyny 2026, con otro conjunto de canciones, los equipos
+obtuvieron un F1 macro de entre 0.40 y 0.74 ([fuentes](investigacion.qmd#el-modelo-frente-al-estado-del-arte)).
 
 ::: {#tbl-tipo-clases}
 
@@ -282,7 +284,8 @@ Métricas por tipo en validación, con el tipo más probable.
 ![Matriz de confusión de los tipos en validación.](img/tipo_confusion.png){#fig-tipo-confusion}
 
 La sexualización se reconoce bien. En cambio, el 54 % de las canciones de violencia y el 38 % de las de odio se
-clasifican como sexualización (@fig-tipo-confusion): muchas canciones mezclan los tipos y la etiqueta humana elige uno.
+clasifican como sexualización (@fig-tipo-confusion), porque muchas canciones mezclan los tipos y la etiqueta humana
+elige uno.
 
 ::: {#tbl-tipo-palabras}
 
@@ -293,11 +296,11 @@ Palabras con mayor peso hacia cada tipo en el modelo final.
 
 La sexualización se reconoce por el cuerpo y los apelativos ("mami", "tu cuerpo"), con el mismo sesgo de estilo
 urbano del modelo binario ("baby", "dale"). El odio aparece como reproche de desamor ("ingrata", "te fuiste"). La
-violencia es el tipo con menos señal: sus palabras son genéricas, lo que explica su recall bajo.
+violencia es el tipo con menos señal, porque sus palabras son genéricas, y por eso su recall es bajo.
 
 ### Lo que el modelo binario no ve
 
-Con los tipos se puede revisar algo que la tarea 1 no deja ver: qué misoginia detecta el modelo binario.
+Con los tipos se puede revisar qué misoginia detecta el modelo binario, algo que la tarea 1 no deja ver.
 
 ::: {#tbl-tipo-deteccion}
 
@@ -307,7 +310,7 @@ Canciones de entrenamiento, con probabilidades calibradas fuera de pliegue.
 :::
 
 El modelo binario reconoce sobre todo la sexualización, que se nombra con palabras explícitas. La violencia y el odio,
-que se expresan como reproche, celos o amenaza con palabras comunes, reciben probabilidades mucho más bajas: con el
+que se expresan como reproche, celos o amenaza con palabras comunes, reciben probabilidades mucho más bajas. Con el
 umbral elegido se marca solo una de cada seis canciones de odio. Esto explica por qué la lista no encuentra la
 misoginia del regional mexicano y el rock, donde estos tipos pesan más (@fig-indice-tipo). El índice compensa en el
 agregado, porque promedia probabilidades en lugar de contar canciones marcadas, pero canción por canción el modelo ve
@@ -323,9 +326,9 @@ violencia u odio pasa el primer paso.
 
 ### El índice por tipo
 
-Clasificar bien cada canción no es lo que pide E0: lo que importa es la proporción de cada tipo por género. La
-pregunta es si el modelo ayuda a estimarla o si daría lo mismo repartir el índice de misoginia con la mezcla de tipos
-del entrenamiento, igual en todos los géneros.
+E0 pide la proporción de cada tipo por género, más que el tipo de cada canción. Para saber si el modelo ayuda a
+estimarla, lo comparamos con repartir el índice de misoginia con la mezcla de tipos del entrenamiento, igual en todos
+los géneros.
 
 ![Proporción real y estimada de canciones de cada tipo, por macrogénero, en validación.](img/indice_tipo_por_genero.png){#fig-indice-tipo}
 
@@ -333,7 +336,7 @@ del entrenamiento, igual en todos los géneros.
 
 La mezcla fija le
 atribuye al urbano latino un 9 % de canciones de odio, más que a cualquier otro género, porque solo escala su índice de
-misoginia; en realidad son el 2 %, porque ahí casi todo es sexualización, y el modelo lo baja al 5 %.
+misoginia. En realidad son el 2 %, porque ahí casi todo es sexualización, y el modelo lo baja al 5 %.
 Lo que no logra es la violencia en cumbia y tropical, que con 43 canciones es el género con menos datos
 (@fig-indice-tipo).
 
@@ -344,50 +347,219 @@ Lo que no logra es la violencia en cumbia y tropical, que con 43 canciones es el
 :::
 
 Para quien compare la música con la violencia registrada, esto significa que el índice por tipo sirve para comparar
-géneros y periodos, sobre todo en sexualización, pero las cifras de violencia y odio llevan más incertidumbre; recomendamos
-reportarlas con su error de validación y lo monitorearíamos con el error por tipo en la muestra etiquetada a mano.
+géneros y periodos, sobre todo en sexualización, y que las cifras de violencia y odio llevan más incertidumbre.
+Recomendamos reportarlas con su error de validación, y lo monitorearíamos con el error por tipo en la muestra
+etiquetada a mano.
 
 ### Ficha del modelo de tipo
 
 | | |
 |---|---|
-| Objetivo | Estimar, para una letra misógina, la probabilidad de cada tipo: sexualización, violencia u odio |
-| Datos | Las 723 canciones misóginas con letra; tipos de la tarea 2 de MiSonGyny |
-| Partición | La misma del modelo binario: 579 de entrenamiento con 5 pliegues y 144 de prueba |
+| Objetivo | Estimar, para una letra misógina, la probabilidad de que sea de sexualización, violencia u odio |
+| Datos | Las 723 canciones misóginas con letra, con los tipos de la tarea 2 de MiSonGyny |
+| Partición | La misma del modelo binario, con 579 de entrenamiento en 5 pliegues y 144 de prueba |
 | Modelo | Regresión logística multinomial (C = 0.3) con pesos balanceados sobre TF-IDF, calibrada para el índice |
-| Métricas en prueba | Pendientes: se evalúan una sola vez después del checkpoint |
-| Limitaciones | Violencia y odio se confunden con sexualización; una canción puede tener varios tipos y la etiqueta solo uno |
-| Usos no recomendados | Asignar un tipo a una canción sin revisión; comparar tipos en géneros con pocas canciones |
+| Métricas en prueba | Pendientes, se evalúan una sola vez después del checkpoint |
+| Limitaciones | Violencia y odio se confunden con sexualización. Una canción puede tener varios tipos y la etiqueta solo uno |
+| Usos no recomendados | Asignar un tipo a una canción sin revisión, o comparar tipos en géneros con pocas canciones |
+
+## El índice en el chart
+
+Los modelos se entrenaron con MiSonGyny, pero E0 pregunta por la música que se escucha en México. Aquí los aplicamos a
+las canciones del Top 200 de Spotify México de 2015 a 2025 ([E2](../E2_eda_preparacion/eda_concentracion.qmd)). Cada canción
+recibe su probabilidad calibrada de ser misógina y la de cada tipo. El índice de un año, género o entidad es el
+promedio de esas probabilidades ponderado por streams, o sea, la parte estimada de lo que se escuchó que es misógino.
+No usamos umbral, por la razón que se da en [Índice sin umbral](#índice-sin-umbral).
+
+### Cobertura
+
+{{< include resultados/_chart_resumen.md >}}
+
+Las letras se descargaron de LRCLIB para uso local y al repositorio solo suben los índices agregados. Las letras en
+inglés quedan fuera, porque los modelos solo vieron español, y eso pesa al principio del periodo. En 2015 el inglés era
+el 63 % de los streams y en 2025 apenas el 1 %, así que las cifras de 2015 y 2016 describen solo la parte en español
+del chart.
+
+Hay 340 canciones del chart (12 % de los streams clasificados) cuya letra ya estaba en el entrenamiento, así que su
+probabilidad viene de un modelo que ya las vio. Las dejamos dentro porque son canciones reales del chart y
+excluirlas quitaría justo las más escuchadas que coinciden con el corpus.
+
+### Por año
+
+![Índice nacional de misoginia por año, separado por tipo. Ponderado por streams de las canciones en español.](img/chart_indice_anual.png){#fig-chart-anual}
+
+{{< include resultados/_chart_anual.md >}}
+
+El índice sube de 31 % en 2015 a 58 % en 2020 y luego baja a 41 % en 2024 (@fig-chart-anual). Casi todo el cambio es
+sexualización, y sigue a la mezcla de géneros. El urbano latino pasa de 20 % de los streams clasificados en 2015 a
+47 % en 2019, y cae a 9 % en 2025. El regional mexicano hace el camino contrario, con 10 % en 2019 y 39 % en 2025.
+Violencia y odio crecen poco a poco todo el periodo y juntos pasan de 7.7 % a 15.3 % de los streams. Ese aumento viene
+en parte del regional, que es el género con más violencia y odio estimados.
+
+### Por género
+
+![Índice de misoginia por año en los cuatro macrogéneros con más streams clasificados. Un año se dibuja si tiene al menos 15 canciones.](img/chart_indice_genero.png){#fig-chart-genero}
+
+{{< include resultados/_chart_generos.md >}}
+
+El urbano latino se mantiene entre 63 % y 79 % todo el periodo. El cambio más claro es el del regional mexicano, que
+va de 12 % en 2016 a 41 % en 2025 (@fig-chart-genero), casi todo por sexualización (de 6 % a 26 %). Coincide con la
+llegada de los corridos tumbados, que toman vocabulario del urbano.
+
+Puede que el modelo reaccione al vocabulario del urbano ("pa", "baby", "mami") más que al contenido. Para medirlo
+recalculamos el índice con el mismo modelo, anulando el peso de esas palabras, que están listadas en `config.yaml`.
+Así, el regional sigue subiendo, de 11 % a 34 %, y su aumento se mantiene aunque se quite el estilo. El urbano baja
+unos 13 puntos, de modo que parte de su nivel sí se debe al estilo, lo que concuerda con los falsos positivos medidos
+en validación ([Métrica y umbral](#métrica-y-umbral)).
+
+La categoría "sin etiqueta" agrupa las canciones cuyo artista no tiene género en MusicBrainz. Es el 32 % de los
+streams clasificados y llega al 46 % en 2025, porque los artistas nuevos son los que menos datos tienen. Es la mayor
+limitación de la comparación por género en los últimos años.
+
+### Por entidad
+
+![Índice de misoginia por entidad, 2015–2025, frente al nacional.](img/chart_indice_entidad.png){#fig-chart-entidad}
+
+El chart es nacional. Para cada entidad, el consumo de cada artista se reparte con la regla de E2, que usa el
+interés en Google Trends por artista y año, con respaldo por género y por usuarios de internet. Las diferencias son
+chicas, de 43 % en Zacatecas a 51 % en Quintana Roo (@fig-chart-entidad), y reflejan qué artistas se buscan más en
+cada entidad. La península y la Ciudad de México quedan arriba porque ahí se busca más el urbano. El norte y el
+occidente quedan abajo porque ahí se busca más el regional, que en el promedio del periodo es menos misógino. La
+correlación entre el índice de cada entidad y su parte de urbano latino es de 0.97, así que el mapa es, casi por
+completo, un mapa de gustos de género.
+
+::: {.callout-note collapse="true"}
+## Tabla del índice por entidad
+
+{{< include resultados/_chart_entidades.md >}}
+:::
+
+### Qué tan confiable es
+
+La calibración se ajustó en MiSonGyny, donde 31 % de las canciones son misóginas, y en el chart el urbano pesa más.
+En validación, el índice por género tuvo un error medio de 2.5 puntos ([Índice sin umbral](#índice-sin-umbral)), y
+todavía no sabemos cuánto se mueve fuera del corpus. Por eso confiamos más en las tendencias y en las comparaciones
+que en el nivel exacto.
+
+El índice de violencia y odio sale de un modelo con F1 macro de 0.54 que confunde esos tipos con sexualización ([El
+índice por tipo](#el-índice-por-tipo)). Su tendencia es útil, y la cifra de cada año lleva más error.
+
+La cifra de cada entidad es el índice nacional de cada artista repartido con Trends. Sirve para ponerla junto a la
+violencia por entidad, y no alcanza para decir qué entidad escucha más misoginia.
+
+Para quien diseñe campañas de prevención, recomendamos mirar el regional mexicano de 2023 en adelante, donde la
+sexualización crece aunque se quite el vocabulario urbano. Lo monitorearíamos con este mismo índice cada año y con la
+muestra del chart etiquetada a mano, separada por género y periodo.
+
+## Relación con la violencia registrada
+
+E0 pregunta si la música más misógina coincide con más violencia de género (P2) y si los tipos de misoginia de la
+música son los mismos que más se registran (P4). Comparamos el índice con dos fuentes de E2. Del SESNSP usamos las
+carpetas de investigación por 100 mil mujeres de feminicidio, delitos sexuales y violencia familiar, y las víctimas
+mujeres de lesiones dolosas. De la ENDIREH usamos la prevalencia de violencia contra mujeres de 15 años y más en los
+últimos 12 meses, en 2016 y 2021. La ENDIREH es una encuesta, así que no depende de que la víctima denuncie.
+
+Como control usamos el homicidio doloso de hombres y mujeres. Si el índice se relaciona igual con el homicidio que
+con la violencia de género, la relación no es propia de la violencia contra las mujeres. Reportamos Spearman, que
+no supone una relación lineal, y Pearson. Con el índice total hacemos 30 comparaciones, así que con un nivel de
+0.05 esperaríamos más o menos una "significativa" por puro azar. Por eso solo damos por clara una relación con p-valor
+menor a 0.05 / 30 ≈ 0.002 (corrección de Bonferroni). Son correlaciones, así que aunque salieran fuertes no dirían
+que la música cause violencia.
+
+### Entre entidades
+
+![Índice de cada entidad contra su tasa de violencia familiar y de delitos sexuales, 2015–2025. En naranja, las entidades que según E2 registran distinto.](img/correlacion_entidades.png){#fig-correlacion-entidades}
+
+{{< include resultados/_correlacion_entre.md >}}
+
+Con el SESNSP las correlaciones van de −0.36 a 0.14, y casi ninguna tiene un p-valor menor a 0.05. La única que lo
+tiene, lesiones con −0.36 (p = 0.046), es negativa y desaparece al quitar las cuatro entidades que registran distinto
+(@fig-correlacion-entidades). En la figura, las entidades se reparten sin orden en las dos tasas. Con la ENDIREH, la
+más clara también es negativa, y donde más mujeres reportan violencia física el índice es menor (−0.42, p < 0.001).
+
+Esto no quiere decir que la música misógina proteja. El índice por entidad es casi solo la parte de urbano latino que
+se busca en cada una ([Por entidad](#por-entidad)), así que la correlación negativa dice que donde más se busca el
+urbano hay menos violencia física reportada. Eso puede deberse a cualquier diferencia entre esas regiones, como la
+urbanización, la edad de la población o el ingreso.
+
+### Dentro de cada entidad
+
+Aquí cada entidad se compara consigo misma. A cada dato del panel entidad–año le restamos el promedio de su entidad
+y el de su año, y correlacionamos lo que sobra. Así no influye que una fiscalía registre más que otra (E2, H4) ni lo
+que pasó en todo el país en un año.
+
+{{< include resultados/_correlacion_dentro.md >}}
+
+La única relación con p-valor menor a 0.002 es la de los delitos sexuales. Cuando en una entidad sube el índice más
+que en el resto, también suben un poco más sus registros de delitos sexuales (Spearman 0.21, p < 0.001, n = 338). Es
+una relación débil, que explica alrededor del 5 % de la variación. Los 338 datos no son independientes,
+porque son las mismas entidades año con año, así que el p-valor real es mayor que el que se reporta.
+
+### Serie nacional
+
+![Índice nacional mensual y tasas nacionales de violencia familiar y delitos sexuales, cada una relativa a su promedio.](img/correlacion_serie_nacional.png){#fig-correlacion-serie}
+
+{{< include resultados/_correlacion_nacional.md >}}
+
+En niveles, el índice se correlaciona 0.58 con el feminicidio y 0.76 con el homicidio de control, porque las dos
+series suben hasta 2019–2020 y luego bajan, igual que el índice. Que coincidan en el tiempo no las relaciona. La
+@fig-correlacion-serie muestra además que la violencia familiar y los delitos sexuales siguen subiendo después de
+2020, cuando el índice ya baja. Comparando cada mes con el mismo mes del año anterior, que quita la tendencia, todas
+las correlaciones quedan entre −0.25 y 0.24, y la del homicidio de control (0.24) es tan alta como la del feminicidio
+(0.21).
+
+### Tipos de violencia
+
+{{< include resultados/_tipos_fuentes.md >}}
+
+En la música, el 73 % de lo misógino que se escucha es sexualización. En los registros del SESNSP domina la
+violencia familiar (64 %). En la ENDIREH, la violencia más común es la psicológica (30 %), seguida de la sexual (23 %),
+la económica o patrimonial (17 %) y la física (11 %). La música mide contenido, el SESNSP denuncias y la ENDIREH
+experiencias, y aun teniendo eso en cuenta el orden no coincide. La psicológica,
+la más frecuente en la vida de las mujeres, es la menos presente en la música (11 %).
+
+{{< include resultados/_correlacion_por_tipo.md >}}
+
+Tipo por tipo, entre entidades, ninguna relación positiva es clara. La sexualización y la violencia sexual de la
+ENDIREH tienen 0.20 (p = 0.11).
+
+La violencia económica y patrimonial no se puede medir en la música con este modelo, porque MiSonGyny no la etiqueta.
+Para medirla, la muestra del chart que etiquetaremos a mano incluirá esa categoría.
+
+Para quien diseñe políticas de prevención, recomendamos no usar el índice de la música como indicador indirecto de
+violencia en una entidad, porque no se relaciona con ella. Sí sirve para seguir qué tipo de misoginia se escucha. Lo
+monitorearíamos con la correlación dentro de cada entidad con los delitos sexuales, que es la única señal que
+encontramos, cada vez que se agregue un año.
 
 ## Alternativa de minería de textos
 
-Todos los modelos anteriores leen la letra como bolsa de palabras: cuentan qué palabras aparecen, sin importar el
-orden ni el contexto. Los mejores sistemas de MiSonGyny usan modelos de lenguaje preentrenados, que leen cada palabra
+Todos los modelos anteriores leen la letra como bolsa de palabras, es decir, cuentan qué palabras aparecen sin
+importar el orden ni el contexto. Los mejores sistemas de MiSonGyny usan modelos de lenguaje preentrenados, que leen cada palabra
 en su contexto ([fuentes](investigacion.qmd#el-modelo-frente-al-estado-del-arte)). Probamos esa idea a pequeña escala
-como alternativa, siguiendo el capítulo de minería de textos del curso: misma validación cruzada, otra
-representación. No la elegimos, y esta sección explica qué hicimos y por qué.
+como alternativa, siguiendo el capítulo de minería de textos del curso, que usa la misma validación cruzada con otra
+representación de la letra. Al final no la elegimos, y esta sección explica qué hicimos y por qué.
 
 ### Qué hicimos
 
-1. **Representación.** Cada letra se convierte en un vector denso (un *embedding*) con un modelo preentrenado y
+1. Cada letra se convierte en un vector denso (un *embedding*) con un modelo preentrenado y
    congelado, es decir, sin reentrenarlo. Usamos dos modelos multilingües que incluyen español:
    [multilingual-e5-base](https://huggingface.co/intfloat/multilingual-e5-base), que produce 768 dimensiones y lee
    hasta 512 tokens, y [Qwen3-Embedding-0.6B](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B), que produce 1,024
    dimensiones, lee hasta 1,024 tokens y recibe una instrucción que describe la tarea. La mediana de una letra es de
-   259 palabras: e5 lee completa la mayoría y Qwen casi todas; de las más largas se recorta el final.
-2. **Clasificador.** Sobre cada vector se ajusta una regresión logística con pesos balanceados: binaria para la
-   misoginia y multinomial para el tipo, solo con canciones misóginas, igual que el modelo de tipo elegido. Se usan
+   259 palabras. e5 lee completa la mayoría y Qwen casi todas, y de las más largas se recorta el final.
+2. Sobre cada vector se ajusta una regresión logística con pesos balanceados, binaria para la misoginia y multinomial
+   para el tipo, esta última solo con canciones misóginas, igual que el modelo de tipo elegido. Se usan
    los mismos 5 pliegues por artista.
-3. **Combinación (stacking).** Una segunda regresión logística recibe las probabilidades del TF-IDF y de los dos
+3. Para combinarlas (*stacking*), una segunda regresión logística recibe las probabilidades del TF-IDF y de los dos
    embeddings y aprende cuánto pesa cada una. Así ganó el sistema que obtuvo el primer lugar en 2025. Para que no
    haya fuga, la combinación de cada pliegue se ajusta solo con los otros cuatro, y una prueba automática del
    repositorio lo verifica.
-4. **Misma evaluación.** Todas las variantes se calibran con el mismo método, eligen umbral con el mismo costo (un
+4. Todas las variantes se calibran con el mismo método, eligen umbral con el mismo costo (un
    falso positivo pesa el doble) y se miden sin tocar el conjunto de prueba.
 
 El código está en `pipeline/src/modeling/alternativa_texto.py`. No corre por omisión porque necesita PyTorch y
 descargar unos 2 GB de modelos (`requirements-texto.txt`). Con una GPU de Apple, calcular los vectores tomó unos 8
-minutos; después se guardan y la comparación corre en segundos.
+minutos. Después se guardan y la comparación corre en segundos.
 
 ### Resultados en misoginia
 
@@ -404,14 +576,14 @@ proporción real y la estimada en cada macrogénero con 40 canciones o más.
 
 ![Precisión y recall de cada variante en validación. El PR-AUC de la leyenda junta los cinco pliegues; el de la tabla es su promedio.](img/curvas_pr_alternativa_texto.png){#fig-alternativa}
 
-Solos, los embeddings no superan al TF-IDF: captan el tono general de la letra, pero no las palabras concretas que
-distinguen a una canción misógina. La combinación sí queda por encima en casi toda la curva (@fig-alternativa) y estima
+Solos, los embeddings quedan al nivel del TF-IDF o por debajo. Captan el tono general de la letra y pierden las
+palabras concretas que distinguen a una canción misógina. La combinación sí queda por encima en casi toda la curva (@fig-alternativa) y estima
 mejor el índice, porque cada representación se equivoca en canciones distintas.
 
 También ajustamos BETO, un BERT entrenado en español, reentrenando todo el modelo por ventanas de 512 tokens. En los
 dos pliegues que completó en una laptop (unos 12 minutos por pliegue) obtuvo un PR-AUC de 0.78 y 0.77, igual que el
-TF-IDF, y en el tercero se quedó sin memoria. No lo seguimos: para que valiera la pena habría que combinar varios
-modelos así, como los equipos que llegaron a 0.88, y eso requiere GPU dedicada.
+TF-IDF, y en el tercero se quedó sin memoria. No lo seguimos, porque para que valiera la pena habría que combinar
+varios modelos así, como los equipos que llegaron a 0.88, y eso requiere GPU dedicada.
 
 ### Resultados en el tipo de misoginia
 
@@ -420,11 +592,11 @@ modelos así, como los equipos que llegaron a 0.88, y eso requiere GPU dedicada.
 {{< include resultados/_alternativa_texto_tipo.md >}}
 
 Validación con 5 pliegues por artista, solo con las canciones misóginas para el F1 macro. El error del índice compara,
-por tipo y macrogénero, la proporción real con P(misógina) × P(tipo); P(misógina) es la del modelo binario elegido en
+por tipo y macrogénero, la proporción real con P(misógina) × P(tipo). P(misógina) es la del modelo binario elegido en
 todas las variantes, para aislar el efecto del modelo de tipo.
 :::
 
-En el tipo pasa lo mismo: cada embedding por separado queda cerca del TF-IDF y la combinación mejora un poco las dos
+En el tipo pasa lo mismo. Cada embedding por separado queda cerca del TF-IDF y la combinación mejora un poco las dos
 métricas, sin salir de la variación entre pliegues.
 
 ### Por qué no la elegimos
@@ -435,12 +607,12 @@ métricas, sin salir de la variación entre pliegues.
 | Misoginia: error del índice por género | 2.5 puntos | 1.6 puntos |
 | Tipo: F1 macro y error del índice | 0.54 y 1.8 puntos | 0.57 y 1.4 puntos |
 | Canciones limpias de urbano latino marcadas | 26 % | 31 % |
-| Explicación | Cada peso es una palabra (@fig-importancia, @tbl-tipo-palabras) | Los vectores no se pueden leer; el sesgo del modelo preentrenado es difícil de auditar |
-| Reproducibilidad | Segundos, sin descargas; corre en `--sample` y en GitHub Actions | PyTorch, unos 2 GB de modelos y GPU para que sea práctico |
+| Explicación | Cada peso es una palabra (@fig-importancia, @tbl-tipo-palabras) | Los vectores no se pueden leer y el sesgo del modelo preentrenado es difícil de auditar |
+| Reproducibilidad | Segundos, sin descargas, y corre en `--sample` y en GitHub Actions | PyTorch, unos 2 GB de modelos y GPU para que sea práctico |
 
 Elegimos el TF-IDF con regresión logística para los dos modelos. La combinación mejora un poco los índices, pero la
 diferencia (menos de un punto) es menor que la incertidumbre de estimar cada género con unas cuantas decenas de
-canciones, y a cambio marca más canciones limpias de urbano latino, justo el sesgo que más preocupa. Es lo que anticipa
-el curso: con vocabulario estable, un TF-IDF con regresión logística es una línea base rápida, barata, interpretable y
-difícil de superar por mucho margen. Si el proyecto siguiera, el siguiente paso sería la combinación, medida en el
+canciones, y a cambio marca más canciones limpias de urbano latino, justo el sesgo que más preocupa. El curso lo
+anticipa al decir que, con vocabulario estable, un TF-IDF con regresión logística es una línea base rápida, barata,
+interpretable y difícil de superar por mucho margen. Si el proyecto siguiera, el siguiente paso sería la combinación, medida en el
 conjunto de prueba y con revisión del sesgo por género.
