@@ -208,11 +208,11 @@ small {{ color: #666; }}
 <h2 id="titulo"></h2>
 <div class="letra" id="letra"></div>
 <form id="f">
-<fieldset><legend>¿La letra es misógina?</legend>
+<fieldset><legend>¿La letra es misógina? <small>(otro clic en la opción marcada la quita)</small></legend>
 <label><input type="radio" name="misogina" value="{SI}"> Sí</label>
 <label><input type="radio" name="misogina" value="{NO}"> No</label>
 <label><input type="radio" name="misogina" value="{DUDA}"> No se puede decidir</label></fieldset>
-<fieldset><legend>Si es misógina, tipo principal (uno)</legend>
+<fieldset><legend>Si es misógina, tipo principal (uno) <small>(otro clic en la opción marcada la quita)</small></legend>
 <label title="Conducta o términos sexuales; reduce a la mujer a cuerpo u objeto"><input type="radio" name="tipo" value="S"> Sexualización</label>
 <label title="Amenazas, daño físico o abuso verbal"><input type="radio" name="tipo" value="V"> Violencia</label>
 <label title="Insultos, desprecio, humillación, celos o control"><input type="radio" name="tipo" value="H"> Odio</label>
@@ -275,6 +275,10 @@ function mostrar() {{
   mostrarPosicion();
 }}
 f.addEventListener("change", guardar);
+for (const r of f.querySelectorAll('input[type="radio"]')) {{
+  r.closest("label").addEventListener("mousedown", () => {{ r.dataset.estaba = r.checked ? "1" : ""; }});
+  r.addEventListener("click", () => {{ if (r.dataset.estaba) {{ r.checked = false; r.dataset.estaba = ""; guardar(); }} }});
+}}
 f.addEventListener("input", guardar);
 document.getElementById("ant").onclick = () => {{ if (i > 0) {{ i--; mostrar(); }} }};
 document.getElementById("sig").onclick = () => {{ if (i < canciones.length - 1) {{ i++; mostrar(); }} }};
