@@ -1,0 +1,15 @@
+{
+  "modelo": "regresión logística",
+  "hiperparametros": "C=0.3",
+  "canciones_misoginas": 579,
+  "tipos": {
+    "S": 394,
+    "V": 111,
+    "H": 74
+  },
+  "f1_macro": 0.5418852401744526,
+  "error_indice_por_genero": 0.01760251346266822,
+  "error_indice_por_genero_maximo": 0.05326733432939412,
+  "error_mezcla_fija_por_genero": 0.03463874419578075,
+  "error_mezcla_fija_por_genero_maximo": 0.13360215469310366
+}

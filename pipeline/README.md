@@ -80,6 +80,7 @@ python run_pipeline.py --solo eda
 | `verificacion` | Antes contra después | No |
 | `reglas` | Reglas de asociación: transacciones, sensibilidad, reglas y figura (E3) | No |
 | `clasificacion` | Línea base y clasificadores de letras en validación; umbral e importancia (E3) | No |
+| `tipo` | Tipo de misoginia (sexualización, violencia, odio) con la misma partición; índice por tipo (E3) | No |
 | `reporte` | Tablas de Markdown que insertan las páginas de E3 | No |
 | `pesos` | Reparto del consumo nacional entre entidades | No |
 | `silver` | Tablas `slv_`, única entrada del esquema estrella | No |
@@ -127,6 +128,7 @@ Sin ellas, la etapa `clasificacion` se omite con un aviso y se conservan los res
 
 ```bash
 python -m src.modeling.clasificacion --evaluar-prueba
+python -m src.modeling.tipo --evaluar-prueba
 ```
 
 **Alternativa de minería de textos.** Compara el modelo elegido con embeddings de modelos preentrenados y su
@@ -206,7 +208,7 @@ pipeline/
 │   ├── sampling/        muestreo
 │   ├── verification/    antes contra después
 │   ├── loading/         pesos, capa silver, esquema estrella y carga al DW
-│   └── modeling/        reglas de asociación, clasificador de letras, alternativa de texto y reporte (E3)
+│   └── modeling/        reglas de asociación, clasificador de letras, tipo de misoginia, alternativa de texto y reporte (E3)
 ├── data/
 │   ├── descargas/       fuentes descargadas de un sitio, una carpeta por fuente (no se sube)
 │   └── sample/          muestra que se sube al repositorio

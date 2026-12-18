@@ -118,6 +118,37 @@ def reporte_alternativa_texto() -> None:
          for f in tabla.to_dicts()]))
 
 
+def reporte_tipo() -> None:
+    """Escribe las tablas del modelo de tipo: comparación, clases e índice por género."""
+    modelos = pl.read_csv(RUTA_RESULTADOS_E3 / "tipo_modelos_validacion.csv").filter(pl.col("mejor_del_modelo"))
+    guardar("tipo_modelos", tabla_markdown(
+        ["Modelo", "Hiperparámetros", "F1 macro", "Exactitud"],
+        [[f["modelo"][:1].upper() + f["modelo"][1:], f["hiperparametros"], f"{f['f1_macro']:.2f} ± {f['f1_macro_de']:.2f}",
+          f"{f['exactitud']:.2f} ± {f['exactitud_de']:.2f}"] for f in modelos.to_dicts()]))
+    clases = pl.read_csv(RUTA_RESULTADOS_E3 / "tipo_clases.csv")
+    guardar("tipo_clases", tabla_markdown(
+        ["Tipo", "Violencia (LGAMVLV)", "Canciones", "Precisión", "Recall", "F1"],
+        [[f["nombre"].capitalize(), f["violencia"], f"{f['canciones']:,}", f"{f['precision']:.2f}", f"{f['recall']:.2f}",
+          f"{f['f1']:.2f}"] for f in clases.to_dicts()]))
+    palabras = pl.read_csv(RUTA_RESULTADOS_E3 / "tipo_palabras.csv")
+    if palabras.height:
+        guardar("tipo_palabras", tabla_markdown(
+            ["Tipo", "Palabras y pares con más peso"],
+            [[nombre.capitalize(), ", ".join(f'"{r}"' for r in parte.sort("orden")["rasgo"])]
+             for (nombre,), parte in palabras.group_by("nombre", maintain_order=True)]))
+    metricas = json.loads((RUTA_RESULTADOS_E3 / "metrics_tipo_validacion.json").read_text(encoding="utf-8"))
+    guardar("tipo_error", (
+        f"El modelo sí ayuda. Por género, su error medio es de {metricas['error_indice_por_genero'] * 100:.1f} puntos "
+        f"(máximo {metricas['error_indice_por_genero_maximo'] * 100:.1f}), contra "
+        f"{metricas['error_mezcla_fija_por_genero'] * 100:.1f} (máximo "
+        f"{metricas['error_mezcla_fija_por_genero_maximo'] * 100:.1f}) con la mezcla fija.\n"))
+    indice = pl.read_csv(RUTA_RESULTADOS_E3 / "indice_tipo_por_genero.csv").filter(pl.col("grupo") != "sin dato")
+    guardar("indice_tipo", tabla_markdown(
+        ["Grupo", "Canciones", "Tipo", "Real", "Modelo de tipo", "Misma mezcla en todos"],
+        [[f["grupo"].capitalize(), f"{f['canciones']:,}", f["nombre"], f"{f['real']:.1%}", f"{f['estimado']:.1%}",
+          f"{f['mezcla_fija']:.1%}"] for f in indice.to_dicts()]))
+
+
 def ejecutar_reporte() -> None:
     """Escribe todos los fragmentos para los que ya hay resultados."""
     seccion("Tablas del reporte de E3")
@@ -125,6 +156,8 @@ def ejecutar_reporte() -> None:
     if (RUTA_RESULTADOS_E3 / "metrics_validacion.json").exists():
         reporte_clasificacion()
         reporte_indice()
+    if (RUTA_RESULTADOS_E3 / "tipo_modelos_validacion.csv").exists():
+        reporte_tipo()
     if (RUTA_RESULTADOS_E3 / "alternativa_texto.csv").exists():
         reporte_alternativa_texto()
 

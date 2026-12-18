@@ -20,7 +20,7 @@ entidad se estima con Google Trends.
 | Índice de misoginia reproducible | Calcularlo desde el pipeline, no a mano | Clasificador e índice calibrado que se reconstruyen con un comando; pruebas automáticas y modo de muestra en GitHub Actions. En validación, el índice estimado es 31 % y el real, 31 % ([modelado](modelado.qmd#índice-sin-umbral)) | Parcial | Falta aplicarlo a las canciones del chart, que es lo que mide el consumo |
 | Desagregado por género musical | Una cifra confiable por género | Error de 2 puntos o menos en regional mexicano, rock y urbano latino; 5 puntos en cumbia y 6 en pop | Parcial | Pop se sobreestima (17 % contra 11 %). El 58 % del corpus no tiene macrogénero asignado |
 | Desagregado por entidad | Una cifra por entidad | — | Pendiente | Se obtiene al repartir el índice del chart con Google Trends, como se diseñó en E1 |
-| Desagregado por tipo de violencia | Sexual, física y psicológica | El clasificador actual solo distingue misógina o no | No, por ahora | MiSonGyny trae las categorías (sexualización, violencia y odio) en su tarea 2; hace falta un segundo clasificador |
+| Desagregado por tipo de violencia | Sexual, física y psicológica | Segundo clasificador con los tipos de la tarea 2 de MiSonGyny. Por género, el índice de cada tipo se equivoca 1.8 puntos en promedio, contra 3.5 si se reparte con la misma mezcla en todos ([modelado](modelado.qmd#el-índice-por-tipo)) | Parcial | La sexualización se estima bien; violencia y odio se confunden con ella y llevan más incertidumbre |
 | Desagregado por periodo | Mensual y anual, 2015–2025 | — | Pendiente | El corpus no tiene fechas; el periodo sale de las semanas del chart |
 | Correlación con la violencia de género (SESNSP) | Coeficiente, p-valor y tamaño de muestra | — | Pendiente | Se calcula con el índice del chart, en la serie mensual nacional y en el panel por entidad |
 | Monitoreo continuo y no de una sola vez | Que se pueda volver a correr con datos nuevos | Pipeline por etapas, parámetros en `config.yaml`, pruebas y registro de cada corrida | Sí | Para un chart nuevo basta con descargar sus letras y correr la clasificación |
@@ -39,16 +39,20 @@ entidad se estima con Google Trends.
    serlo. Con un solo umbral, la lista marca al 26.5 % de las canciones limpias de urbano latino y a ninguna del
    regional mexicano.
 4. **Faltan letras y géneros.** El 10 % de las canciones etiquetadas no tiene letra en LRCLIB, y el 58 % de las
-   que sí tienen no pudo asignarse a un macrogénero, porque su artista no está en el catálogo de E2.
+   que sí tienen no pudo asignarse a un macrogénero, porque su artista no aparece en el chart de E2.
 5. **El costo de los errores es un supuesto.** Que un falso positivo cueste el doble que un falso negativo es
    nuestra propuesta, basada en la [investigación](investigacion.qmd#qué-error-es-peor); el umbral cambia si el
    stakeholder pondera distinto (0.59 con costos iguales, 0.72 con un costo triple).
-6. **Solo español y solo letra.** No se mide el video, la interpretación ni el contexto de la canción, y una letra
+6. **Un solo tipo por canción.** MiSonGyny asigna un tipo a cada canción misógina, aunque muchas mezclan
+   sexualización, violencia y odio. El modelo hereda esa simplificación, y por eso violencia y odio se confunden con
+   sexualización.
+7. **Solo español y solo letra.** No se mide el video, la interpretación ni el contexto de la canción, y una letra
    que cita o critica la misoginia se lee igual que una que la promueve.
 
 ## Riesgos éticos y métricas por grupo
 
-El grupo que importa aquí es el género musical, porque el modelo se usará para compararlos. Las métricas por género
+El grupo que importa aquí es el género musical, porque el modelo se usará para compararlos. Las métricas del tipo
+de misoginia por género están en [modelado](modelado.qmd#el-índice-por-tipo). Las métricas por género
 están en la tabla siguiente.
 
 ::: {#tbl-grupos}
@@ -78,8 +82,8 @@ probabilidades calibradas.
   el producto que pidió el stakeholder.
 - **Etiquetar a mano unas 100 canciones del chart**, estratificadas por año y género, para medir precisión y recall
   por periodo y recalibrar si hace falta.
-- **Agregar el tipo de misoginia** con un segundo clasificador entrenado en la tarea 2 de MiSonGyny, para responder
-  P3 y P4 por tipo de violencia.
+- **Mejorar violencia y odio**, que hoy se confunden con sexualización: más canciones etiquetadas de esos tipos o
+  una etiqueta que permita varios tipos por canción.
 - **Correr la correlación con el SESNSP** con el índice final, reportando coeficiente, p-valor y tamaño de muestra.
 - **Con más tiempo y GPU:** la combinación de TF-IDF y embeddings, que mejoró el PR-AUC de 0.774 a 0.797 en
   validación ([modelado](modelado.qmd#lo-que-probamos-para-mejorarlo)), y técnicas para reducir el sesgo por
