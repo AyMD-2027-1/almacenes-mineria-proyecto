@@ -78,6 +78,9 @@ lo que muestra, ejes con nombre y unidades, y que se leyera en escala de grises.
 Para las referencias le pedimos citar solo fuentes con una versión de acceso libre que cualquiera pudiera abrir, y
 quitar las que no la tuvieran.
 
+Para el extracto de la ENDIREH de las prácticas 3 y 4, que no quedó respaldado, le pedimos buscar una forma de
+reproducirlo y agregar a E2 lo que habíamos hecho con él.
+
 ## 4. Qué hicimos con la salida obtenida
 
 Revisamos todo lo que produjo la IA antes de aceptarlo. Auditamos el código que escribió, módulo por módulo, y lo
@@ -109,6 +112,9 @@ pipeline y reescribimos lo que no estaba claro o no se sostenía con los datos. 
   incluyen hombres.
 - Revisamos que ninguna canción quedara sin género cuando su artista sí lo tenía.
 - Al regenerar las figuras comparamos cada una con la versión anterior, color por color, para no perder cambios.
+- El extracto de la ENDIREH que reconstruyó desde los microdatos lo comparamos con las 45 cifras guardadas en los
+  notebooks de las prácticas, y coincidieron todas. Revisamos contra el descriptor de INEGI la pregunta de la que
+  sale cada columna, y así encontramos las que tenían otro nombre ([ENDIREH 2021, microdato por persona](calidad/f02_endireh_personas.qmd)).
 
 En el informe solo dejamos interpretaciones que se sostienen con una cifra o una figura de nuestros datos. Con la muestra de E1, la diferencia de misoginia entre
 géneros no era significativa y no la afirmamos; solo la reportamos como hallazgo cuando el catálogo completo dio

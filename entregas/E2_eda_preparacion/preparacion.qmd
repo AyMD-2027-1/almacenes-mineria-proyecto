@@ -129,7 +129,7 @@ puede separar el efecto del país del del género, así que el país sale del an
 violencia por año es el caso de *n* enorme, significativo y sin importancia práctica. En el tipo por entidad la
 frecuencia esperada mínima es 0.2, y aunque solo el 3.9 % de las celdas queda por debajo de 5, la regla de Cochran
 pide además que ninguna sea menor a 1. Como las carpetas tampoco son observaciones independientes, en las dos pruebas
-de violencia no nos apoyamos en la *p* sino en la V de Cramér.
+de violencia la conclusión se basa en la V de Cramér.
 
 ### Correlación
 
@@ -233,7 +233,7 @@ meses fuera del chart, y al quitarlas la mediana deja de ser cero y la distribuc
 perder un solo stream. Por la misma razón, la entropía del macrogénero y el Gini entre artistas quedan exactamente
 iguales (@fig-antes-despues); la decisión que sí podría moverlos, dejar fuera a los artistas sin género, se mide
 aparte con la cobertura de género en [concentración](eda_concentracion.qmd#entropia). En el feminicidio se pierden 24
-entidad-año: los años sin ningún registro y el primer año incompleto de cada estado. El único hallazgo que cambia es
+entidad-año, que son los años sin ningún registro y el primer año incompleto de cada estado. El único hallazgo que cambia es
 la desigualdad del feminicidio entre estados en 2015–2018, cuyo Gini de 2015 baja de 0.54 a 0.38. Es una corrección,
 porque esos ceros venían de estados que todavía no registraban el delito, y la tendencia
 se mantiene. El pipeline falla si algún hallazgo cambia de dirección.

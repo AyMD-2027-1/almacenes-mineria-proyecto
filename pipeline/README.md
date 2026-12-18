@@ -128,6 +128,7 @@ archivos descargados quedan en `data/descargas/`, una carpeta por fuente (no se 
 | Kworb, Top 200 semanal completo | `python -m src.ingestion.collection.kworb` | `stg_kworb_catalogo_completo`, `stg_kworb_mx_semanal_completo` | unas 5 horas (1.5 s entre páginas; se puede interrumpir y retomar) |
 | MusicBrainz, artistas nuevos | `python -m src.ingestion.collection.musicbrainz` | `stg_musicbrainz_tags_completo` | unos 25 minutos |
 | ENDIREH 2021 (tabulado de INEGI, cuadro 21.2) | `python -m src.ingestion.collection.endireh` | `stg_endireh_2021_prevalencias` | segundos |
+| ENDIREH 2021, extracto por persona de las prácticas 3 y 4 (microdatos de INEGI) | `python -m src.ingestion.collection.endireh_microdatos` | ninguna; deja `data/descargas/endireh/endireh_2021.csv` y lo compara con los notebooks | segundos, más la descarga de 79 MB la primera vez |
 | ENDUTIH 2015–2025 (tabulados de INEGI) | `python -m src.ingestion.collection.endutih` | `stg_endutih_usuarios_entidad_anio` | segundos |
 | Google Trends por género y por artista | descarga desde el navegador (`src/ingestion/collection/trends_descarga.js`) | `stg_trends_macrogenero_anio`, `stg_trends_artista_anio`, `stg_trends_artista_anio_completo` | unos 30 minutos por tanda |
 | Google Trends, artistas que faltan para cubrir el 90 % de cada año | `python -m src.ingestion.collection.trends_faltantes` arma los archivos para pegar en la consola del navegador; los temas revisados a mano están en `trends_temas_revisados.json` | `stg_trends_artista_anio_ampliado` | alrededor de una hora |

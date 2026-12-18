@@ -1,0 +1,126 @@
+---
+title: "F2. ENDIREH 2021 · microdato por persona"
+subtitle: "El extracto de las prácticas 3 y 4"
+---
+
+Esta página complementa la [ficha de calidad de F2](f02_endireh.qmd) con el microdato de la ENDIREH 2021. En las
+prácticas 3 y 4 trabajamos con un extracto que nos dio Emma Jiménez en el laboratorio, con una fila por mujer
+entrevistada, 110,127 filas y 24 columnas. El archivo no quedó respaldado, así que lo reconstruimos desde los
+microdatos de INEGI y traemos a E2 el análisis exploratorio y la limpieza que hicimos con él. Este extracto queda
+fuera del almacén, porque el grano del DW es la entidad y el año y P4 usa la prevalencia tabulada de la ficha de F2.
+
+## Cómo se reconstruye
+
+El script `pipeline/src/ingestion/collection/endireh_microdatos.py` descarga los microdatos
+[[2]](#referencias) (79 MB) y une por
+`ID_PER` tres de sus tablas. `TB_SEC_IV` trae la situación de la pareja, los ingresos y los recursos,
+`TB_SEC_III` el estado conyugal y `TB_SEC_XIV` la violencia de la pareja actual o última. Se corre desde
+`pipeline/` y no forma parte del pipeline. En staging solo está la sección IV, que subimos en E1 como
+`stg_endireh_2021_tb_sec_iv`, y le faltan las otras dos, así que el script toma las tres tablas de INEGI.
+
+```bash
+python -m src.ingestion.collection.endireh_microdatos
+```
+
+Después de armar el archivo, el script repite los pasos de los notebooks y compara el resultado con las 45 cifras
+que quedaron guardadas en sus salidas, entre ellas los nulos, las medias, los códigos especiales, las filas
+idénticas, los cruces de nulos por estado civil y las cercas de atípicos. Las 45 coinciden. La única corrección a
+mano es el nombre del municipio 010 de Nuevo León, que en los microdatos se llama "CARMEN", igual que el de
+Campeche, y en el extracto aparece como "EL CARMEN".
+
+Los notebooks y scripts de las prácticas están en `entregas/E2_eda_preparacion/endireh_personas/`, copiados sin
+cambios. Le agregamos un `config/rutas.py` que apunta al archivo reconstruido y el `requirements.txt` del
+laboratorio. Hay que correrlos con esas versiones, porque con polars 2, la del pipeline, la limpieza se detiene al
+comparar códigos enteros contra columnas decimales. Con polars 1.44.2 corren completos los tres notebooks
+(`eda`, `limpieza_de_datos` y `medidas_localizacion`) y los cinco scripts de `src/`.
+
+## La pregunta detrás de cada columna
+
+Los nombres de las columnas venían con el extracto. Al compararlo con el descriptor de la base de datos de INEGI
+[[1]](#referencias) encontramos que varias no corresponden a la pregunta de la que salen.
+
+| Columna del extracto | Pregunta de INEGI | Qué mide |
+|---|---|---|
+| `edad_primer_union` | `P4AB_2` | Años desde que el esposo o pareja dejó de vivir con ella, o desde que falleció |
+| `num_hijos` | `P4AB_1` | Tipo de unión: libre, solo iglesia, iglesia y civil, solo civil |
+| `nivel_escolaridad` | `T_INSTRUM` | Tipo de cuestionario aplicado, de A1 a C2 |
+| `estado_civil_id`, `estado_civil_desc` | `P3_1` | Estado conyugal verificado |
+| `estrato_socioeconomico` | `ESTRATO` | Estrato del diseño muestral |
+| `pareja_trabaja_id`, `pareja_trabaja_desc` | `P4_1` | Si ella trabaja por un ingreso |
+| `ingreso_pareja` | `P4_2` | Cuánto gana ella por su trabajo |
+| `dinero_propio_id`, `dinero_propio_desc` | `P4_11` | Si cuenta con dinero que puede usar como quiera |
+| `apoyo_gobierno_id`, `apoyo_gobierno_desc` | `P4_8_6` | Si recibe dinero de programas de gobierno |
+| `tiene_ahorros_id`, `tiene_ahorros_desc` | `P4_12_3` | Si algún miembro del hogar tiene ahorros |
+| `propietaria_vivienda_id`, `propietaria_vivienda_desc` | `P4_12_4` | Si algún miembro del hogar es dueño de la vivienda |
+| `sufrio_violencia_pareja` | `P14_1_*` | 1 si alguno de los 38 actos de la pareja ocurrió muchas veces |
+| `factor_expansion` | `FAC_MUJ` | Factor de expansión de la mujer |
+| `cve_entidad`, `nom_entidad`, `cve_municipio`, `nom_municipio` | `CVE_ENT`, `NOM_ENT`, `CVE_MUN`, `NOM_MUN` | Entidad y municipio |
+| `anio_encuesta` | | Constante, 2021 |
+
+: Origen de las 24 columnas del extracto {#tbl-endireh-origen}
+
+En la práctica 3 ya habíamos acertado en dos columnas. `factor_expansion` es el factor de la mujer y
+`estrato_socioeconomico` es una variable del diseño de la muestra que no mide ingreso.
+
+## Lo que hicimos en las prácticas
+
+El análisis exploratorio encontró nulos en el 77.7 % de `edad_primer_union` (85,567 filas), el 55.5 % de
+`ingreso_pareja` (61,147) y el 17.6 % de `num_hijos` (19,436). También encontró códigos que en realidad
+son faltantes. En `edad_primer_union` hay 656 filas con 98 (no se acuerda) y 227 con 99 (no especificado), y en
+`ingreso_pareja` hay 3,963 con 999998 (no sabe) y 32 con 999999 (no especificado). Las 63 filas con 999997 se
+conservaron, porque ese código significa 999,997 pesos o más.
+
+La limpieza quitó 4,374 filas idénticas, pasó los códigos de no respuesta a nulos, agregó un indicador
+`nunca_tuvo_union`, imputó `num_hijos` con la mediana de su estado civil e imputó `ingreso_pareja` con la mediana
+solo cuando `pareja_trabaja_desc` era "Sí" y la mujer no era soltera, y convirtió las respuestas Sí y No a 1 y 0. Con el rango
+intercuartílico marcó 990 atípicos en `edad_primer_union`, ninguno en `num_hijos` y 4,921 en `ingreso_pareja`, y
+los conservó.
+
+## Qué cambia con los nombres reales
+
+Los pasos se repiten igual, pero algunas decisiones se leen distinto cuando cada columna tiene su nombre real.
+
+**Todos los nulos de `edad_primer_union` y `num_hijos` son estructurales.** `P4AB_2` solo se pregunta a las
+mujeres cuya pareja vive fuera de casa por un tiempo, a las separadas o divorciadas y a las viudas (cuestionarios
+A2, B1 y B2). Sus 85,567 nulos son 66,131
+mujeres que viven con su pareja y 19,436 solteras. Por eso el indicador `nunca_tuvo_union` marca como nunca unidas
+a 66,131 mujeres que sí viven en pareja. `P4AB_1` se pregunta a todas las que han estado unidas, y sus 19,436
+nulos son las solteras de los cuestionarios C1 y C2. Imputarlos les asignaría un tipo de unión que no tienen, así
+que esos nulos se quedan.
+
+**La regla de `ingreso_pareja` casi funciona con el nombre real.** La columna es el ingreso de ella y solo se
+pregunta a quien trabaja. Sus 61,147 nulos son exactamente las mujeres que contestaron que no trabajan, y los 3,995
+códigos 999998 y 999999 son mujeres que trabajan y no dijeron cuánto ganan. Imputar solo cuando
+`pareja_trabaja_desc` es "Sí" apunta a esa no respuesta. La regla además excluía a las solteras porque suponía que
+no tenían pareja, y con eso deja sin imputar a 908 solteras que trabajan, de las 3,966 no respuestas que quedan
+después de quitar las filas idénticas.
+
+**Las filas idénticas eran mujeres distintas.** En los microdatos cada una de las 110,127 filas tiene un
+`ID_PER` distinto. El extracto no trae ese identificador, así que las 4,374 filas que quitamos eran entrevistadas
+que coinciden en las 24 columnas. En E2 conservamos las filas idénticas cuando la fuente no trae un identificador
+de persona ([duplicados](../preparacion.qmd#duplicados)), y aquí aplica la misma regla.
+
+**`nivel_escolaridad` es el tipo de cuestionario.** Las frecuencias que graficamos como escolaridad son las de los
+cuestionarios A1 a C2. La escolaridad está en la tabla `TSDem`, que el extracto no incluye.
+
+**`sufrio_violencia_pareja` solo cuenta lo que pasó muchas veces.** Vale 1 en 19,306 mujeres. Si también se
+cuentan los actos que pasaron pocas veces o una vez, son 41,576. Las 4,849 mujeres que nunca han tenido pareja
+quedan en 0.
+
+**`tiene_ahorros` y `propietaria_vivienda` hablan del hogar.** Las dos preguntan si algún miembro del hogar tiene
+ahorros o es dueño de la vivienda, y no se refieren solo a la entrevistada.
+
+## Pendiente
+
+Falta confirmar con Emma de dónde salió el extracto y si los nombres de las columnas venían así. La práctica 4,
+en el repositorio `AyMD-2027-1/proyecto-endireh-violencia`, calcula heterogeneidad y concentración con estas mismas
+columnas, así que las correcciones de esta página también le aplican.
+
+## Referencias {#referencias}
+
+1. INEGI (2022). *Encuesta Nacional sobre la Dinámica de las Relaciones en los Hogares 2021. ENDIREH. Estructura
+   de la base de datos*. <https://www.inegi.org.mx/contenidos/programas/endireh/2021/doc/endireh2021_fd.pdf>
+2. INEGI (2022). *ENDIREH 2021, microdatos en CSV*.
+   <https://www.inegi.org.mx/contenidos/programas/endireh/2021/microdatos/bd_endireh_2021_csv.zip>
+
+[← Volver a F2](f02_endireh.qmd) · [Volver a calidad por fuente](../calidad.qmd)

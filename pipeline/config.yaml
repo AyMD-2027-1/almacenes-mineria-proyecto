@@ -115,6 +115,13 @@ endireh:
   archivo: endireh/xxi_prevalencia_de_la_violencia_estimaciones_endireh2021.xlsx
   hoja: "21.2"
 
+# Microdatos de la ENDIREH 2021 (INEGI), de donde se reconstruye el extracto por
+# persona que usamos en las prácticas 3 y 4. No entra al pipeline ni a staging.
+endireh_microdatos:
+  url: https://www.inegi.org.mx/contenidos/programas/endireh/2021/microdatos/bd_endireh_2021_csv.zip
+  carpeta: endireh/microdatos
+  salida: endireh/endireh_2021.csv
+
 # Nombre oficial de cada entidad, por clave INEGI; es el que aparece en el DW, las
 # figuras y las páginas.
 nombres_entidad:

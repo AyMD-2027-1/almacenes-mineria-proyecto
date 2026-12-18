@@ -24,4 +24,7 @@ levantó.
 De sus medidas usamos la estimación con agresor "total", que es la cifra que corresponde a `prevalencia_*` en el DDL;
 los coeficientes de variación quedan disponibles.
 
+El microdato por persona no entra al almacén. El extracto que usamos en las prácticas 3 y 4, su reconstrucción y
+lo que cambia al leer bien sus columnas están en [ENDIREH 2021, microdato por persona](f02_endireh_personas.qmd).
+
 [← Volver a calidad por fuente](../calidad.qmd)

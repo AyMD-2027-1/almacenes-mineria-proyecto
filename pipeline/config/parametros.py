@@ -29,6 +29,7 @@ TABLA_KWORB_CATALOGO = PARAMETROS["consumo"]["catalogo"]
 TABLAS_MUSICBRAINZ = PARAMETROS["consumo"]["musicbrainz"]
 MUSICBRAINZ = PARAMETROS["musicbrainz"]
 ENDIREH = PARAMETROS["endireh"]
+ENDIREH_MICRODATOS = PARAMETROS["endireh_microdatos"]
 ENDUTIH_TABULADOS = PARAMETROS["endutih_tabulados"]
 
 # Ventana de análisis de E0: primer y último mes que se conservan.
