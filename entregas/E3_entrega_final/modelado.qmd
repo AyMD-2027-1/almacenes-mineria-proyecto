@@ -1,10 +1,11 @@
 ---
 title: "Modelado"
-subtitle: "Reglas de asociación y clasificación"
+subtitle: "Reglas de asociación, clasificación, tipo de misoginia y alternativa de minería de textos"
 ---
 
-Esta página responde con modelos dos partes de E0: qué características tienen las canciones misóginas del chart (P1 y
-P3) y si una letra se puede clasificar de forma automática, para medir también las canciones que nadie ha etiquetado.
+Esta página responde con modelos tres partes de E0: qué características tienen las canciones misóginas del chart (P1 y
+P3), si una letra se puede clasificar de forma automática, para medir también las canciones que nadie ha etiquetado, y
+de qué tipo es su misoginia, para compararla con la violencia registrada (P3 y P4).
 Las tablas y figuras salen de `pipeline/src/modeling/`.
 
 ## Reglas de asociación
@@ -217,68 +218,8 @@ agregar fragmentos de palabras (n-gramas de caracteres), un SVM lineal calibrado
 regresión logística y bosque. Ninguna variante mejoró el PR-AUC de validación: todas quedaron entre 0.76 y 0.77. El
 límite está en contar palabras y no en el ajuste.
 
-#### Alternativa de minería de textos: embeddings
-
-Los mejores sistemas de MiSonGyny usan modelos de lenguaje preentrenados, que leen cada palabra en su contexto
-([fuentes](investigacion.qmd#el-modelo-frente-al-estado-del-arte)). Probamos esa idea a pequeña escala, siguiendo el
-capítulo de minería de textos del curso: misma validación cruzada, otra representación.
-
-1. **Representación.** Cada letra se convierte en un vector denso (un *embedding*) con un modelo preentrenado y
-   congelado, es decir, sin reentrenarlo. Usamos dos modelos multilingües que incluyen español:
-   [multilingual-e5-base](https://huggingface.co/intfloat/multilingual-e5-base), que produce 768 dimensiones y lee
-   hasta 512 tokens, y [Qwen3-Embedding-0.6B](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B), que produce 1,024
-   dimensiones, lee hasta 1,024 tokens y recibe una instrucción que describe la tarea. La mediana de una letra es de
-   259 palabras: e5 lee completa la mayoría y Qwen casi todas; de las más largas se recorta el final.
-2. **Clasificador.** Sobre cada vector se ajusta una regresión logística con pesos balanceados, con los mismos 5
-   pliegues por artista que el modelo elegido.
-3. **Combinación (stacking).** Una segunda regresión logística recibe las tres probabilidades (TF-IDF y los dos
-   embeddings) y aprende cuánto pesa cada una. Así ganó el sistema que obtuvo el primer lugar en 2025. Para que no
-   haya fuga, la combinación de cada pliegue se ajusta solo con los otros cuatro, y una prueba automática del
-   repositorio lo verifica.
-4. **Misma evaluación.** Todas las variantes se calibran igual, eligen umbral con el mismo costo (un falso positivo
-   pesa el doble) y se miden sin tocar el conjunto de prueba.
-
-El código está en `pipeline/src/modeling/alternativa_texto.py`. No corre por omisión porque necesita PyTorch y
-descargar unos 2 GB de modelos (`requirements-texto.txt`). Con una GPU de Apple, calcular los vectores tomó unos 8
-minutos; después se guardan y la comparación corre en segundos.
-
-::: {#tbl-alternativa}
-
-{{< include resultados/_alternativa_texto.md >}}
-
-Validación con 5 pliegues por artista. Todas las variantes se calibran con el mismo método (una regresión logística
-sobre la probabilidad de cada pliegue), por eso el umbral del modelo elegido difiere por unas centésimas del de la
-sección anterior. El umbral es el de menor costo. "Limpias de
-urbano latino marcadas" es la proporción de canciones no misóginas de ese género que la lista señala. El error del
-índice es la diferencia media, en puntos porcentuales, entre la proporción real y la estimada en cada macrogénero con
-40 canciones o más.
-:::
-
-Solos, los embeddings no superan al TF-IDF: captan el tono general de la letra, pero no las palabras concretas que
-distinguen a una canción misógina. La combinación sí mejora todas las métricas de conjunto y estima mejor el índice,
-porque cada representación se equivoca en canciones distintas.
-
-También ajustamos BETO, un BERT entrenado en español, reentrenando todo el modelo por ventanas de 512 tokens. En los
-dos pliegues que completó en una laptop (unos 12 minutos por pliegue) obtuvo un PR-AUC de 0.78 y 0.77, igual que el
-TF-IDF, y en el tercero se quedó sin memoria. No lo seguimos: para que valiera la pena habría que combinar varios
-modelos así, como los equipos que llegaron a 0.88, y eso requiere GPU dedicada.
-
-#### Por qué no la elegimos
-
-| Criterio | TF-IDF + regresión logística | Combinación |
-|---|---|---|
-| Métricas de conjunto | PR-AUC 0.774 | PR-AUC 0.797, una mejora apenas mayor que la variación entre pliegues |
-| Índice por género, el uso principal | Error medio de 2.5 puntos | Error medio de 1.6 puntos |
-| Canciones limpias de urbano latino marcadas | 26 % | 31 % |
-| Explicación | Cada peso es una palabra (@fig-importancia) | Los vectores no se pueden leer; el sesgo del modelo preentrenado es difícil de auditar |
-| Reproducibilidad | Segundos, sin descargas; corre en `--sample` y en GitHub Actions | PyTorch, unos 2 GB de modelos y GPU para que sea práctico |
-
-Elegimos el TF-IDF con regresión logística. La combinación mejora un poco el índice, pero la diferencia (menos de un
-punto) es menor que la incertidumbre de estimar cada género con unas cuantas decenas de canciones, y a cambio marca
-más canciones limpias de urbano latino, justo el sesgo que más preocupa. Es lo que anticipa el curso: con vocabulario
-estable, un TF-IDF con regresión logística es una línea base rápida, barata, interpretable y difícil de superar por
-mucho margen. Si el proyecto siguiera, el siguiente paso sería la combinación, medida en el conjunto de prueba y con
-revisión del sesgo por género.
+Los mejores sistemas de MiSonGyny usan modelos de lenguaje preentrenados. Los probamos como alternativa de minería de
+textos en su [propia sección](#alternativa-de-minería-de-textos), para este modelo y para el de tipo.
 
 Para quien monitorea medios, esto significa que el modelo sirve para estimar proporciones por género, pero no para
 dictaminar sobre una canción. Cualquier lista que se publique debe llevar su error y pasar por revisión humana, y lo
@@ -296,3 +237,210 @@ monitorearíamos con los falsos positivos y el recall de cada género.
 | Variables principales | Vocabulario sobre el cuerpo, la posesión y apelativos; también rasgos del habla urbana |
 | Limitaciones | Cuenta palabras y no entiende ironía, cita ni contexto; con un solo umbral, la lista marca de más al urbano latino y no marca al regional mexicano; solo español |
 | Usos no recomendados | Censurar o sancionar canciones, señalar artistas, o decidir sin revisión humana |
+
+## Tipo de misoginia
+
+E0 pide el índice por tipo de violencia, para compararlo con la violencia que registran el SESNSP y la ENDIREH (P3 y
+P4). MiSonGyny trae, en su tarea 2, el tipo de cada canción misógina, y lo usamos para un segundo clasificador. Cada
+tipo corresponde a una violencia de la Ley General de Acceso de las Mujeres a una Vida Libre de Violencia (LGAMVLV):
+sexualización a la sexual, violencia a la física y odio a la psicológica.
+
+### Diseño en dos pasos
+
+El modelo de tipo se entrena solo con las 579 canciones misóginas de entrenamiento y responde: si esta canción fuera
+misógina, ¿de qué tipo sería? Para cada canción, la probabilidad de un tipo es la de ser misógina por la de ese tipo,
+así que los tres tipos suman exactamente el índice de misoginia. Usa la misma partición por artista, el mismo
+vocabulario y no toca la prueba.
+
+Los tipos están desbalanceados: 394 canciones de sexualización, 111 de violencia y 74 de odio. Por eso la regresión se
+entrena con pesos balanceados, que la obligan a reconocer los tipos raros. Ese ajuste exagera cuántos hay (estima que
+un tercio de las misóginas son de violencia, cuando son el 19 %), así que para el índice sus probabilidades se calibran
+con una regresión multinomial, ajustada pliegue por pliegue como en el paso binario.
+
+### Comparación de modelos
+
+::: {#tbl-tipo-modelos}
+
+{{< include resultados/_tipo_modelos.md >}}
+
+F1 macro de los tres tipos y exactitud, media ± desviación estándar en 5 pliegues de validación, medidos solo en las
+canciones misóginas. Para cada canción se toma el tipo más probable, antes de calibrar.
+:::
+
+La regresión logística es el único modelo que separa los tipos: el bosque aleatorio predice casi siempre
+sexualización, que es lo más frecuente, y su exactitud parece buena solo por eso. Separar los tipos es mucho más difícil
+que detectar la misoginia: en la tarea 2 de MiSonGyny 2026, con otro conjunto de canciones, los equipos obtuvieron un
+F1 macro de entre 0.40 y 0.74 ([fuentes](investigacion.qmd#el-modelo-frente-al-estado-del-arte)).
+
+::: {#tbl-tipo-clases}
+
+{{< include resultados/_tipo_clases.md >}}
+
+Métricas por tipo en validación, con el tipo más probable.
+:::
+
+![Matriz de confusión de los tipos en validación.](img/tipo_confusion.png){#fig-tipo-confusion}
+
+La sexualización se reconoce bien. En cambio, el 54 % de las canciones de violencia y el 38 % de las de odio se
+clasifican como sexualización (@fig-tipo-confusion): muchas canciones mezclan los tipos y la etiqueta humana elige uno.
+
+::: {#tbl-tipo-palabras}
+
+{{< include resultados/_tipo_palabras.md >}}
+
+Palabras con mayor peso hacia cada tipo en el modelo final.
+:::
+
+La sexualización se reconoce por el cuerpo y los apelativos ("mami", "tu cuerpo"), con el mismo sesgo de estilo
+urbano del modelo binario ("baby", "dale"). El odio aparece como reproche de desamor ("ingrata", "te fuiste"). La
+violencia es el tipo con menos señal: sus palabras son genéricas, lo que explica su recall bajo.
+
+### Lo que el modelo binario no ve
+
+Con los tipos se puede revisar algo que la tarea 1 no deja ver: qué misoginia detecta el modelo binario.
+
+::: {#tbl-tipo-deteccion}
+
+{{< include resultados/_tipo_deteccion.md >}}
+
+Canciones de entrenamiento, con probabilidades calibradas fuera de pliegue.
+:::
+
+El modelo binario reconoce sobre todo la sexualización, que se nombra con palabras explícitas. La violencia y el odio,
+que se expresan como reproche, celos o amenaza con palabras comunes, reciben probabilidades mucho más bajas: con el
+umbral elegido se marca solo una de cada seis canciones de odio. Esto explica por qué la lista no encuentra la
+misoginia del regional mexicano y el rock, donde estos tipos pesan más (@fig-indice-tipo). El índice compensa en el
+agregado, porque promedia probabilidades en lugar de contar canciones marcadas, pero canción por canción el modelo ve
+menos justo las formas más graves.
+
+{{< include resultados/_tipo_cuatro_clases.md >}}
+
+En esa tarea, con el mismo corpus y medida en la prueba oficial, DACKERS obtuvo 0.488 y el sexto lugar con un ensamble
+de transformers, y el equipo ganador, 0.59 con un modelo generativo ajustado ([fuentes](investigacion.qmd#el-modelo-frente-al-estado-del-arte)).
+La comparación es aproximada, porque ellos se midieron en la prueba y nosotros en validación, pero muestra que con
+dos modelos sencillos quedamos por debajo de ambos. Lo que nos baja es que, canción por canción, casi ninguna de
+violencia u odio pasa el primer paso.
+
+### El índice por tipo
+
+Clasificar bien cada canción no es lo que pide E0: lo que importa es la proporción de cada tipo por género. La
+pregunta es si el modelo ayuda a estimarla o si daría lo mismo repartir el índice de misoginia con la mezcla de tipos
+del entrenamiento, igual en todos los géneros.
+
+![Proporción real y estimada de canciones de cada tipo, por macrogénero, en validación.](img/indice_tipo_por_genero.png){#fig-indice-tipo}
+
+{{< include resultados/_tipo_error.md >}}
+
+La mezcla fija le
+atribuye al urbano latino un 9 % de canciones de odio, más que a cualquier otro género, porque solo escala su índice de
+misoginia; en realidad son el 2 %, porque ahí casi todo es sexualización, y el modelo lo baja al 5 %.
+Lo que no logra es la violencia en cumbia y tropical, que con 43 canciones es el género con menos datos
+(@fig-indice-tipo).
+
+::: {.callout-note collapse="true"}
+## Tabla completa del índice por tipo
+
+{{< include resultados/_indice_tipo.md >}}
+:::
+
+Para quien compare la música con la violencia registrada, esto significa que el índice por tipo sirve para comparar
+géneros y periodos, sobre todo en sexualización, pero las cifras de violencia y odio llevan más incertidumbre; recomendamos
+reportarlas con su error de validación y lo monitorearíamos con el error por tipo en la muestra etiquetada a mano.
+
+### Ficha del modelo de tipo
+
+| | |
+|---|---|
+| Objetivo | Estimar, para una letra misógina, la probabilidad de cada tipo: sexualización, violencia u odio |
+| Datos | Las 723 canciones misóginas con letra; tipos de la tarea 2 de MiSonGyny |
+| Partición | La misma del modelo binario: 579 de entrenamiento con 5 pliegues y 144 de prueba |
+| Modelo | Regresión logística multinomial (C = 0.3) con pesos balanceados sobre TF-IDF, calibrada para el índice |
+| Métricas en prueba | Pendientes: se evalúan una sola vez después del checkpoint |
+| Limitaciones | Violencia y odio se confunden con sexualización; una canción puede tener varios tipos y la etiqueta solo uno |
+| Usos no recomendados | Asignar un tipo a una canción sin revisión; comparar tipos en géneros con pocas canciones |
+
+## Alternativa de minería de textos
+
+Todos los modelos anteriores leen la letra como bolsa de palabras: cuentan qué palabras aparecen, sin importar el
+orden ni el contexto. Los mejores sistemas de MiSonGyny usan modelos de lenguaje preentrenados, que leen cada palabra
+en su contexto ([fuentes](investigacion.qmd#el-modelo-frente-al-estado-del-arte)). Probamos esa idea a pequeña escala
+como alternativa, siguiendo el capítulo de minería de textos del curso: misma validación cruzada, otra
+representación. No la elegimos, y esta sección explica qué hicimos y por qué.
+
+### Qué hicimos
+
+1. **Representación.** Cada letra se convierte en un vector denso (un *embedding*) con un modelo preentrenado y
+   congelado, es decir, sin reentrenarlo. Usamos dos modelos multilingües que incluyen español:
+   [multilingual-e5-base](https://huggingface.co/intfloat/multilingual-e5-base), que produce 768 dimensiones y lee
+   hasta 512 tokens, y [Qwen3-Embedding-0.6B](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B), que produce 1,024
+   dimensiones, lee hasta 1,024 tokens y recibe una instrucción que describe la tarea. La mediana de una letra es de
+   259 palabras: e5 lee completa la mayoría y Qwen casi todas; de las más largas se recorta el final.
+2. **Clasificador.** Sobre cada vector se ajusta una regresión logística con pesos balanceados: binaria para la
+   misoginia y multinomial para el tipo, solo con canciones misóginas, igual que el modelo de tipo elegido. Se usan
+   los mismos 5 pliegues por artista.
+3. **Combinación (stacking).** Una segunda regresión logística recibe las probabilidades del TF-IDF y de los dos
+   embeddings y aprende cuánto pesa cada una. Así ganó el sistema que obtuvo el primer lugar en 2025. Para que no
+   haya fuga, la combinación de cada pliegue se ajusta solo con los otros cuatro, y una prueba automática del
+   repositorio lo verifica.
+4. **Misma evaluación.** Todas las variantes se calibran con el mismo método, eligen umbral con el mismo costo (un
+   falso positivo pesa el doble) y se miden sin tocar el conjunto de prueba.
+
+El código está en `pipeline/src/modeling/alternativa_texto.py`. No corre por omisión porque necesita PyTorch y
+descargar unos 2 GB de modelos (`requirements-texto.txt`). Con una GPU de Apple, calcular los vectores tomó unos 8
+minutos; después se guardan y la comparación corre en segundos.
+
+### Resultados en misoginia
+
+::: {#tbl-alternativa}
+
+{{< include resultados/_alternativa_texto.md >}}
+
+Validación con 5 pliegues por artista. Como todas las variantes se calibran igual (una regresión logística sobre la
+probabilidad de cada pliegue), el umbral del modelo elegido difiere por unas centésimas del de la
+[sección de umbral](#métrica-y-umbral). "Limpias de urbano latino marcadas" es la proporción de canciones no misóginas
+de ese género que la lista señala. El error del índice es la diferencia media, en puntos porcentuales, entre la
+proporción real y la estimada en cada macrogénero con 40 canciones o más.
+:::
+
+![Precisión y recall de cada variante en validación. El PR-AUC de la leyenda junta los cinco pliegues; el de la tabla es su promedio.](img/curvas_pr_alternativa_texto.png){#fig-alternativa}
+
+Solos, los embeddings no superan al TF-IDF: captan el tono general de la letra, pero no las palabras concretas que
+distinguen a una canción misógina. La combinación sí queda por encima en casi toda la curva (@fig-alternativa) y estima
+mejor el índice, porque cada representación se equivoca en canciones distintas.
+
+También ajustamos BETO, un BERT entrenado en español, reentrenando todo el modelo por ventanas de 512 tokens. En los
+dos pliegues que completó en una laptop (unos 12 minutos por pliegue) obtuvo un PR-AUC de 0.78 y 0.77, igual que el
+TF-IDF, y en el tercero se quedó sin memoria. No lo seguimos: para que valiera la pena habría que combinar varios
+modelos así, como los equipos que llegaron a 0.88, y eso requiere GPU dedicada.
+
+### Resultados en el tipo de misoginia
+
+::: {#tbl-alternativa-tipo}
+
+{{< include resultados/_alternativa_texto_tipo.md >}}
+
+Validación con 5 pliegues por artista, solo con las canciones misóginas para el F1 macro. El error del índice compara,
+por tipo y macrogénero, la proporción real con P(misógina) × P(tipo); P(misógina) es la del modelo binario elegido en
+todas las variantes, para aislar el efecto del modelo de tipo.
+:::
+
+En el tipo pasa lo mismo: cada embedding por separado queda cerca del TF-IDF y la combinación mejora un poco las dos
+métricas, sin salir de la variación entre pliegues.
+
+### Por qué no la elegimos
+
+| Criterio | TF-IDF + regresión logística | Combinación con embeddings |
+|---|---|---|
+| Misoginia: PR-AUC | 0.774 | 0.797, una mejora apenas mayor que la variación entre pliegues |
+| Misoginia: error del índice por género | 2.5 puntos | 1.6 puntos |
+| Tipo: F1 macro y error del índice | 0.54 y 1.8 puntos | 0.57 y 1.4 puntos |
+| Canciones limpias de urbano latino marcadas | 26 % | 31 % |
+| Explicación | Cada peso es una palabra (@fig-importancia, @tbl-tipo-palabras) | Los vectores no se pueden leer; el sesgo del modelo preentrenado es difícil de auditar |
+| Reproducibilidad | Segundos, sin descargas; corre en `--sample` y en GitHub Actions | PyTorch, unos 2 GB de modelos y GPU para que sea práctico |
+
+Elegimos el TF-IDF con regresión logística para los dos modelos. La combinación mejora un poco los índices, pero la
+diferencia (menos de un punto) es menor que la incertidumbre de estimar cada género con unas cuantas decenas de
+canciones, y a cambio marca más canciones limpias de urbano latino, justo el sesgo que más preocupa. Es lo que anticipa
+el curso: con vocabulario estable, un TF-IDF con regresión logística es una línea base rápida, barata, interpretable y
+difícil de superar por mucho margen. Si el proyecto siguiera, el siguiente paso sería la combinación, medida en el
+conjunto de prueba y con revisión del sesgo por género.

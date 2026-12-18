@@ -14,6 +14,7 @@ Etapas, en orden (cada una lee lo que dejó la anterior):
     verificacion   comparación antes y después de la preparación
     reglas         reglas de asociación entre características y misoginia (E3)
     clasificacion  línea base y clasificadores de letras, en validación (E3)
+    tipo           tipo de misoginia (sexualización, violencia, odio), en validación (E3)
     reporte        tablas de Markdown de las páginas de E3
     pesos          reparto del consumo nacional entre entidades
     silver         capa silver en local, única entrada de la estrella
@@ -62,6 +63,7 @@ from src.modeling.clasificacion import clasificacion_o_aviso, ejecutar_clasifica
 from src.modeling.corpus import RUTA_MUESTRA_LETRAS
 from src.modeling.reglas import RUTA_MUESTRA_TRANSACCIONES, ejecutar_reglas
 from src.modeling.reporte import ejecutar_reporte
+from src.modeling.tipo import ejecutar_tipo, tipo_o_aviso
 from src.reduction.reduccion import ejecutar_reduccion
 from src.registro import seccion
 from src.sampling.muestreo import ejecutar_muestreo
@@ -91,6 +93,7 @@ ETAPAS: dict[str, Callable[[], object]] = {
     "verificacion": ejecutar_verificacion,
     "reglas": ejecutar_reglas,
     "clasificacion": clasificacion_o_aviso,
+    "tipo": tipo_o_aviso,
     "reporte": ejecutar_reporte,
     "pesos": ejecutar_pesos,
     "silver": ejecutar_silver,
@@ -161,7 +164,7 @@ def ejecutar_pipeline(etapas: list[str]) -> None:
 
 
 def ejecutar_muestra() -> None:
-    """Corre reglas y clasificación con data/sample/, sin BigQuery ni letras.
+    """Corre reglas, clasificación y tipo con data/sample/, sin BigQuery ni letras.
 
     Los resultados quedan en data/data-processed/modelado_muestra/ y no tocan los
     del reporte. Sirve para comprobar el código y ver el efecto de cambiar un
@@ -171,7 +174,9 @@ def ejecutar_muestra() -> None:
     inicio = time.perf_counter()
     carpetas = {"salida": RUTA_MODELADO_MUESTRA, "imagenes": RUTA_MODELADO_MUESTRA / "img"}
     ejecutar_reglas(pl.read_csv(RUTA_MUESTRA_TRANSACCIONES), **carpetas)
-    ejecutar_clasificacion(pl.read_csv(RUTA_MUESTRA_LETRAS), **carpetas, modelos=RUTA_MODELADO_MUESTRA)
+    letras = pl.read_csv(RUTA_MUESTRA_LETRAS)
+    ejecutar_clasificacion(letras, **carpetas, modelos=RUTA_MODELADO_MUESTRA)
+    ejecutar_tipo(letras, **carpetas, modelos=RUTA_MODELADO_MUESTRA)
     seccion("Resumen")
     print(f"Modo de muestra: {time.perf_counter() - inicio:.1f} s; resultados en {RUTA_MODELADO_MUESTRA}")
 

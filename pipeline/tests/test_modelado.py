@@ -15,7 +15,7 @@ import pytest
 
 from config.parametros import REGLAS
 from config.rutas import RUTA_ESTRELLA
-from src.modeling import alternativa_texto, clasificacion, corpus, particion, reglas
+from src.modeling import alternativa_texto, clasificacion, corpus, particion, reglas, tipo
 
 GRANO_DW = {
     "dim_cancion": ["spotify_id"],
@@ -123,10 +123,42 @@ def test_combinacion_sin_fuga(muestra: tuple) -> None:
     assert ((original > 0) & (original < 1)).all()
 
 
+def test_tipo_solo_en_misoginas() -> None:
+    """Toda canción misógina tiene un tipo y ninguna otra lo tiene."""
+    letras = pl.read_csv(corpus.RUTA_MUESTRA_LETRAS)
+    assert set(letras.filter(pl.col("misogina"))["tipo"]) <= set(tipo.TIPOS)
+    assert set(letras.filter(~pl.col("misogina"))["tipo"]) == {corpus.NO_RELACIONADA}
+
+
+def test_modelo_de_tipo(muestra: tuple) -> None:
+    """El modelo de tipo da una probabilidad por tipo a cada canción, y suman 1."""
+    x, y, grupos = muestra
+    tipos = pl.read_csv(corpus.RUTA_MUESTRA_LETRAS)["tipo"].to_numpy()
+    pliegues = particion.pliegues_validacion(y, grupos)
+    modelo = tipo.modelos_tipo()["regresión logística"][0][1]
+    metricas, probabilidad = tipo.validar_tipo(modelo, x, tipos, y, pliegues)
+    assert probabilidad.shape == (len(y), len(tipo.TIPOS))
+    np.testing.assert_allclose(probabilidad.sum(axis=1), 1)
+    np.testing.assert_allclose(tipo.calibrar_tipo(probabilidad, tipos, y, pliegues).sum(axis=1), 1)
+    assert all(0 <= m["f1_macro"] <= 1 for m in metricas)
+
+
+def test_indice_por_tipo_suma_el_de_misoginia() -> None:
+    """Sumar los tres tipos da el índice de misoginia de cada grupo."""
+    azar = np.random.default_rng(0)
+    misogina = azar.uniform(size=200)
+    probabilidad = azar.dirichlet(np.ones(len(tipo.TIPOS)), size=200)
+    tipos = azar.choice(["S", "V", "H", "NR"], size=200)
+    tabla = tipo.tabla_indice_tipo(misogina, probabilidad, tipos, np.array(["pop"] * 100 + ["rock"] * 100))
+    for grupo, parte in tabla.group_by("grupo"):
+        dentro = slice(None) if grupo[0] == "total" else slice(0, 100) if grupo[0] == "pop" else slice(100, 200)
+        assert parte["estimado"].sum() == pytest.approx(misogina[dentro].mean())
+
+
 def test_muestra_sin_letras() -> None:
     """La muestra del repositorio solo trae huellas en orden alfabético."""
     muestra = pl.read_csv(corpus.RUTA_MUESTRA_LETRAS)
-    assert set(muestra.columns) == {"id", "misogina", "grupo", "macrogenero", "letra"}
+    assert set(muestra.columns) == {"id", "misogina", "grupo", "macrogenero", "tipo", "letra"}
     for texto in muestra["letra"]:
         palabras = texto.split(" ")
         assert palabras == sorted(palabras)

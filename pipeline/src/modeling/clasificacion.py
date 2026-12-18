@@ -56,6 +56,20 @@ PALABRAS_FIGURA = 15
 CANCIONES_MINIMAS_GENERO = 40
 
 
+def con_texto(estimador: object) -> Pipeline:
+    """Antepone el vocabulario TF-IDF de palabras y pares a un estimador.
+
+    Args:
+        estimador (object): clasificador de scikit-learn sin ajustar.
+
+    Returns:
+        Pipeline: vocabulario y clasificador, que se ajustan juntos en cada pliegue.
+    """
+    return make_pipeline(
+        TfidfVectorizer(min_df=CLASIFICACION["frecuencia_minima"], ngram_range=(1, CLASIFICACION["ngramas"]),
+                        max_features=CLASIFICACION["rasgos_maximos"], sublinear_tf=True), estimador)
+
+
 def modelos_candidatos() -> dict[str, list[tuple[str, Pipeline]]]:
     """Declara la línea base y los modelos con sus hiperparámetros.
 
@@ -66,11 +80,6 @@ def modelos_candidatos() -> dict[str, list[tuple[str, Pipeline]]]:
         dict[str, list[tuple[str, Pipeline]]]: por modelo, la descripción y el
             estimador de cada combinación.
     """
-    def con_texto(estimador: object) -> Pipeline:
-        return make_pipeline(
-            TfidfVectorizer(min_df=CLASIFICACION["frecuencia_minima"], ngram_range=(1, CLASIFICACION["ngramas"]),
-                            max_features=CLASIFICACION["rasgos_maximos"], sublinear_tf=True), estimador)
-
     return {
         "línea base": [("predice según la frecuencia de clases",
                         con_texto(DummyClassifier(strategy="stratified", random_state=SEMILLA)))],

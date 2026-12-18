@@ -1,6 +1,6 @@
 """
-Corpus del clasificador: cada canción de MiSonGyny con su etiqueta humana, su
-letra y el grupo con el que se parte.
+Corpus del clasificador: cada canción de MiSonGyny con su etiqueta humana, el
+tipo de misoginia, su letra y el grupo con el que se parte.
 
 También escribe la muestra del repositorio. Como las letras tienen derechos de
 autor, la muestra no las incluye: cada palabra se cambia por una huella y se
@@ -29,6 +29,37 @@ PALABRA = re.compile(r"\w\w+")
 # Caracteres de la huella de cada palabra.
 LARGO_HUELLA = 8
 SIN_GENERO = "sin dato"
+NO_RELACIONADA = "NR"
+
+
+def tipos_del_corpus(corpus: pl.DataFrame) -> pl.Series:
+    """Asigna a cada canción la etiqueta de tipo de la tarea 2 de MiSonGyny.
+
+    La tarea 2 usa las mismas canciones que la tarea 1 con otros identificadores,
+    así que se une por título y artista. Las canciones no misóginas que no están
+    en la tarea 2 quedan como "NR" (no relacionada).
+
+    Args:
+        corpus (pl.DataFrame): canciones con `titulo`, `artista` y `misogina`.
+
+    Returns:
+        pl.Series: "S" (sexualización), "V" (violencia), "H" (odio), "NR", o
+            nulo si una canción misógina no tiene tipo.
+    """
+    crudo = pl.read_parquet(ruta_raw("stg_misongyny")).filter(pl.col("archivo_origen").str.contains("Task_2"))
+    respuestas = crudo.filter(pl.col("archivo_origen").str.starts_with("TEST_LABELS")).select("id", pl.col("label").alias("respuesta"))
+    clave = (pl.col("titulo").str.to_lowercase().str.strip_chars() + "|"
+             + pl.col("artista").str.to_lowercase().str.strip_chars()).alias("clave")
+    tipos = (
+        crudo.filter(~pl.col("archivo_origen").str.starts_with("TEST_LABELS")).join(respuestas, on="id", how="left")
+        .select(pl.col("song_title").alias("titulo"), pl.col("song_artist").alias("artista"),
+                pl.coalesce("label", "respuesta").alias("tipo"))
+        .select(clave, "tipo").unique("clave", keep="first", maintain_order=True)
+    )
+    unidos = corpus.select(clave, "misogina").join(tipos, on="clave", how="left", maintain_order="left")
+    return unidos.select(
+        pl.when(pl.col("tipo").is_null() & ~pl.col("misogina")).then(pl.lit(NO_RELACIONADA)).otherwise(pl.col("tipo"))
+    ).to_series().alias("tipo")
 
 
 def macrogenero_del_corpus(artistas: pl.Series) -> pl.Series:
@@ -53,7 +84,7 @@ def leer_corpus() -> pl.DataFrame:
 
     Returns:
         pl.DataFrame: una fila por canción con letra: `id`, `titulo`, `artista`,
-            `misogina` (bool), `letra`, `grupo` y `macrogenero`.
+            `misogina` (bool), `letra`, `grupo`, `macrogenero` y `tipo`.
     """
     crudo = pl.read_parquet(ruta_raw("stg_misongyny")).filter(pl.col("archivo_origen").str.contains("Task_1"))
     respuestas = crudo.filter(pl.col("archivo_origen").str.starts_with("TEST_LABELS")).select("id", pl.col("label").alias("respuesta"))
@@ -78,6 +109,7 @@ def leer_corpus() -> pl.DataFrame:
     return corpus.select("id", "titulo", "artista", "misogina", "letra").with_columns(
         pl.Series("grupo", asignar_grupos(corpus["artista"].to_list(), corpus["letra"].to_list())),
         macrogenero_del_corpus(corpus["artista"]).alias("macrogenero"),
+        tipos_del_corpus(corpus),
     )
 
 
@@ -100,7 +132,7 @@ def escribir_muestra(corpus: pl.DataFrame) -> None:
         corpus (pl.DataFrame): resultado de `leer_corpus`.
     """
     muestra = corpus.sample(min(CLASIFICACION["canciones_muestra"], corpus.height), seed=SEMILLA).sort("id").select(
-        "id", "misogina", "grupo", "macrogenero", pl.col("letra").map_elements(huellas, return_dtype=pl.String)
+        "id", "misogina", "grupo", "macrogenero", "tipo", pl.col("letra").map_elements(huellas, return_dtype=pl.String)
     )
     muestra.write_csv(RUTA_MUESTRA_LETRAS)
     print(f"{RUTA_MUESTRA_LETRAS.name}: {muestra.height:,} canciones, sin letra")

@@ -314,6 +314,16 @@ clasificacion:
   # Canciones de la muestra del repositorio (solo huellas de palabras, sin letra).
   canciones_muestra: 500
 
+tipo:
+  # Segundo paso: tipo de misoginia (tarea 2 de MiSonGyny), entrenado solo con
+  # las canciones misóginas. Mismo vocabulario TF-IDF que clasificacion.
+  regresion_logistica_c: [0.1, 0.3, 1, 3]
+  arbol_alfa_poda: [0.002, 0.004, 0.008]
+  bosque_hojas_minimas: [1, 3]
+  bosque_arboles: 300
+  # Palabras con más peso que se reportan por tipo.
+  palabras_por_tipo: 10
+
 alternativa_texto:
   # Modelos preentrenados que convierten cada letra en un vector (embeddings).
   # Solo los usa src/modeling/alternativa_texto.py, que no corre por omisión.
@@ -329,3 +339,4 @@ alternativa_texto:
       largo_maximo: 1024
       lote: 4
   regresion_logistica_c: 10
+  tipo_regresion_logistica_c: 1
