@@ -363,7 +363,11 @@ etiquetado:
   ejemplos_economica:
     # Canciones que un estudio clasifica con violencia económica: Araiza Díaz y
     # González Escalona (2016), Ánfora 23(41), https://doi.org/10.30854/anf.v23.n41.2016.144
-    con_fuente: [{titulo: "Y Ahora Resulta", artista: "Voz De Mando"}]
+    # Arévalo et al. (2018), Revista de Sociología 33(1), https://doi.org/10.5354/0719-529X.2018.51797:
+    # "Cuatro Babys" concentra seis de sus siete menciones de violencia económica.
+    con_fuente:
+      - {titulo: "Y Ahora Resulta", artista: "Voz De Mando"}
+      - {titulo: "Cuatro Babys", artista: "Maluma"}
     # Candidatas del chart por palabras sobre dinero, regalos o bienes. Hacen
     # falta coincidencias de al menos dos frases para entrar.
     patrones:

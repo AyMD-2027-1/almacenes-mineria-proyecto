@@ -22,10 +22,14 @@ coinciden. Las otras 84 se reparten, 42 para cada una, así que cada persona eti
 ## Grupo aparte de violencia económica o patrimonial
 
 En las canciones al azar casi no aparecerá este tipo, así que armamos además un grupo elegido a propósito, con su propia
-página (`etiquetar_ejemplos.html`). Trae la única canción que encontramos clasificada con violencia económica en un
-estudio, "Y ahora resulta" de Voz de Mando [3], y 20 canciones del chart cuyas letras tienen más frases sobre dinero,
+página (`etiquetar_ejemplos.html`). Trae las dos canciones que encontramos clasificadas con violencia económica en un
+estudio, "Y ahora resulta" de Voz de Mando [3] y "Cuatro Babys" de Maluma [4], y 20 canciones del chart cuyas letras tienen más frases sobre dinero,
 regalos o bienes ("te compré", "me debes", "te mantengo"). Las frases solo sirven para encontrar candidatas, y muchas
 no tendrán violencia económica, así que cada una se etiqueta con las mismas reglas.
+
+El segundo estudio define la violencia económica de forma más amplia que la ley, porque incluye la relación por
+interés y los regalos para conseguir algo [4]. Al etiquetar se usa la definición de la ley. "Cuatro Babys" también
+está en MiSonGyny y en el entrenamiento del modelo, así que su probabilidad no es una predicción nueva.
 
 Este grupo se etiqueta en pareja, discutiendo cada canción, porque sirve para ponerse de acuerdo antes de la muestra
 al azar. No entra en la precisión ni en el recall, porque no se eligió al azar. Lo que se reporta es cuántas tienen
@@ -116,3 +120,6 @@ y no alcanzan para distinguir diferencias pequeñas.
    <https://www.diputados.gob.mx/LeyesBiblio/pdf/LGAMVLV.pdf>
 3. Araiza Díaz, A. y González Escalona, A. D. (2016). Género y violencia simbólica. Análisis crítico del discurso de
    canciones de banda. *Ánfora*, 23(41), 133–155. <https://www.redalyc.org/journal/3578/357848839006/html/>
+4. Arévalo, K., Chellew, E., Figueroa-Cofré, I., Arancibia, A. y Schmied, S. (2018). Ni pobre diabla ni candy:
+   violencia de género en el reggaetón. *Revista de Sociología*, 33(1), 7–23.
+   <https://revistadesociologia.uchile.cl/index.php/RDS/article/view/51797>
