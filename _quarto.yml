@@ -95,6 +95,8 @@ website:
         menu:
           - href: entregas/E3_entrega_final/modelado.qmd
             text: "Modelado"
+          - href: entregas/E3_entrega_final/evaluacion.qmd
+            text: "Evaluación"
           - href: entregas/E3_entrega_final/investigacion.qmd
             text: "Investigación reciente"
           - href: entregas/E3_entrega_final/stakeholder.qmd

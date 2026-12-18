@@ -77,3 +77,4 @@ CATEGORIAS_MISONGYNY = PARAMETROS["categorias_misongyny"]
 # Reglas de asociación y clasificación de E3.
 REGLAS = PARAMETROS["reglas"]
 CLASIFICACION = PARAMETROS["clasificacion"]
+ALTERNATIVA_TEXTO = PARAMETROS["alternativa_texto"]

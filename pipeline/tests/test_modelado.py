@@ -15,7 +15,7 @@ import pytest
 
 from config.parametros import REGLAS
 from config.rutas import RUTA_ESTRELLA
-from src.modeling import clasificacion, corpus, particion, reglas
+from src.modeling import alternativa_texto, clasificacion, corpus, particion, reglas
 
 GRANO_DW = {
     "dim_cancion": ["spotify_id"],
@@ -72,7 +72,7 @@ def test_reproducible_con_semilla(muestra: tuple) -> None:
     x, y, grupos = muestra
     assert (particion.separar_prueba(y, grupos) == particion.separar_prueba(y, grupos)).all()
     pliegues = particion.pliegues_validacion(y, grupos)
-    for nombre in ("regresión logística", "bosque aleatorio"):
+    for nombre in ("regresión logística", "árbol CART", "bosque aleatorio"):
         modelo = clasificacion.modelos_candidatos()[nombre][0][1]
         _, primera = clasificacion.validar(modelo, x, y, pliegues)
         _, segunda = clasificacion.validar(modelo, x, y, pliegues)
@@ -107,6 +107,20 @@ def test_umbral_sube_con_el_costo_del_falso_positivo(monkeypatch: pytest.MonkeyP
         monkeypatch.setitem(clasificacion.CLASIFICACION, "costo_falso_positivo", costo)
         umbrales.append(clasificacion.elegir_umbral(clasificacion.tabla_umbrales(y, probabilidad)))
     assert umbrales == sorted(umbrales)
+
+
+def test_combinacion_sin_fuga(muestra: tuple) -> None:
+    """La combinación de un pliegue no cambia si se alteran las etiquetas de ese pliegue."""
+    _, y, grupos = muestra
+    pliegues = particion.pliegues_validacion(y, grupos)
+    azar = np.random.default_rng(0)
+    bases = [azar.uniform(0.01, 0.99, len(y)) for _ in range(2)]
+    original = alternativa_texto.apilar(bases, y, pliegues)
+    _, validacion = pliegues[0]
+    alterada = y.copy()
+    alterada[validacion] = 1 - alterada[validacion]
+    np.testing.assert_allclose(alternativa_texto.apilar(bases, alterada, pliegues)[validacion], original[validacion])
+    assert ((original > 0) & (original < 1)).all()
 
 
 def test_muestra_sin_letras() -> None:
