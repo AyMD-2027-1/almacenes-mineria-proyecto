@@ -244,8 +244,13 @@ monitorearíamos con los falsos positivos y el recall de cada género.
 
 E0 pide el índice por tipo de violencia, para compararlo con la violencia que registran el SESNSP y la ENDIREH (P3 y
 P4). MiSonGyny trae, en su tarea 2, el tipo de cada canción misógina, y lo usamos para un segundo clasificador. Cada
-tipo corresponde a una violencia de la Ley General de Acceso de las Mujeres a una Vida Libre de Violencia (LGAMVLV).
-La sexualización corresponde a la sexual, la violencia a la física y el odio a la psicológica.
+tipo se acerca a una violencia del artículo 6 de la Ley General de Acceso de las Mujeres a una Vida Libre de
+Violencia (LGAMVLV), con el mapeo que justificamos en [E1](../E1_arquitectura_dw/estrella.qmd). La sexualización se
+acerca a la sexual (fracción V), la violencia a la física (fracción II) y el odio a la psicológica (fracción I). Es una
+aproximación. La fracción V habla de actos que degradan o dañan el cuerpo o la sexualidad, y MiSonGyny llama
+sexualización a toda letra misógina con términos o insinuaciones sexuales, así que su categoría es más amplia. La ley
+también tiene la violencia patrimonial, la económica, la ejercida a través de interpósita persona y una fracción
+abierta para formas análogas, que MiSonGyny no etiqueta.
 
 ### Diseño en dos pasos
 
@@ -375,7 +380,9 @@ No usamos umbral, por la razón que se da en [Índice sin umbral](#índice-sin-u
 
 {{< include resultados/_chart_resumen.md >}}
 
-Las letras se descargaron de LRCLIB para uso local y al repositorio solo suben los índices agregados. Las letras en
+Esta cobertura es la de lo que el clasificador puede leer. En E2, las canciones con etiqueta humana de MiSonGyny
+cubrían el 12 % de los streams, y el clasificador es lo que permite pasar de ese 12 % al 90 %. Las letras se
+descargaron de LRCLIB para uso local y al repositorio solo suben los índices agregados. Las letras en
 inglés quedan fuera, porque los modelos solo vieron español, y eso pesa al principio del periodo. En 2015 el inglés era
 el 63 % de los streams y en 2025 apenas el 1 %, así que las cifras de 2015 y 2016 describen solo la parte en español
 del chart.

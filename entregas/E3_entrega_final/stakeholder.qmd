@@ -24,7 +24,9 @@ subtitle: "Bitácora de la sesión y ajustes"
 3. El efecto de mover el umbral ([figura](modelado.qmd#métrica-y-umbral)).
 4. El índice por género, con y sin umbral ([figura](modelado.qmd#índice-sin-umbral)).
 5. Las palabras que más pesan en el modelo ([figura](modelado.qmd#qué-palabras-pesan)).
-6. El índice del chart por año, género y entidad ([figuras](modelado.qmd#el-índice-en-el-chart)).
+6. El índice del chart por año, género y entidad ([figuras](modelado.qmd#el-índice-en-el-chart)). Cubre el 90 % de
+   los streams porque el clasificador lee toda letra en español; la etiqueta humana de MiSonGyny que usamos en E2
+   solo cubría el 12 %.
 7. La relación del índice con la violencia registrada ([sección](modelado.qmd#relación-con-la-violencia-registrada)).
 
 ## Guía de la sesión

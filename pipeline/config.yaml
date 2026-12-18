@@ -347,6 +347,39 @@ correlacion:
   # y Yucatán. Las correlaciones entre entidades se repiten sin ellas.
   entidades_registro_dudoso: [7, 16, 29, 31]
 
+etiquetado:
+  # Muestra del chart para etiquetar a mano (criterio de éxito técnico de E0).
+  personas: [Julieta, José Antonio]
+  # Periodos: 2015–2018, 2019–2022 y 2023–2025 (años de corte incluidos en el primero).
+  cortes_periodo: [2018, 2022]
+  # Géneros con estrato propio; el resto se junta en "otros".
+  generos_propios: [urbano latino, regional mexicano, sin etiqueta]
+  # 3 periodos × 4 grupos × 9 = 108 canciones. Las compartidas, que etiquetan las
+  # dos personas para medir el acuerdo, se toman parejas de cada estrato.
+  canciones_por_estrato: 9
+  compartidas: 24
+  # Grupo aparte con violencia económica o patrimonial, elegido a propósito. No
+  # entra en precisión ni recall; sirve de ejemplo y para ver qué hace el modelo.
+  ejemplos_economica:
+    # Canciones que un estudio clasifica con violencia económica: Araiza Díaz y
+    # González Escalona (2016), Ánfora 23(41), https://doi.org/10.30854/anf.v23.n41.2016.144
+    # Arévalo et al. (2018), Revista de Sociología 33(1), https://doi.org/10.5354/0719-529X.2018.51797:
+    # "Cuatro Babys" concentra seis de sus siete menciones de violencia económica.
+    con_fuente:
+      - {titulo: "Y Ahora Resulta", artista: "Voz De Mando"}
+      - {titulo: "Cuatro Babys", artista: "Maluma"}
+    # Candidatas del chart por palabras sobre dinero, regalos o bienes. Hacen
+    # falta coincidencias de al menos dos frases para entrar.
+    patrones:
+      - "te (compré|regalé|pagué|cumplí)"
+      - "lo que (te )?(gasté|gastaste|invertí)"
+      - "inversión|cirugía|operaci[óo]n|tarjeta"
+      - "te (mantengo|mantenía|mantuve)|mantenida|interesada"
+      - "me debes|tu sueldo|tu cheque|sin un peso"
+      - "te (quito|quité|voy a quitar) (todo|la casa|el carro|lo que)|te dejo sin nada|lo que es mío"
+    coincidencias_minimas: 2
+    candidatas_maximas: 20
+
 alternativa_texto:
   # Modelos preentrenados que convierten cada letra en un vector (embeddings).
   # Solo los usa src/modeling/alternativa_texto.py, que no corre por omisión.
