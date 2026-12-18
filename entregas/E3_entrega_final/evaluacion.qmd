@@ -5,8 +5,8 @@ subtitle: "Criterios de éxito de E0, limitaciones, riesgos éticos y siguientes
 
 ::: {.callout-important}
 **Borrador del 17 de diciembre.** Las cifras son de validación: el conjunto de prueba se evalúa una sola vez,
-después del [checkpoint](stakeholder.qmd). Los criterios marcados como pendientes dependen de clasificar las
-canciones del Top 200 de 2015 a 2025, cuyas letras se están descargando.
+después del [checkpoint](stakeholder.qmd). Los criterios que siguen pendientes son la correlación con el SESNSP y
+la muestra del chart etiquetada a mano.
 :::
 
 ## Criterios de éxito
@@ -17,11 +17,11 @@ entidad se estima con Google Trends.
 
 | Criterio de E0 | Meta | Resultado | ¿Se cumple? | Comentario |
 |---|---|---|---|---|
-| Índice de misoginia reproducible | Calcularlo desde el pipeline, no a mano | Clasificador e índice calibrado que se reconstruyen con un comando; pruebas automáticas y modo de muestra en GitHub Actions. En validación, el índice estimado es 31 % y el real, 31 % ([modelado](modelado.qmd#índice-sin-umbral)) | Parcial | Falta aplicarlo a las canciones del chart, que es lo que mide el consumo |
-| Desagregado por género musical | Una cifra confiable por género | Error de 2 puntos o menos en regional mexicano, rock y urbano latino; 5 puntos en cumbia y 6 en pop | Parcial | Pop se sobreestima (17 % contra 11 %). El 58 % del corpus no tiene macrogénero asignado |
-| Desagregado por entidad | Una cifra por entidad | — | Pendiente | Se obtiene al repartir el índice del chart con Google Trends, como se diseñó en E1 |
+| Índice de misoginia reproducible | Calcularlo desde el pipeline, no a mano | Clasificador e índice calibrado que se reconstruyen con un comando; pruebas automáticas y modo de muestra en GitHub Actions. En validación, el índice estimado es 31 % y el real, 31 % ([modelado](modelado.qmd#índice-sin-umbral)). Aplicado al chart, cubre el 90 % de los streams y da 46.6 % para 2015–2025 ([modelado](modelado.qmd#el-índice-en-el-chart)) | Sí | El nivel en el chart no está validado contra etiquetas humanas; confiamos más en las tendencias |
+| Desagregado por género musical | Una cifra confiable por género | Error de 2 puntos o menos en regional mexicano, rock y urbano latino; 5 puntos en cumbia y 6 en pop. En el chart, por género y año | Parcial | Pop se sobreestima (17 % contra 11 %). En el chart, "sin etiqueta" es el 32 % de los streams clasificados y el 46 % en 2025 |
+| Desagregado por entidad | Una cifra por entidad | 32 cifras, de 43 % (Zacatecas) a 51 % (Quintana Roo), repartiendo el consumo con Google Trends como se diseñó en E1 | Parcial | Las diferencias reflejan casi solo la mezcla de géneros que se busca en cada entidad (correlación de 0.97 con la parte de urbano latino) |
 | Desagregado por tipo de violencia | Sexual, física y psicológica | Segundo clasificador con los tipos de la tarea 2 de MiSonGyny. Por género, el índice de cada tipo se equivoca 1.8 puntos en promedio, contra 3.5 si se reparte con la misma mezcla en todos ([modelado](modelado.qmd#el-índice-por-tipo)) | Parcial | La sexualización se estima bien; violencia y odio se confunden con ella y llevan más incertidumbre |
-| Desagregado por periodo | Mensual y anual, 2015–2025 | — | Pendiente | El corpus no tiene fechas; el periodo sale de las semanas del chart |
+| Desagregado por periodo | Mensual y anual, 2015–2025 | Serie anual y mensual, total y por tipo; sube de 31 % en 2015 a 58 % en 2020 y baja a 41 % en 2024 | Sí | En 2015 y 2016 el inglés era más de la mitad de los streams y queda fuera; esos años describen solo el chart en español |
 | Correlación con la violencia de género (SESNSP) | Coeficiente, p-valor y tamaño de muestra | — | Pendiente | Se calcula con el índice del chart, en la serie mensual nacional y en el panel por entidad |
 | Monitoreo continuo y no de una sola vez | Que se pueda volver a correr con datos nuevos | Pipeline por etapas, parámetros en `config.yaml`, pruebas y registro de cada corrida | Sí | Para un chart nuevo basta con descargar sus letras y correr la clasificación |
 | Éxito técnico: precisión y recall por periodo, contra una muestra etiquetada a mano | Reportarlos sin umbral mínimo | — | Pendiente | Muestra de unas 100 canciones del chart, etiquetadas por el equipo con la guía de MiSonGyny |
@@ -47,7 +47,11 @@ entidad se estima con Google Trends.
    sexualización, violencia y odio. El modelo hereda esa simplificación, y por eso violencia y odio se confunden con
    sexualización.
 7. **Solo español y solo letra.** No se mide el video, la interpretación ni el contexto de la canción, y una letra
-   que cita o critica la misoginia se lee igual que una que la promueve.
+   que cita o critica la misoginia se lee igual que una que la promueve. En el chart quedan fuera las canciones en
+   inglés, que en 2015 eran el 63 % de los streams.
+8. **El índice por entidad no es una medición local.** El chart es nacional; la cifra de cada entidad es el índice
+   de cada artista repartido según cuánto se le busca en Google Trends. Sirve para el panel con la violencia por
+   entidad, pero no dice qué canciones suenan en cada lugar.
 
 ## Riesgos éticos y métricas por grupo
 
@@ -79,12 +83,14 @@ probabilidades calibradas.
   artistas.
 - **Por qué no hay métricas por sexo ni por región.** El corpus no registra el sexo de quien canta ni de quien
   escucha, y la región no es una variable del modelo: entra después, al repartir el índice nacional con Google
-  Trends. El sesgo regional se revisará en esa etapa, comparando entidades con mucho y poco dato de Trends.
+  Trends. Al hacerlo, el 89 % de los streams se repartió con el interés de búsqueda del propio artista y el resto con
+  respaldos (género o usuarios de internet). El riesgo regional es otro: el mapa por entidad sigue casi por completo
+  a cuánto urbano latino se busca en cada una ([modelado](modelado.qmd#por-entidad)). Por eso no recomendamos
+  presentarlo como "las entidades que escuchan más misoginia", sino como un dato de contexto para el panel con la
+  violencia registrada.
 
 ## Siguientes pasos
 
-- **Clasificar el chart 2015–2025** con el modelo elegido y calcular el índice por género, entidad y periodo, que es
-  el producto que pidió el stakeholder.
 - **Etiquetar a mano unas 100 canciones del chart**, estratificadas por año y género, para medir precisión y recall
   por periodo y recalibrar si hace falta.
 - **Mejorar violencia y odio**, que hoy se confunden con sexualización: más canciones etiquetadas de esos tipos o
@@ -94,3 +100,4 @@ probabilidades calibradas.
   error del índice por tipo de 1.8 a 1.4 puntos en validación ([modelado](modelado.qmd#alternativa-de-minería-de-textos)), y técnicas para reducir el sesgo por
   dialecto que ya probó la literatura, como entrenar con letras en las que se normaliza la ortografía o penalizar
   que el modelo reconozca el género musical.
+- **Completar el género de los artistas nuevos**, que en 2025 son casi la mitad de los streams sin macrogénero.

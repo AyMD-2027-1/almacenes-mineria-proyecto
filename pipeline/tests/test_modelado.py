@@ -15,7 +15,7 @@ import pytest
 
 from config.parametros import REGLAS
 from config.rutas import RUTA_ESTRELLA
-from src.modeling import alternativa_texto, clasificacion, corpus, particion, reglas, tipo
+from src.modeling import alternativa_texto, chart, clasificacion, corpus, particion, reglas, tipo
 
 GRANO_DW = {
     "dim_cancion": ["spotify_id"],
@@ -198,3 +198,25 @@ def test_prueba_se_evalua_una_vez(tmp_path, monkeypatch: pytest.MonkeyPatch) -> 
     monkeypatch.setattr(clasificacion, "RUTA_RESULTADOS_E3", tmp_path)
     with pytest.raises(RuntimeError, match="una sola vez"):
         clasificacion.evaluar_prueba()
+
+
+def test_idioma_de_la_letra():
+    """Las letras se separan en español e inglés por sus palabras vacías."""
+    assert chart.idioma("que la noche es para ti y para mí cuando todo se acaba") == chart.ESPANOL
+    assert chart.idioma("you know that I like it when you call my name") == chart.INGLES
+    assert chart.idioma(None) is None
+
+
+def test_indice_del_chart_ponderado_por_streams():
+    """El índice pondera por streams y deja fuera de él a las canciones sin clasificar."""
+    consumo = pl.DataFrame({
+        "anio": [2020, 2020, 2020], "track_id": ["a", "b", "c"], "streams": [300.0, 100.0, 600.0],
+        "p_misogina": [1.0, 0.0, None], "p_S": [0.5, 0.0, None], "p_V": [0.3, 0.0, None], "p_H": [0.2, 0.0, None],
+        "p_sin_estilo": [0.5, 0.0, None], "vista_al_entrenar": [True, False, None],
+    })
+    fila = chart.indice_ponderado(consumo, ["anio"]).row(0, named=True)
+    assert fila["cobertura"] == pytest.approx(0.4)
+    assert fila["indice"] == pytest.approx(0.75)
+    assert fila["indice_S"] + fila["indice_V"] + fila["indice_H"] == pytest.approx(fila["indice"])
+    assert fila["indice_sin_estilo"] == pytest.approx(0.375)
+    assert fila["vistas_al_entrenar"] == pytest.approx(0.75)

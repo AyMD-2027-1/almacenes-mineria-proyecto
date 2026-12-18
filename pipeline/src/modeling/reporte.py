@@ -169,6 +169,36 @@ def reporte_tipo() -> None:
           f"{f['mezcla_fija']:.1%}"] for f in indice.to_dicts()]))
 
 
+def reporte_chart() -> None:
+    """Escribe las tablas del índice del chart: por año, por género y por entidad."""
+    metricas = json.loads((RUTA_RESULTADOS_E3 / "metrics_chart.json").read_text(encoding="utf-8"))
+    anual = pl.read_csv(RUTA_RESULTADOS_E3 / "chart_indice_anual.csv")
+    guardar("chart_anual", tabla_markdown(
+        ["Año", "Streams en español", "Canciones", "Índice", "Sexualización", "Violencia", "Odio",
+         "Sin palabras de estilo"],
+        [[str(f["anio"]), f"{f['cobertura']:.0%}", f"{f['canciones']:,}", f"{f['indice']:.1%}", f"{f['indice_S']:.1%}",
+          f"{f['indice_V']:.1%}", f"{f['indice_H']:.1%}", f"{f['indice_sin_estilo']:.1%}"] for f in anual.to_dicts()]))
+    generos = pl.read_csv(RUTA_RESULTADOS_E3 / "chart_indice_genero.csv").with_columns(
+        (pl.col("streams") * pl.col("cobertura")).alias("clasificados")).sort("clasificados", descending=True)
+    guardar("chart_generos", tabla_markdown(
+        ["Macrogénero", "Parte de los streams clasificados", "Canciones", "Índice", "Sexualización", "Violencia", "Odio",
+         "Sin palabras de estilo"],
+        [[f["macrogenero"].capitalize(), f"{f['clasificados'] / generos['clasificados'].sum():.0%}",
+          f"{f['canciones']:,}", f"{f['indice']:.1%}", f"{f['indice_S']:.1%}", f"{f['indice_V']:.1%}",
+          f"{f['indice_H']:.1%}", f"{f['indice_sin_estilo']:.1%}"] for f in generos.to_dicts()]))
+    entidad = pl.read_csv(RUTA_RESULTADOS_E3 / "chart_indice_entidad.csv").sort("indice", descending=True)
+    guardar("chart_entidades", tabla_markdown(
+        ["Entidad", "Índice", "Sexualización", "Violencia", "Odio"],
+        [[f["entidad"], f"{f['indice']:.1%}", f"{f['indice_S']:.1%}", f"{f['indice_V']:.1%}", f"{f['indice_H']:.1%}"]
+         for f in entidad.to_dicts()]))
+    guardar("chart_resumen", (
+        f"De las {metricas['canciones']:,} canciones del chart, {metricas['con_letra']:,} tienen letra en LRCLIB y "
+        f"{metricas['clasificadas']:,} están en español; esas suman el {metricas['cobertura_streams']:.0%} de los "
+        f"streams de 2015 a 2025. En todo el periodo, el índice nacional es de "
+        f"{metricas['indice_2015_2025']:.1%}: esa es la parte estimada de lo que se escuchó en español que es "
+        f"misógino. Sin las palabras de estilo baja a {metricas['indice_sin_estilo_2015_2025']:.1%}.\n"))
+
+
 def ejecutar_reporte() -> None:
     """Escribe todos los fragmentos para los que ya hay resultados."""
     seccion("Tablas del reporte de E3")
@@ -182,6 +212,8 @@ def ejecutar_reporte() -> None:
         reporte_alternativa_texto()
     if (RUTA_RESULTADOS_E3 / "alternativa_texto_tipo.csv").exists():
         reporte_alternativa_tipo()
+    if (RUTA_RESULTADOS_E3 / "metrics_chart.json").exists():
+        reporte_chart()
 
 
 if __name__ == "__main__":

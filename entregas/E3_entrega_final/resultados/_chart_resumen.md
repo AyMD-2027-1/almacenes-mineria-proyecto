@@ -1,0 +1,1 @@
+De las 5,177 canciones del chart, 5,093 tienen letra en LRCLIB y 3,513 están en español; esas suman el 90% de los streams de 2015 a 2025. En todo el periodo, el índice nacional es de 46.6%: esa es la parte estimada de lo que se escuchó en español que es misógino. Sin las palabras de estilo baja a 38.5%.

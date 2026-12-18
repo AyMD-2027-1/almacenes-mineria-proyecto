@@ -1,6 +1,6 @@
 ---
 title: "Modelado"
-subtitle: "Reglas de asociación, clasificación, tipo de misoginia y alternativa de minería de textos"
+subtitle: "Reglas de asociación, clasificación, tipo de misoginia, índice del chart y alternativa de minería de textos"
 ---
 
 Esta página responde con modelos tres partes de E0: qué características tienen las canciones misóginas del chart (P1 y
@@ -358,6 +358,93 @@ reportarlas con su error de validación y lo monitorearíamos con el error por t
 | Métricas en prueba | Pendientes: se evalúan una sola vez después del checkpoint |
 | Limitaciones | Violencia y odio se confunden con sexualización; una canción puede tener varios tipos y la etiqueta solo uno |
 | Usos no recomendados | Asignar un tipo a una canción sin revisión; comparar tipos en géneros con pocas canciones |
+
+## El índice en el chart
+
+Los modelos se entrenaron con MiSonGyny, pero E0 pregunta por la música que se escucha en México. Aquí los aplicamos a
+las canciones del Top 200 de Spotify México de 2015 a 2025 ([E2](../E2_eda_preparacion/eda_concentracion.qmd)). Cada canción
+recibe su probabilidad calibrada de ser misógina y la de cada tipo. El índice de un año, género o entidad es el
+promedio de esas probabilidades ponderado por streams. Dicho de otro modo, es la parte estimada de lo que se escuchó
+que es misógino. No usamos umbral, por la razón que se da en [Índice sin umbral](#índice-sin-umbral).
+
+### Cobertura
+
+{{< include resultados/_chart_resumen.md >}}
+
+Las letras se descargaron de LRCLIB solo para uso local y no se suben al repositorio; al repositorio suben únicamente
+los índices agregados. Las letras en inglés quedan fuera, porque los modelos solo vieron español. Eso pesa al
+principio del periodo: en 2015 el inglés era el 63 % de los streams y en 2025 apenas el 1 %, así que las cifras de
+2015 y 2016 describen solo la parte en español del chart.
+
+Hay 340 canciones del chart (12 % de los streams clasificados) cuya letra ya estaba en el entrenamiento, por lo que
+su probabilidad es un ajuste y no una predicción. Las dejamos dentro porque son canciones reales del chart y
+excluirlas quitaría justo las más escuchadas que coinciden con el corpus.
+
+### Por año
+
+![Índice nacional de misoginia por año, separado por tipo. Ponderado por streams de las canciones en español.](img/chart_indice_anual.png){#fig-chart-anual}
+
+{{< include resultados/_chart_anual.md >}}
+
+El índice sube de 31 % en 2015 a 58 % en 2020 y luego baja a 41 % en 2024 (@fig-chart-anual). Casi todo el cambio es
+sexualización, y sigue a la mezcla de géneros. El urbano latino pasa de 20 % de los streams clasificados en 2015 a
+47 % en 2019, y cae a 9 % en 2025. El regional mexicano hace el camino contrario: 10 % en 2019 y 39 % en 2025.
+Violencia y odio, en cambio, crecen poco a poco todo el periodo: juntos pasan de 7.7 % a 15.3 % de los streams. Ese
+aumento viene en parte del regional, que es el género con más violencia y odio estimados.
+
+### Por género
+
+![Índice de misoginia por año en los cuatro macrogéneros con más streams clasificados. Un año se dibuja si tiene al menos 15 canciones.](img/chart_indice_genero.png){#fig-chart-genero}
+
+{{< include resultados/_chart_generos.md >}}
+
+El urbano latino se mantiene entre 63 % y 79 % todo el periodo. El cambio más claro es el del regional mexicano, que
+va de 12 % en 2016 a 41 % en 2025 (@fig-chart-genero), casi todo por sexualización (de 6 % a 26 %). Coincide con la
+llegada de los corridos tumbados, que toman vocabulario del urbano.
+
+Eso abre una duda: quizá el modelo reacciona al vocabulario del urbano ("pa", "baby", "mami") y no al contenido. Para
+medirlo recalculamos el índice anulando el peso de esas palabras, con la lista de `config.yaml`. Es una prueba de
+sensibilidad, no otro modelo. El regional sigue subiendo, de 11 % a 34 %, así que el aumento no es solo de estilo. El
+urbano baja unos 13 puntos, de modo que parte de su nivel sí se debe al estilo, lo que concuerda con los falsos
+positivos medidos en validación ([Métrica y umbral](#métrica-y-umbral)).
+
+La categoría "sin etiqueta" agrupa las canciones cuyo artista no tiene género en MusicBrainz. Es el 32 % de los
+streams clasificados y llega al 46 % en 2025, porque los artistas nuevos son los que menos datos tienen. Es la mayor
+limitación de la comparación por género en los últimos años.
+
+### Por entidad
+
+![Índice de misoginia por entidad, 2015–2025, frente al nacional.](img/chart_indice_entidad.png){#fig-chart-entidad}
+
+El chart es nacional. Para cada entidad, el consumo de cada artista se reparte con la regla de E2: interés en Google
+Trends por artista y año, con respaldo por género y por usuarios de internet. Las diferencias son chicas, de 43 % en
+Zacatecas a 51 % en Quintana Roo (@fig-chart-entidad). Reflejan qué artistas se buscan más en cada entidad, no qué
+canciones suenan allí. La península y la Ciudad de México quedan arriba porque ahí se busca más el urbano; el norte y
+el occidente quedan abajo porque ahí se busca más el regional, que en el promedio del periodo es menos misógino. La
+correlación entre el índice de cada entidad y su parte de urbano latino es de 0.97: el mapa es, casi por completo, un
+mapa de gustos de género.
+
+::: {.callout-note collapse="true"}
+## Tabla del índice por entidad
+
+{{< include resultados/_chart_entidades.md >}}
+:::
+
+### Qué tan confiable es
+
+- **Nivel.** La calibración se ajustó en MiSonGyny, donde 31 % de las canciones son misóginas. En el chart, el
+  urbano pesa más. En validación, el índice por género tuvo un error medio de 2.5 puntos ([Índice sin
+  umbral](#índice-sin-umbral)), pero no sabemos cuánto se mueve fuera del corpus. Por eso confiamos más en las
+  tendencias y en las comparaciones que en el nivel exacto.
+- **Tipos.** El índice de violencia y odio sale de un modelo con F1 macro de 0.54 que confunde esos tipos con
+  sexualización ([El índice por tipo](#el-índice-por-tipo)). Su tendencia es útil, pero la cifra de cada año lleva
+  más error.
+- **Entidad.** No es una medición local: es el índice nacional de cada artista repartido con Trends. Sirve para
+  ponerlo junto a la violencia por entidad, pero no para decir qué entidad escucha más misoginia.
+
+Para quien diseñe campañas de prevención, recomendamos mirar el regional mexicano de 2023 en adelante, donde la
+sexualización crece aunque se quite el vocabulario urbano. Lo monitorearíamos con este mismo índice cada año y con la
+muestra del chart etiquetada a mano, separada por género y periodo.
 
 ## Alternativa de minería de textos
 

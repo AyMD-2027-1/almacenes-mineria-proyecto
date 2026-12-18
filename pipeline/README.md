@@ -81,6 +81,7 @@ python run_pipeline.py --solo eda
 | `reglas` | Reglas de asociación: transacciones, sensibilidad, reglas y figura (E3) | No |
 | `clasificacion` | Línea base y clasificadores de letras en validación; umbral e importancia (E3) | No |
 | `tipo` | Tipo de misoginia (sexualización, violencia, odio) con la misma partición; índice por tipo (E3) | No |
+| `chart` | Aplica los modelos a las letras del Top 200 y calcula el índice por año, mes, género y entidad (E3). Necesita las letras del chart en local: `python -m src.ingestion.collection.lrclib --origen chart` | No |
 | `reporte` | Tablas de Markdown que insertan las páginas de E3 | No |
 | `pesos` | Reparto del consumo nacional entre entidades | No |
 | `silver` | Tablas `slv_`, única entrada del esquema estrella | No |
