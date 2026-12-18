@@ -195,8 +195,11 @@ def figura_anual(tabla: pl.DataFrame, carpeta: Path) -> None:
     aplicar_estilo()
     fig, eje = plt.subplots(figsize=(8, 4.4))
     anios = tabla["anio"].to_list()
-    eje.stackplot(anios, *[tabla[f"indice_{t}"] for t in TIPOS], colors=[COLORES[i] for i in (0, 1, 7)], alpha=0.85,
-                  labels=[f"{NOMBRES[t]}" for t in TIPOS])
+    # Cada tipo lleva su trama además de su color, para leerse en escala de grises.
+    areas = eje.stackplot(anios, *[tabla[f"indice_{t}"] for t in TIPOS], colors=[COLORES[i] for i in (0, 1, 7)],
+                          alpha=0.85, labels=[f"{NOMBRES[t]}" for t in TIPOS], edgecolor="white", linewidth=0.5)
+    for area, trama in zip(areas, ("", "///", "...")):
+        area.set_hatch(trama)
     eje.plot(anios, tabla["indice"], color="black", linewidth=1.2, marker="o", markersize=4, label="total")
     eje.yaxis.set_major_formatter(PercentFormatter(xmax=1, decimals=0))
     eje.set(xlabel="Año", ylabel="Streams de canciones misóginas (estimado)", xticks=anios, ylim=(0, None))

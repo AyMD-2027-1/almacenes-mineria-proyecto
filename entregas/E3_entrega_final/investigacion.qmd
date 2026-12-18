@@ -5,21 +5,22 @@ subtitle: "Misoginia en la música y los medios, 2020–2026"
 
 Antes del checkpoint buscamos investigación reciente en español, inglés, portugués, italiano, francés y alemán, para
 sustentar las decisiones del modelo y las preguntas al stakeholder. La columna "Revisión" dice qué leímos de cada
-fuente; las que solo vimos en el resumen del buscador hay que leerlas antes de citarlas en el reporte final.
+fuente, y las que solo vimos en el resumen del buscador hay que leerlas antes de citarlas en el reporte final.
 
 ## Qué se sabe hoy
 
 | Estudio | Qué encontró | Para nuestro proyecto | Revisión |
 |---|---|---|---|
-| Nater et al. (2026), *Psychological Bulletin* [1] | Metaanálisis de 257 estudios y 132,933 participantes sobre medios, música incluida: la exposición a contenido misógino se asocia con mayor hostilidad hacia las mujeres; reacciones más fuertes entre los 10 y 18 años | Por qué importa medirlo. No da un efecto propio de la música | Comunicado de la Universidad de Berna |
+| Nater et al. (2026), *Psychological Bulletin* [1] | Metaanálisis de 257 estudios y 132,933 participantes sobre medios, música incluida. La exposición a contenido misógino se asocia con mayor hostilidad hacia las mujeres, con reacciones más fuertes entre los 10 y 18 años | Por qué importa medirlo. Agrupa todos los medios, sin un efecto propio de la música | Comunicado de la Universidad de Berna |
 | Casanovas-Buliart et al. (2024), España [2] | En más de 2,000 canciones de 1960 a 2022, 51 % con expresiones sexistas, con aumento en la última década | El antecedente más parecido, también con un clasificador | Resumen del buscador |
 | Betti et al. (2023) [3] | En 377,808 letras en inglés de 1960 a 2010, el contenido sexista aumenta | Evolución en el tiempo (P3) | Resumen del buscador |
-| Della Schiava (2025), Italia [4] | En rap y trap de 1993 a 2025, la misoginia es estable en el tiempo | Contrasta con España: el aumento no es universal | Resumen del buscador |
+| Della Schiava (2025), Italia [4] | En rap y trap de 1993 a 2025, la misoginia es estable en el tiempo | Contrasta con España, donde sí aumenta | Resumen del buscador |
 | Martins Rodrigues y Pereira Pato (2026), Brasil [5] | Entre las 50 canciones más escuchadas de 2024, 24 con elementos misóginos, sobre todo funk y sertanejo | Otro mercado latinoamericano, con géneros distintos | Resumen del artículo |
 | Calderón-Suarez et al. (2024), México [6] | El vocabulario de las canciones ayuda a detectar misoginia en redes sociales | Antecedente mexicano de detección automática | Artículo, en parte |
 
 No encontramos un estudio mexicano reciente que mida la misoginia en la música que se consume en el país con una
-muestra amplia. Es una búsqueda acotada y no una revisión sistemática, pero coincide con el vacío que A. señaló en E0.
+muestra amplia. Fue una búsqueda acotada, sin el rigor de una revisión sistemática, y coincide con el vacío que A.
+señaló en E0.
 
 ## El modelo frente al estado del arte
 
@@ -43,19 +44,19 @@ lo mismo que vemos en [nuestro modelo](modelado.qmd#qué-palabras-pesan).
 
 Ningún estudio da una cifra para el costo de cada error. Lo que hay son razones para los dos lados.
 
-**A favor de evitar falsos positivos.** Los detectores de discurso de odio marcan de más ciertas formas de hablar: un
-trabajo muy citado encontró que el inglés afroamericano se marca como ofensivo sin serlo mucho más que otros [11,
-resumen del buscador]. Nuestro modelo hace algo parecido: su lista señala sin razón al 26 % de las canciones limpias de urbano latino. Además, en 2025 varios estados
+Hay razones para evitar los falsos positivos. Los detectores de discurso de odio marcan de más ciertas formas de
+hablar, y un trabajo muy citado encontró que el inglés afroamericano se marca como ofensivo sin serlo mucho más que otros [11,
+resumen del buscador]. Nuestro modelo hace algo parecido, porque su lista señala sin razón al 26 % de las canciones limpias de urbano latino. Además, en 2025 varios estados
 de México restringieron los narcocorridos en eventos públicos [12, resumen del buscador], así que una lista equivocada
 de canciones podría usarse para prohibir, algo que A. dejó fuera del proyecto desde E0.
 
-**A favor de evitar falsos negativos.** Si la exposición se asocia con mayor hostilidad, sobre todo entre menores [1],
+También hay razones para evitar los falsos negativos. Si la exposición se asocia con mayor hostilidad, sobre todo entre menores [1],
 subestimar el contenido misógino también tiene un costo, y un índice demasiado bajo le quitaría importancia al problema.
 
-**Nuestra propuesta.** Separar los dos usos. El índice se calcula con el promedio de probabilidades calibradas, que no
+Nuestra propuesta es separar los dos usos. El índice se calcula con el promedio de probabilidades calibradas, que no
 necesita decidir qué error es peor ([resultado](modelado.qmd#índice-sin-umbral)). Para señalar canciones concretas, un
-falso positivo cuesta el doble. La proporción de 2 a 1 es un juicio nuestro y no un dato: con 1 a 1 el umbral sería 0.59;
-con 2 a 1 es 0.68 y con 3 a 1, 0.72. La decisión se toma en el [checkpoint](stakeholder.qmd).
+falso positivo cuesta el doble. La proporción de 2 a 1 es un juicio nuestro. Con 1 a 1 el umbral sería 0.59, con 2 a
+1 es 0.68 y con 3 a 1, 0.72. La decisión se toma en el [checkpoint](stakeholder.qmd).
 
 ## Referencias
 

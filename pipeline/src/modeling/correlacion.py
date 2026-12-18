@@ -277,12 +277,12 @@ def figura_entidades(indice: pl.DataFrame, delitos: pl.DataFrame, carpeta: Path)
     dudosas = pl.col("cve_ent").is_in(CORRELACION["entidades_registro_dudoso"])
     fig, ejes = plt.subplots(1, 2, figsize=(9, 4.2), sharey=True)
     for eje, delito in zip(ejes, ("sin distinguir", "sexual")):
-        for filtro, color, etiqueta in ((~dudosas, COLORES[0], "entidad"),
-                                        (dudosas, COLORES[1], "registro dudoso (E2)")):
+        for filtro, color, marca, etiqueta in ((~dudosas, COLORES[0], "o", "entidad"),
+                                               (dudosas, COLORES[1], "^", "registro dudoso (E2)")):
             parte = datos.filter(filtro)
-            eje.scatter(parte[delito], parte["indice"], color=color, s=26, label=etiqueta, zorder=2)
+            eje.scatter(parte[delito], parte["indice"], color=color, marker=marca, s=30, label=etiqueta, zorder=2)
         r = correlacionar(datos["indice"].to_numpy(), datos[delito].to_numpy())
-        eje.set(xlabel=f"{DELITOS[delito]} por 100 mil mujeres", title=f"Spearman {r['spearman']:.2f} "
+        eje.set(xlabel=f"{DELITOS[delito]} (tasa anual por 100 mil mujeres)", title=f"Spearman {r['spearman']:.2f} "
                 f"(p = {r['p_spearman']:.2f}, n = {r['n']})")
         eje.title.set_fontsize(10)
     ejes[0].set_ylabel(f"Índice de misoginia, {anios[0]}–{anios[1]}")
@@ -303,14 +303,14 @@ def figura_serie(serie: pl.DataFrame, carpeta: Path) -> None:
     """
     aplicar_estilo()
     fig, eje = plt.subplots(figsize=(8.5, 4))
-    for columna, nombre, color in (("indice", "Índice de misoginia", "black"),
-                                   ("sin distinguir", DELITOS["sin distinguir"], COLORES[0]),
-                                   ("sexual", DELITOS["sexual"], COLORES[1])):
+    for columna, nombre, color, linea in (("indice", "Índice de misoginia", "black", "-"),
+                                          ("sin distinguir", DELITOS["sin distinguir"], COLORES[0], "--"),
+                                          ("sexual", DELITOS["sexual"], COLORES[1], ":")):
         valores = serie[columna]
-        eje.plot(serie["fecha"], valores / valores.mean(), label=nombre, color=color,
-                 linewidth=1.6 if columna == "indice" else 1.1)
+        eje.plot(serie["fecha"], valores / valores.mean(), label=nombre, color=color, linestyle=linea,
+                 linewidth=1.8 if columna == "indice" else 1.3)
     eje.axhline(1, color=REFERENCIA, linewidth=0.8)
-    eje.set(xlabel="Mes", ylabel="Relativo a su promedio 2015–2025")
+    eje.set(xlabel="Mes", ylabel="Valor entre su promedio de 2015 a 2025")
     eje.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncols=3, fontsize=9)
     guardar_figura(fig, carpeta, "correlacion_serie_nacional")
 

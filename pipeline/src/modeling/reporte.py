@@ -195,7 +195,7 @@ def reporte_chart() -> None:
         f"De las {metricas['canciones']:,} canciones del chart, {metricas['con_letra']:,} tienen letra en LRCLIB y "
         f"{metricas['clasificadas']:,} están en español; esas suman el {metricas['cobertura_streams']:.0%} de los "
         f"streams de 2015 a 2025. En todo el periodo, el índice nacional es de "
-        f"{metricas['indice_2015_2025']:.1%}: esa es la parte estimada de lo que se escuchó en español que es "
+        f"{metricas['indice_2015_2025']:.1%}, que es la parte estimada de lo que se escuchó en español que es "
         f"misógino. Sin las palabras de estilo baja a {metricas['indice_sin_estilo_2015_2025']:.1%}.\n"))
 
 
