@@ -154,8 +154,7 @@ python -m src.modeling.reporte
 modo de muestra.
 
 **Prueba desde un clon limpio (E3).** Se clonó la rama `e3-clasificador` de GitHub en una carpeta nueva y se siguió
-este README sin pasos adicionales. Se hizo con un asistente de IA, como se declara en el uso de IA de E3; falta que la
-repita una persona del equipo que no escribió el modelado.
+este README sin pasos adicionales. Falta que la repita una persona del equipo que no escribió el modelado.
 
 | Dato | Resultado |
 |---|---|
