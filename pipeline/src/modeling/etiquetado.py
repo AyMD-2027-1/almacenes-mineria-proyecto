@@ -150,22 +150,36 @@ def elegir(canciones: pl.DataFrame) -> pl.DataFrame:
     return muestra.with_columns(pl.Series("orden", generador.permutation(muestra.height) + 1)).sort("orden")
 
 
-def pagina(persona: str, canciones: pl.DataFrame) -> str:
-    """Escribe la página HTML de etiquetado de una persona.
+def pagina(persona: str | None, canciones: pl.DataFrame) -> str:
+    """Escribe la página HTML de etiquetado.
+
+    Con una persona, la página es suya y trae sus canciones en orden. Sin
+    persona, la página es para todo el equipo: pide el nombre, muestra primero
+    las canciones compartidas y luego las demás en un orden que depende del
+    nombre, para que cada quien empiece por canciones distintas.
 
     Args:
-        persona (str): nombre de quien etiqueta.
-        canciones (pl.DataFrame): sus canciones con `track_id`, `titulo`, `artista` y `letra`.
+        persona (str | None): nombre de quien etiqueta, o None para la página del equipo.
+        canciones (pl.DataFrame): canciones con `track_id`, `titulo`, `artista`, `letra` y,
+            en la del equipo, `asignada_a`.
 
     Returns:
         str: la página completa.
     """
-    datos = json.dumps([{"id": f["track_id"], "titulo": f["titulo"], "artista": f["artista"], "letra": f["letra"]}
-                        for f in canciones.to_dicts()], ensure_ascii=False)
-    clave = f"etiquetado-{persona}"
-    archivo = f"etiquetas_{persona.lower().replace(' ', '_')}.csv"
+    datos = json.dumps([{"id": f["track_id"], "titulo": f["titulo"], "artista": f["artista"], "letra": f["letra"],
+                         "compartida": f.get("asignada_a") == COMPARTIDA} for f in canciones.to_dicts()],
+                       ensure_ascii=False)
+    equipo = persona is None
+    clave = "etiquetado-equipo" if equipo else f"etiquetado-{persona}"
+    titulo = "Etiquetado del equipo" if equipo else f"Etiquetado de {persona}"
+    nombre_fijo = json.dumps(persona or "")
+    campo_nombre = ('<p><label>Tu nombre: <input id="nombre" size="28" placeholder="Nombre y apellido"></label> '
+                    '<small>Escríbelo antes de empezar; ordena tus canciones y va en el CSV.</small></p>'
+                    if equipo else "")
+    instrucciones = ("Empieza por las 24 compartidas, que etiqueta todo el equipo, y sigue con las que puedas."
+                     if equipo else "Consulta la guía antes de empezar.")
     return f"""<!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><title>Etiquetado: {html.escape(persona)}</title>
+<html lang="es"><head><meta charset="utf-8"><title>{html.escape(titulo)}</title>
 <style>
 body {{ font-family: system-ui, sans-serif; max-width: 1240px; margin: 2rem auto; padding: 0 1rem; color: #222; }}
 .columnas {{ display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 1.5rem; align-items: start; }}
@@ -184,9 +198,10 @@ label {{ display: inline-block; margin: .2rem .9rem .2rem 0; }}
 button {{ padding: .45rem .9rem; }}
 small {{ color: #666; }}
 </style></head><body>
-<h1>Etiquetado de {html.escape(persona)}</h1>
-<p><small>Lo marcado se guarda solo en este navegador. Al terminar, o antes de cerrar, usa "Descargar CSV" y mueve el
-archivo a <code>pipeline/data/descargas/etiquetado/</code>. Consulta la guía antes de empezar.</small></p>
+<h1>{html.escape(titulo)}</h1>
+{campo_nombre}
+<p><small>Lo marcado se guarda solo en este navegador. Al terminar, o antes de cerrar, usa "Descargar CSV".
+{instrucciones}</small></p>
 <div class="barra"><button id="ant">← Anterior</button><span id="pos"></span><button id="sig">Siguiente →</button>
 <button id="pend">Ir a la primera sin marcar</button><button id="csv">Descargar CSV</button></div>
 <div class="columnas"><main>
@@ -212,11 +227,29 @@ archivo a <code>pipeline/data/descargas/etiquetado/</code>. Consulta la guía an
 </main>
 <aside class="reglas">{REGLAS}</aside></div>
 <script>
-const canciones = {datos};
+const todas = {datos};
 const clave = {json.dumps(clave)};
 const marcas = JSON.parse(localStorage.getItem(clave) || "{{}}");
+const campo = document.getElementById("nombre");
+let nombre = {nombre_fijo} || localStorage.getItem(clave + "-nombre") || "";
+let canciones = todas;
 let i = 0;
 const f = document.getElementById("f");
+function semilla(texto) {{ let h = 2166136261;
+  for (const c of texto.toLowerCase().trim()) {{ h ^= c.codePointAt(0); h = Math.imul(h, 16777619); }} return h >>> 0; }}
+function ordenar() {{
+  if (!campo) return;
+  let x = semilla(nombre || "sin nombre");
+  const azar = () => {{ x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; }};
+  const resto = todas.filter(c => !c.compartida);
+  for (let k = resto.length - 1; k > 0; k--) {{ const j = Math.floor(azar() * (k + 1)); [resto[k], resto[j]] = [resto[j], resto[k]]; }}
+  canciones = todas.filter(c => c.compartida).concat(resto);
+}}
+if (campo) {{
+  campo.value = nombre; ordenar();
+  campo.addEventListener("change", () => {{ nombre = campo.value.trim();
+    localStorage.setItem(clave + "-nombre", nombre); ordenar(); i = 0; mostrar(); }});
+}}
 function guardar() {{
   const d = new FormData(f);
   marcas[canciones[i].id] = {{misogina: d.get("misogina") || "", tipo: d.get("tipo") || "",
@@ -230,7 +263,7 @@ function mostrarPosicion() {{
 }}
 function mostrar() {{
   const c = canciones[i], m = marcas[c.id] || {{}};
-  document.getElementById("titulo").textContent = `${{c.titulo}} · ${{c.artista}}`;
+  document.getElementById("titulo").textContent = `${{c.titulo}} · ${{c.artista}}` + (campo && c.compartida ? " (compartida)" : "");
   document.getElementById("letra").textContent = c.letra;
   document.getElementById("letra").scrollTop = 0;
   f.reset();
@@ -248,14 +281,17 @@ document.getElementById("sig").onclick = () => {{ if (i < canciones.length - 1) 
 document.getElementById("pend").onclick = () => {{
   const j = canciones.findIndex(c => !(marcas[c.id] || {{}}).misogina); if (j >= 0) {{ i = j; mostrar(); }} }};
 document.getElementById("csv").onclick = () => {{
+  if (campo && !nombre) {{ alert("Escribe tu nombre arriba antes de descargar."); campo.focus(); return; }}
   const q = v => '"' + String(v).replaceAll('"', '""') + '"';
   const filas = [["track_id", "persona", "misogina", "tipo", "presentes", "comentario"].join(",")];
   for (const c of canciones) {{ const m = marcas[c.id] || {{}};
-    filas.push([c.id, {json.dumps(persona)}, m.misogina || "", m.tipo || "", m.presentes || "", m.comentario || ""]
+    filas.push([c.id, nombre, m.misogina || "", m.tipo || "", m.presentes || "", m.comentario || ""]
       .map(q).join(",")); }}
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob(["\\ufeff" + filas.join("\\n")], {{type: "text/csv"}}));
-  a.download = {json.dumps(archivo)}; a.click();
+  const archivo = "etiquetas_" + nombre.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") + ".csv";
+  a.download = archivo; a.click();
 }};
 mostrar();
 </script></body></html>
@@ -278,6 +314,10 @@ def escribir_paginas(muestra: pl.DataFrame) -> None:
         ruta = RUTA_ETIQUETADO / f"etiquetar_{persona.lower().replace(' ', '_')}.html"
         ruta.write_text(pagina(persona, suyas), encoding="utf-8")
         print(f"{ruta.name}: {suyas.height} canciones")
+    todas = muestra.sort("orden").join(letras, on="track_id", maintain_order="left")
+    ruta = RUTA_ETIQUETADO / "etiquetar_equipo.html"
+    ruta.write_text(pagina(None, todas), encoding="utf-8")
+    print(f"{ruta.name}: {todas.height} canciones, para cualquier persona del equipo")
 
 
 def crear_muestra() -> pl.DataFrame:
@@ -378,11 +418,14 @@ def wilson(aciertos: int, total: int) -> tuple[float, float]:
 
 
 def etiquetas_finales(etiquetas: pl.DataFrame, muestra: pl.DataFrame) -> tuple[pl.DataFrame, dict]:
-    """Une las etiquetas de las dos personas y mide su acuerdo.
+    """Une las etiquetas de todas las personas y mide su acuerdo.
 
-    En las compartidas vale la etiqueta en la que coinciden. Los desacuerdos se
-    escriben en `desacuerdos.csv` para resolverlos juntas en la columna
-    `misogina_final`; mientras no se resuelvan, quedan fuera.
+    Si una canción la etiquetó una sola persona, vale esa etiqueta. Si la
+    etiquetaron varias, vale la que tenga mayoría estricta. Los empates se
+    escriben en `desacuerdos.csv` para resolverlos en la columna
+    `misogina_final`; mientras no se resuelvan, quedan fuera. El acuerdo se mide
+    con kappa de Cohen entre cada par de personas que comparten al menos 10
+    canciones, y se reporta su promedio.
 
     Args:
         etiquetas (pl.DataFrame): todas las filas de los CSV descargados.
@@ -391,37 +434,45 @@ def etiquetas_finales(etiquetas: pl.DataFrame, muestra: pl.DataFrame) -> tuple[p
     Returns:
         tuple[pl.DataFrame, dict]: una etiqueta por canción y el acuerdo.
     """
-    marcadas = etiquetas.filter(pl.col("misogina").is_in([SI, NO, DUDA]))
-    compartidas = muestra.filter(pl.col("asignada_a") == COMPARTIDA).select("track_id")
-    pares = (marcadas.join(compartidas, on="track_id").pivot("persona", index="track_id", values="misogina")
-             .drop_nulls())
-    personas = ETIQUETADO["personas"]
-    acuerdo = {"compartidas_marcadas": pares.height}
-    if pares.height and all(p in pares.columns for p in personas):
-        a, b = pares[personas[0]].to_list(), pares[personas[1]].to_list()
-        acuerdo |= {"acuerdo_simple": float(np.mean([x == y for x, y in zip(a, b)])),
-                    "kappa_cohen": float(cohen_kappa_score(a, b))}
-        desacuerdos = pares.filter(pl.col(personas[0]) != pl.col(personas[1]))
-        resueltas = RUTA_ETIQUETADO / "desacuerdos.csv"
-        if resueltas.exists():
-            desacuerdos = desacuerdos.join(pl.read_csv(resueltas).select("track_id", "misogina_final"),
-                                           on="track_id", how="left")
-        else:
-            desacuerdos.with_columns(pl.lit("").alias("misogina_final")).write_csv(resueltas)
-        acuerdo["desacuerdos"] = desacuerdos.height
-    unica = marcadas.join(compartidas, on="track_id", how="anti").select("track_id", "misogina", "tipo", "presentes")
-    coinciden = (marcadas.join(compartidas, on="track_id").group_by("track_id")
-                 .agg(pl.col("misogina").n_unique().alias("distintas"), pl.col("misogina").first(),
-                      pl.col("tipo").first(), pl.col("presentes").first(), pl.len().alias("personas")))
-    acordadas = coinciden.filter((pl.col("distintas") == 1) & (pl.col("personas") == len(personas))).drop(
-        "distintas", "personas")
-    finales = [unica, acordadas]
+    marcadas = (etiquetas.filter(pl.col("misogina").is_in([SI, NO, DUDA]) & pl.col("persona").is_not_null())
+                .unique(["persona", "track_id"], keep="last"))
+    personas = sorted(marcadas["persona"].unique())
+    tabla = marcadas.pivot("persona", index="track_id", values="misogina")
+    kappas, acuerdos = [], []
+    for k, a in enumerate(personas):
+        for b in personas[k + 1:]:
+            comunes = tabla.select(a, b).drop_nulls()
+            if comunes.height >= 10:
+                acuerdos.append(float((comunes[a] == comunes[b]).mean()))
+                if comunes[a].n_unique() > 1 or comunes[b].n_unique() > 1:
+                    kappas.append(float(cohen_kappa_score(comunes[a], comunes[b])))
+    acuerdo = {"personas": len(personas), "pares_comparados": len(acuerdos),
+               "acuerdo_simple": float(np.mean(acuerdos)) if acuerdos else None,
+               "kappa_cohen": float(np.mean(kappas)) if kappas else None}
+
+    votos = marcadas.group_by("track_id", "misogina").agg(pl.len().alias("votos"), pl.col("tipo").mode().first(),
+                                                         pl.col("presentes").mode().first())
+    totales = votos.group_by("track_id").agg(pl.col("votos").sum().alias("total"))
+    ganadoras = (votos.join(totales, on="track_id").filter(pl.col("votos") * 2 > pl.col("total"))
+                 .select("track_id", "misogina", "tipo", "presentes"))
+    empates = (marcadas.join(ganadoras.select("track_id"), on="track_id", how="anti")
+               .group_by("track_id").agg((pl.col("persona") + ": " + pl.col("misogina")).str.join("; ")
+                                         .alias("etiquetas")).sort("track_id"))
     resueltas = RUTA_ETIQUETADO / "desacuerdos.csv"
-    if resueltas.exists():
-        hechas = pl.read_csv(resueltas).filter(pl.col("misogina_final").is_in([SI, NO, DUDA]))
-        finales.append(hechas.select("track_id", pl.col("misogina_final").alias("misogina"),
-                                     pl.lit(None, pl.String).alias("tipo"), pl.lit(None, pl.String).alias("presentes")))
-    return pl.concat(finales, how="vertical_relaxed"), acuerdo
+    previas = pl.read_csv(resueltas, infer_schema=False) if resueltas.exists() else None
+    if previas is not None and "misogina_final" in previas.columns:
+        empates = empates.join(previas.select("track_id", "misogina_final"), on="track_id", how="left")
+    else:
+        empates = empates.with_columns(pl.lit(None, pl.String).alias("misogina_final"))
+    empates.with_columns(pl.col("misogina_final").fill_null("")).write_csv(resueltas)
+    hechas = empates.filter(pl.col("misogina_final").is_in([SI, NO, DUDA])).select(
+        "track_id", pl.col("misogina_final").alias("misogina"), pl.lit(None, pl.String).alias("tipo"),
+        pl.lit(None, pl.String).alias("presentes"))
+    acuerdo |= {"desacuerdos": empates.height, "desacuerdos_resueltos": hechas.height,
+                "compartidas_marcadas": int(muestra.filter(pl.col("asignada_a") == COMPARTIDA)
+                                            .join(ganadoras, on="track_id").height)}
+    return pl.concat([ganadoras, hechas], how="vertical_relaxed").filter(
+        pl.col("track_id").is_in(muestra["track_id"].implode())), acuerdo
 
 
 def evaluar() -> dict:
@@ -432,7 +483,7 @@ def evaluar() -> dict:
     """
     seccion("Evaluación contra la muestra etiquetada a mano")
     muestra = pl.read_csv(RUTA_ETIQUETADO / "muestra.csv")
-    archivos = sorted(RUTA_ETIQUETADO.glob("etiquetas_*.csv"))
+    archivos = sorted(a for a in RUTA_ETIQUETADO.glob("etiquetas_*.csv") if a.name != "etiquetas_ejemplos.csv")
     if not archivos:
         raise FileNotFoundError(f"No hay etiquetas en {RUTA_ETIQUETADO}. Descarga el CSV desde cada página.")
     etiquetas = pl.concat([pl.read_csv(a, infer_schema=False) for a in archivos])

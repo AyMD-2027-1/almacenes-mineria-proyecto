@@ -16,8 +16,11 @@ más streams. Solo entran canciones en español que el modelo clasificó, que no
 no estaba en el entrenamiento, para que la medición sea honesta. La elección es aleatoria con la semilla del proyecto
 y se hace una sola vez.
 
-Las dos personas etiquetan por separado las mismas 24 canciones, 2 de cada combinación, para medir qué tanto
-coinciden. Las otras 84 se reparten, 42 para cada una, así que cada persona etiqueta 66.
+Hay dos formas de repartir el trabajo. Con las páginas personales, dos personas etiquetan por separado las mismas 24
+canciones, 2 de cada combinación, para medir qué tanto coinciden, y se reparten las otras 84, así que cada una
+etiqueta 66. Con la página del equipo (`etiquetar_equipo.html`), cualquier integrante escribe su nombre, etiqueta
+primero las 24 compartidas y sigue con las demás, que a cada quien le salen en un orden distinto. Cuando varias
+personas etiquetan la misma canción, vale la etiqueta de la mayoría, y los empates se resuelven en conjunto.
 
 ## Grupo aparte de violencia económica o patrimonial
 
@@ -46,7 +49,7 @@ violencia económica o patrimonial y qué probabilidad y tipo les da el modelo, 
    página no muestra la probabilidad del modelo a propósito.
 5. Lo que marcas se guarda en el navegador. Al terminar, o antes de cerrar por un rato, pulsa "Descargar CSV" y mueve
    el archivo a `pipeline/data/descargas/etiquetado/`.
-6. Cuando las dos terminen, corran `python -m src.modeling.etiquetado --evaluar` desde `pipeline/`. Ese comando
+6. Cuando todas terminen, corran `python -m src.modeling.etiquetado --evaluar` desde `pipeline/`. Ese comando
    escribe `desacuerdos.csv` con las canciones compartidas en que no coincidieron. Revísenlas juntas, escriban la
    decisión en la columna `misogina_final` (sí, no o no se puede decidir) y vuelvan a correr el comando.
 
