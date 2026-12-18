@@ -50,6 +50,44 @@ COMPARTIDA = "las dos"
 SI, NO, DUDA = "sí", "no", "no se puede decidir"
 
 
+# Reglas que se muestran junto a cada letra. Resumen de la guía de etiquetado
+# (entregas/E3_entrega_final/guia_etiquetado.qmd); si cambia una, cambia la otra.
+REGLAS = """
+<h3>¿Es misógina?</h3>
+<p>Sí, cuando la letra degrada, cosifica, controla, amenaza o desprecia a las mujeres por ser mujeres. Se juzga solo lo
+que dice la letra, sin pensar en la fama del artista o del género.</p>
+<h3>Tipos</h3>
+<dl>
+<dt>Sexualización (S) · violencia sexual</dt>
+<dd>Expresiones que implican o mencionan conducta sexual, usan términos sexuales o hacen insinuaciones. Cuenta cuando
+reduce a la mujer a su cuerpo, la trata como objeto o premio, o ignora si consiente.</dd>
+<dt>Violencia (V) · violencia física</dt>
+<dd>Amenazas, daño físico o abuso verbal. Amenazar, golpear, matar, forzar o presumir el daño.</dd>
+<dt>Odio (H) · violencia psicológica</dt>
+<dd>Lenguaje ofensivo o sesgado, desprecio o antagonismo. Insultos, humillación, celotipia, control, decir que las
+mujeres valen menos.</dd>
+<dt>Económica o patrimonial (E)</dt>
+<dd>Controlar su dinero o sus ingresos, o quitarle, retener o destruir sus bienes, documentos o recursos. MiSonGyny no
+tiene este tipo, así que el modelo nunca lo predice. Las canciones donde es el principal se cuentan aparte.</dd>
+</dl>
+<p>El <b>tipo principal</b> es el que domina la letra. En <b>tipos presentes</b> van todos los que aparezcan, aunque
+sea en un verso.</p>
+<h3>Casos difíciles</h3>
+<ul>
+<li><b>Sexual explícito.</b> Es sexualización si la mujer aparece como objeto o cuerpo, o si se ignora su
+consentimiento. Deseo mutuo entre iguales se marca "no", aunque sea explícito.</li>
+<li><b>Desamor.</b> Una ruptura triste se marca "no", salvo que culpe o desprecie a la mujer por ser mujer, o que la
+amenace o la controle ("eres mía", "si no eres mía no eres de nadie").</li>
+<li><b>Cita o crítica.</b> Si la letra narra la misoginia para criticarla, "no". Si no queda claro, "no se puede
+decidir" con un comentario.</li>
+<li><b>Dos idiomas.</b> Se juzga también la parte en inglés si se entiende.</li>
+<li><b>Letra equivocada o cortada.</b> "No se puede decidir" con el comentario "letra equivocada".</li>
+</ul>
+<p><small>"No se puede decidir" solo cuando de verdad no se pueda: esas canciones quedan fuera del cálculo.
+Fuentes: MiSonGyny 2025, tarea 2, y LGAMVLV, artículo 6.</small></p>
+"""
+
+
 def periodo(anio: pl.Expr) -> pl.Expr:
     """Asigna el periodo de la muestra según los cortes de config.yaml."""
     primero, segundo = ETIQUETADO["cortes_periodo"]
@@ -129,7 +167,15 @@ def pagina(persona: str, canciones: pl.DataFrame) -> str:
     return f"""<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><title>Etiquetado: {html.escape(persona)}</title>
 <style>
-body {{ font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #222; }}
+body {{ font-family: system-ui, sans-serif; max-width: 1240px; margin: 2rem auto; padding: 0 1rem; color: #222; }}
+.columnas {{ display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 1.5rem; align-items: start; }}
+.reglas {{ position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; font-size: .88rem;
+  line-height: 1.4; background: #fbfaf7; border: 1px solid #ddd; border-radius: 6px; padding: .2rem 1rem; }}
+.reglas h3 {{ font-size: 1rem; margin: .9rem 0 .3rem; }}
+.reglas dt {{ font-weight: 600; margin-top: .5rem; }}
+.reglas dd {{ margin: .1rem 0 0 0; }}
+.reglas ul {{ padding-left: 1.1rem; }}
+@media (max-width: 900px) {{ .columnas {{ grid-template-columns: 1fr; }} .reglas {{ position: static; max-height: none; }} }}
 .letra {{ white-space: pre-wrap; background: #f6f5f2; padding: 1rem; border-radius: 6px; max-height: 55vh;
   overflow-y: auto; line-height: 1.45; }}
 fieldset {{ border: 1px solid #ccc; border-radius: 6px; margin: .8rem 0; }}
@@ -143,6 +189,7 @@ small {{ color: #666; }}
 archivo a <code>pipeline/data/descargas/etiquetado/</code>. Consulta la guía antes de empezar.</small></p>
 <div class="barra"><button id="ant">← Anterior</button><span id="pos"></span><button id="sig">Siguiente →</button>
 <button id="pend">Ir a la primera sin marcar</button><button id="csv">Descargar CSV</button></div>
+<div class="columnas"><main>
 <h2 id="titulo"></h2>
 <div class="letra" id="letra"></div>
 <form id="f">
@@ -151,16 +198,19 @@ archivo a <code>pipeline/data/descargas/etiquetado/</code>. Consulta la guía an
 <label><input type="radio" name="misogina" value="{NO}"> No</label>
 <label><input type="radio" name="misogina" value="{DUDA}"> No se puede decidir</label></fieldset>
 <fieldset><legend>Si es misógina, tipo principal (uno)</legend>
-<label><input type="radio" name="tipo" value="S"> Sexualización</label>
-<label><input type="radio" name="tipo" value="V"> Violencia</label>
-<label><input type="radio" name="tipo" value="H"> Odio</label></fieldset>
+<label title="Conducta o términos sexuales; reduce a la mujer a cuerpo u objeto"><input type="radio" name="tipo" value="S"> Sexualización</label>
+<label title="Amenazas, daño físico o abuso verbal"><input type="radio" name="tipo" value="V"> Violencia</label>
+<label title="Insultos, desprecio, humillación, celos o control"><input type="radio" name="tipo" value="H"> Odio</label>
+<label title="Controlar su dinero, o quitarle o destruirle bienes o documentos"><input type="radio" name="tipo" value="E"> Económica o patrimonial</label></fieldset>
 <fieldset><legend>Tipos presentes (todos los que haya)</legend>
-<label><input type="checkbox" name="presentes" value="S"> Sexualización</label>
-<label><input type="checkbox" name="presentes" value="V"> Violencia</label>
-<label><input type="checkbox" name="presentes" value="H"> Odio</label>
-<label><input type="checkbox" name="presentes" value="E"> Económica o patrimonial</label></fieldset>
+<label title="Conducta o términos sexuales; reduce a la mujer a cuerpo u objeto"><input type="checkbox" name="presentes" value="S"> Sexualización</label>
+<label title="Amenazas, daño físico o abuso verbal"><input type="checkbox" name="presentes" value="V"> Violencia</label>
+<label title="Insultos, desprecio, humillación, celos o control"><input type="checkbox" name="presentes" value="H"> Odio</label>
+<label title="Controlar su dinero, o quitarle o destruirle bienes o documentos"><input type="checkbox" name="presentes" value="E"> Económica o patrimonial</label></fieldset>
 <fieldset><legend>Comentario (opcional)</legend><textarea name="comentario" rows="2" style="width:100%"></textarea>
 </fieldset></form>
+</main>
+<aside class="reglas">{REGLAS}</aside></div>
 <script>
 const canciones = {datos};
 const clave = {json.dumps(clave)};
@@ -212,6 +262,24 @@ mostrar();
 """
 
 
+def escribir_paginas(muestra: pl.DataFrame) -> None:
+    """Escribe la página de etiquetado de cada persona, en el orden de la muestra.
+
+    Volver a escribirlas no cambia la muestra ni borra lo ya marcado, que vive
+    en el navegador con la misma clave.
+
+    Args:
+        muestra (pl.DataFrame): la muestra, con `track_id`, `titulo`, `artista`, `asignada_a` y `orden`.
+    """
+    letras = pl.read_parquet(ruta_letras("chart")).select(pl.col("id_cancion").alias("track_id"), "letra")
+    for persona in ETIQUETADO["personas"]:
+        suyas = (muestra.filter(pl.col("asignada_a").is_in([persona, COMPARTIDA])).sort("orden")
+                 .join(letras, on="track_id", maintain_order="left"))
+        ruta = RUTA_ETIQUETADO / f"etiquetar_{persona.lower().replace(' ', '_')}.html"
+        ruta.write_text(pagina(persona, suyas), encoding="utf-8")
+        print(f"{ruta.name}: {suyas.height} canciones")
+
+
 def crear_muestra() -> pl.DataFrame:
     """Elige la muestra y escribe una página de etiquetado por persona.
 
@@ -225,12 +293,7 @@ def crear_muestra() -> pl.DataFrame:
         raise RuntimeError(f"{destino} ya existe. La muestra se elige una sola vez; bórrala solo si nadie ha empezado.")
     muestra = elegir(candidatas())
     muestra.write_csv(destino)
-    letras = pl.read_parquet(ruta_letras("chart")).select(pl.col("id_cancion").alias("track_id"), "letra")
-    for persona in ETIQUETADO["personas"]:
-        suyas = muestra.filter(pl.col("asignada_a").is_in([persona, COMPARTIDA])).join(letras, on="track_id")
-        ruta = RUTA_ETIQUETADO / f"etiquetar_{persona.lower().replace(' ', '_')}.html"
-        ruta.write_text(pagina(persona, suyas), encoding="utf-8")
-        print(f"{ruta.name}: {suyas.height} canciones")
+    escribir_paginas(muestra)
     with pl.Config(tbl_rows=20):
         print(muestra.group_by("periodo", "grupo").len().sort("periodo", "grupo"))
     registrar_etapa("etiquetado", "muestra", None, muestra.height, "canciones del chart elegidas para etiquetar a mano")
@@ -340,6 +403,8 @@ def evaluar() -> dict:
     resumen = {"umbral": umbral, "canciones_muestra": muestra.height, "etiquetadas": finales.height,
                "no_se_puede_decidir": int((finales["misogina"] == DUDA).sum()), **acuerdo,
                "con_violencia_economica_o_patrimonial": int(presentes.str.contains("E").sum()),
+               "economica_o_patrimonial_principal": int((finales.filter(pl.col("misogina") == SI)["tipo"]
+                                                         .fill_null("") == "E").sum()),
                "misoginas": int((finales["misogina"] == SI).sum())}
     (RUTA_RESULTADOS_E3 / "metrics_etiquetado.json").write_text(json.dumps(resumen, ensure_ascii=False, indent=2),
                                                                 encoding="utf-8")
@@ -354,8 +419,13 @@ if __name__ == "__main__":
     argumentos = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     accion = argumentos.add_mutually_exclusive_group(required=True)
     accion.add_argument("--crear-muestra", action="store_true", help="elige la muestra y escribe las páginas")
+    accion.add_argument("--rehacer-paginas", action="store_true",
+                        help="vuelve a escribir las páginas con la muestra que ya existe")
     accion.add_argument("--evaluar", action="store_true", help="mide el modelo contra las etiquetas")
-    if argumentos.parse_args().crear_muestra:
+    opciones = argumentos.parse_args()
+    if opciones.crear_muestra:
         crear_muestra()
+    elif opciones.rehacer_paginas:
+        escribir_paginas(pl.read_csv(RUTA_ETIQUETADO / "muestra.csv"))
     else:
         evaluar()

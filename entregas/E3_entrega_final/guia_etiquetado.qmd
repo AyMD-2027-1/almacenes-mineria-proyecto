@@ -57,7 +57,8 @@ supervivencia económica de la víctima", por ejemplo con "limitaciones encamina
 percepciones económicas" [2].
 
 El tipo principal es el que domina la letra. En "tipos presentes" se marcan todos los que aparezcan, aunque sea en un
-verso. La económica o patrimonial solo se marca en "tipos presentes", porque MiSonGyny no la tiene como tipo principal.
+verso. La económica o patrimonial también puede ser el tipo principal. MiSonGyny no la tiene, así que el modelo nunca
+la predice, y esas canciones se cuentan aparte al comparar los tipos.
 
 ## Casos difíciles
 
