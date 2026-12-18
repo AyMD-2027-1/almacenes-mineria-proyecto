@@ -1,13 +1,24 @@
 ---
 title: "Evaluación"
-subtitle: "Criterios de éxito de E0, limitaciones, riesgos éticos y siguientes pasos"
+subtitle: "Respuestas a E0, criterios de éxito, limitaciones, riesgos éticos y siguientes pasos"
 ---
 
 ::: {.callout-important}
 **Borrador del 17 de diciembre.** Las cifras son de validación: el conjunto de prueba se evalúa una sola vez,
-después del [checkpoint](stakeholder.qmd). Los criterios que siguen pendientes son la correlación con el SESNSP y
-la muestra del chart etiquetada a mano.
+después del [checkpoint](stakeholder.qmd). El único criterio pendiente es la muestra del chart etiquetada a mano.
 :::
+
+## Respuestas a las preguntas de E0
+
+Las [preguntas](../E0_comprension_negocio/preguntas.qmd) son las de E0, con el alcance de la
+[versión 2](../E0_comprension_negocio/e0_v2.qmd).
+
+| Pregunta | Respuesta | Qué tan firme es |
+|---|---|---|
+| **P1.** ¿Qué proporción de la música que se consume en México es misógina, y cómo varía por género y entidad? | El 46.6 % de lo que se escuchó en español en el Top 200 de 2015 a 2025. Por género: urbano latino 74 %, regional mexicano 31 %, pop 29 %, rock 25 %. Por entidad: de 43 % (Zacatecas) a 51 % (Quintana Roo) ([modelado](modelado.qmd#el-índice-en-el-chart)) | Las comparaciones son más firmes que el nivel, que no se ha validado en el chart. El dato por entidad es una estimación con Google Trends y refleja sobre todo qué géneros se buscan en cada una |
+| **P2.** ¿Se relaciona la misoginia de la música con la violencia de género registrada? | No. Entre entidades no hay correlación con el SESNSP. En la serie nacional, la que aparece se explica por la tendencia, porque el homicidio de control se relaciona igual o más. La única señal es débil: dentro de cada entidad, cuando el índice sube también suben un poco los delitos sexuales (Spearman 0.21, p < 0.001, n = 338) ([modelado](modelado.qmd#relación-con-la-violencia-registrada)) | Firme en que no hay una relación fuerte. La señal de los delitos sexuales necesita confirmarse con más años |
+| **P3.** ¿Cómo cambió en la década, y fue parejo entre tipos? | No fue parejo. El total sube de 31 % (2015) a 58 % (2020) y baja a 41 % (2024), casi todo por sexualización y siguiendo el auge y la caída del urbano latino. Violencia y odio suben todo el periodo, de 7.7 % a 15.3 %. El regional mexicano pasa de 12 % a 41 % ([modelado](modelado.qmd#por-año)) | Firme en la dirección. 2015 y 2016 solo cubren la parte en español, que era menos de la mitad del chart |
+| **P4.** ¿Qué tipos predominan y coinciden con los que más se registran? | En la música, sexualización (73 % de lo misógino), luego violencia (16 %) y odio (11 %). No coincide: en el SESNSP domina la violencia familiar (64 %) y en la ENDIREH la psicológica (30 %), que en la música es la menos presente ([modelado](modelado.qmd#tipos-de-violencia)) | Parcial. Violencia y odio llevan más error del modelo, y la violencia económica y patrimonial no se puede medir en la música porque el corpus no la etiqueta |
 
 ## Criterios de éxito
 
@@ -22,7 +33,7 @@ entidad se estima con Google Trends.
 | Desagregado por entidad | Una cifra por entidad | 32 cifras, de 43 % (Zacatecas) a 51 % (Quintana Roo), repartiendo el consumo con Google Trends como se diseñó en E1 | Parcial | Las diferencias reflejan casi solo la mezcla de géneros que se busca en cada entidad (correlación de 0.97 con la parte de urbano latino) |
 | Desagregado por tipo de violencia | Sexual, física y psicológica | Segundo clasificador con los tipos de la tarea 2 de MiSonGyny. Por género, el índice de cada tipo se equivoca 1.8 puntos en promedio, contra 3.5 si se reparte con la misma mezcla en todos ([modelado](modelado.qmd#el-índice-por-tipo)) | Parcial | La sexualización se estima bien; violencia y odio se confunden con ella y llevan más incertidumbre |
 | Desagregado por periodo | Mensual y anual, 2015–2025 | Serie anual y mensual, total y por tipo; sube de 31 % en 2015 a 58 % en 2020 y baja a 41 % en 2024 | Sí | En 2015 y 2016 el inglés era más de la mitad de los streams y queda fuera; esos años describen solo el chart en español |
-| Correlación con la violencia de género (SESNSP) | Coeficiente, p-valor y tamaño de muestra | — | Pendiente | Se calcula con el índice del chart, en la serie mensual nacional y en el panel por entidad |
+| Correlación con la violencia de género (SESNSP) | Coeficiente, p-valor y tamaño de muestra | Spearman y Pearson con p-valor y n, entre entidades (n = 32), dentro de cada entidad (n = 338) y en la serie nacional (n = 120); también con la ENDIREH y con el homicidio como control ([modelado](modelado.qmd#relación-con-la-violencia-registrada)) | Sí | No hay relación fuerte; la única señal es débil y está en los delitos sexuales |
 | Monitoreo continuo y no de una sola vez | Que se pueda volver a correr con datos nuevos | Pipeline por etapas, parámetros en `config.yaml`, pruebas y registro de cada corrida | Sí | Para un chart nuevo basta con descargar sus letras y correr la clasificación |
 | Éxito técnico: precisión y recall por periodo, contra una muestra etiquetada a mano | Reportarlos sin umbral mínimo | — | Pendiente | Muestra de unas 100 canciones del chart, etiquetadas por el equipo con la guía de MiSonGyny |
 | Clasificador mejor que la línea base | Superarla con margen | PR-AUC de 0.77 contra 0.31 y F1 macro de 0.78 contra 0.50 | Sí | Tres familias comparadas: regresión logística, CART y bosque aleatorio |
@@ -95,7 +106,10 @@ probabilidades calibradas.
   por periodo y recalibrar si hace falta.
 - **Mejorar violencia y odio**, que hoy se confunden con sexualización: más canciones etiquetadas de esos tipos o
   una etiqueta que permita varios tipos por canción.
-- **Correr la correlación con el SESNSP** con el índice final, reportando coeficiente, p-valor y tamaño de muestra.
+- **Repetir la correlación con los delitos sexuales** cada vez que se agregue un año, para confirmar o descartar la
+  única señal que encontramos.
+- **Agregar la violencia económica y patrimonial** a la muestra etiquetada a mano, para medir en la música el único
+  tipo de la ENDIREH que hoy no podemos estimar.
 - **Con más tiempo y GPU:** la combinación de TF-IDF y embeddings, que mejoró el PR-AUC de 0.774 a 0.797 y el
   error del índice por tipo de 1.8 a 1.4 puntos en validación ([modelado](modelado.qmd#alternativa-de-minería-de-textos)), y técnicas para reducir el sesgo por
   dialecto que ya probó la literatura, como entrenar con letras en las que se normaliza la ortografía o penalizar

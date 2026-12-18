@@ -340,6 +340,13 @@ chart:
   generos_fuera_de_figura: [sin etiqueta, otro]
   canciones_minimas_anio: 15
 
+correlacion:
+  # Años que se comparan (los del chart y del SESNSP).
+  anios: [2015, 2025]
+  # Entidades que registran distinto según E2 (H4): Chiapas, Michoacán, Tlaxcala
+  # y Yucatán. Las correlaciones entre entidades se repiten sin ellas.
+  entidades_registro_dudoso: [7, 16, 29, 31]
+
 alternativa_texto:
   # Modelos preentrenados que convierten cada letra en un vector (embeddings).
   # Solo los usa src/modeling/alternativa_texto.py, que no corre por omisión.

@@ -1,6 +1,6 @@
 ---
 title: "Modelado"
-subtitle: "Reglas de asociación, clasificación, tipo de misoginia, índice del chart y alternativa de minería de textos"
+subtitle: "Reglas, clasificación, tipo de misoginia, índice del chart, relación con la violencia y alternativa de minería de textos"
 ---
 
 Esta página responde con modelos tres partes de E0: qué características tienen las canciones misóginas del chart (P1 y
@@ -445,6 +445,86 @@ mapa de gustos de género.
 Para quien diseñe campañas de prevención, recomendamos mirar el regional mexicano de 2023 en adelante, donde la
 sexualización crece aunque se quite el vocabulario urbano. Lo monitorearíamos con este mismo índice cada año y con la
 muestra del chart etiquetada a mano, separada por género y periodo.
+
+## Relación con la violencia registrada
+
+E0 pregunta si la música más misógina coincide con más violencia de género (P2) y si los tipos de misoginia de la
+música son los mismos que más se registran (P4). Comparamos el índice con dos fuentes de E2:
+
+- **SESNSP:** carpetas de investigación por 100 mil mujeres de feminicidio, delitos sexuales, violencia familiar y
+  lesiones dolosas (en estas, víctimas mujeres).
+- **ENDIREH:** prevalencia de violencia contra mujeres de 15 años y más en los últimos 12 meses, en 2016 y 2021. Es
+  una encuesta, así que no depende de que la víctima denuncie.
+
+Como control usamos el homicidio doloso de hombres y mujeres. Si el índice se relaciona igual con el homicidio que
+con la violencia de género, la relación no es propia de la violencia contra las mujeres. Reportamos Spearman, que
+no supone una relación lineal, y Pearson. Con el índice total hacemos 30 comparaciones, así que con un nivel de
+0.05 esperaríamos más o menos una "significativa" por puro azar. Por eso solo damos por clara una relación con p-valor
+menor a 0.05 / 30 ≈ 0.002 (corrección de Bonferroni). Son correlaciones: aunque salieran fuertes, no dirían que la
+música cause violencia.
+
+### Entre entidades
+
+![Índice de cada entidad contra su tasa de violencia familiar y de delitos sexuales, 2015–2025. En naranja, las entidades que según E2 registran distinto.](img/correlacion_entidades.png){#fig-correlacion-entidades}
+
+{{< include resultados/_correlacion_entre.md >}}
+
+Con el SESNSP no hay relación: las correlaciones van de −0.36 a 0.14, y casi ninguna tiene un p-valor menor a 0.05.
+La única que lo tiene, lesiones con −0.36 (p = 0.046), es negativa y desaparece al quitar las cuatro entidades que
+registran distinto (@fig-correlacion-entidades). Con la ENDIREH la más clara también es negativa: donde más mujeres
+reportan violencia física, el índice es menor (−0.42, p < 0.001).
+
+Antes de leer esto como "la música misógina protege", hay que recordar de dónde sale el índice por entidad: es casi
+solo la parte de urbano latino que se busca en cada una ([Por entidad](#por-entidad)). La correlación negativa dice
+que donde más se busca el urbano hay menos violencia física reportada, algo que puede deberse a cualquier diferencia
+entre esas regiones (urbanización, edad de la población, ingreso) y no a la música.
+
+### Dentro de cada entidad
+
+Aquí cada entidad se compara consigo misma. A cada dato del panel entidad–año le restamos el promedio de su entidad
+y el de su año, y correlacionamos lo que sobra. Así no influye que una fiscalía registre más que otra (E2, H4) ni lo
+que pasó en todo el país en un año.
+
+{{< include resultados/_correlacion_dentro.md >}}
+
+La única relación con p-valor menor a 0.002 es la de los delitos sexuales: cuando en una
+entidad sube el índice más que en el resto, también suben un poco más sus registros de delitos sexuales (Spearman
+0.21, p < 0.001, n = 338). Es débil: explica alrededor del 5 % de la variación. Los 338 datos no son independientes,
+porque son las mismas entidades año con año, así que el p-valor real es mayor que el que se reporta.
+
+### Serie nacional
+
+![Índice nacional mensual y tasas nacionales de violencia familiar y delitos sexuales, cada una relativa a su promedio.](img/correlacion_serie_nacional.png){#fig-correlacion-serie}
+
+{{< include resultados/_correlacion_nacional.md >}}
+
+En niveles, el índice se correlaciona 0.58 con el feminicidio, pero 0.76 con el homicidio de control: las dos series
+suben hasta 2019–2020 y luego bajan, igual que el índice. Coincidir en el tiempo no las relaciona. Comparando cada mes
+con el mismo mes del año anterior, que quita la tendencia, todas las correlaciones quedan entre −0.25 y 0.24, y la
+del homicidio de control (0.24) es tan alta como la del feminicidio (0.21) (@fig-correlacion-serie).
+
+### Tipos de violencia
+
+{{< include resultados/_tipos_fuentes.md >}}
+
+En la música, la misoginia es sobre todo sexualización: 73 % de lo misógino que se escucha. En los registros
+del SESNSP domina la violencia familiar (64 %). En la ENDIREH, la violencia más común es la psicológica (30 %), seguida
+de la sexual (23 %), la económica o patrimonial (17 %) y la física (11 %). Las tres fuentes no miden lo mismo: la
+música mide contenido, el SESNSP denuncias y la ENDIREH experiencias. Aun así, el orden no coincide. La psicológica,
+la más frecuente en la vida de las mujeres, es la menos presente en la música (11 %).
+
+{{< include resultados/_correlacion_por_tipo.md >}}
+
+Tipo por tipo, entre entidades, ninguna relación positiva es clara. La sexualización y la violencia sexual de la
+ENDIREH tienen 0.20 (p = 0.11).
+
+La violencia económica y patrimonial no se puede medir en la música con este modelo, porque MiSonGyny no la etiqueta.
+Para medirla, la muestra del chart que etiquetaremos a mano incluirá esa categoría.
+
+Para quien diseñe políticas de prevención, recomendamos no usar el índice de la música como indicador indirecto de
+violencia en una entidad: no se relaciona con ella. Sí sirve para seguir qué tipo de misoginia se escucha. Lo
+monitorearíamos con la correlación dentro de cada entidad con los delitos sexuales, que es la única señal que
+encontramos, cada vez que se agregue un año.
 
 ## Alternativa de minería de textos
 

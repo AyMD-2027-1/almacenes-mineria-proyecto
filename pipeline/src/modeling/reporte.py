@@ -199,6 +199,41 @@ def reporte_chart() -> None:
         f"misógino. Sin las palabras de estilo baja a {metricas['indice_sin_estilo_2015_2025']:.1%}.\n"))
 
 
+def valor_p(p: float) -> str:
+    """Escribe un p-valor con tres decimales, o "< 0.001"."""
+    return "< 0.001" if p < 0.001 else f"{p:.3f}"
+
+
+def reporte_correlacion() -> None:
+    """Escribe las tablas de la correlación con la violencia registrada (P2) y de tipos (P4)."""
+    columnas = ["Spearman", "p-valor", "Pearson", "p-valor", "n"]
+
+    def numeros(f: dict) -> list[str]:
+        return [f"{f['spearman']:.2f}", valor_p(f["p_spearman"]), f"{f['pearson']:.2f}", valor_p(f["p_pearson"]),
+                str(f["n"])]
+
+    entre = pl.read_csv(RUTA_RESULTADOS_E3 / "correlacion_entre_entidades.csv").filter(pl.col("indice") == "indice")
+    guardar("correlacion_entre", tabla_markdown(
+        ["Fuente", "Medida", "Muestra", *columnas],
+        [[f["fuente"], f["medida"], f["muestra"], *numeros(f)] for f in entre.to_dicts()]))
+    dentro = pl.read_csv(RUTA_RESULTADOS_E3 / "correlacion_dentro_entidades.csv").filter(pl.col("indice") == "indice")
+    guardar("correlacion_dentro", tabla_markdown(
+        ["Delito (SESNSP)", *columnas], [[f["medida"], *numeros(f)] for f in dentro.to_dicts()]))
+    nacional = pl.read_csv(RUTA_RESULTADOS_E3 / "correlacion_nacional.csv").filter(pl.col("indice") == "indice")
+    guardar("correlacion_nacional", tabla_markdown(
+        ["Delito (SESNSP)", "Forma", *columnas],
+        [[f["medida"], f["forma"], *numeros(f)] for f in nacional.to_dicts()]))
+    tipos = pl.read_csv(RUTA_RESULTADOS_E3 / "correlacion_por_tipo.csv")
+    nombres = {"indice_S": "Sexualización", "indice_V": "Violencia", "indice_H": "Odio"}
+    guardar("correlacion_por_tipo", tabla_markdown(
+        ["Tipo en la música", "Fuente", "Medida", *columnas],
+        [[nombres[f["indice"]], f["fuente"], f["medida"], *numeros(f)] for f in tipos.to_dicts()]))
+    mezcla = pl.read_csv(RUTA_RESULTADOS_E3 / "tipos_fuentes.csv")
+    guardar("tipos_fuentes", tabla_markdown(
+        ["Fuente", "Categoría", "Tipo (LGAMVLV)", "Valor", "Qué mide"],
+        [[f["fuente"], f["categoria"], f["tipo_lgamvlv"], f"{f['valor']:.0%}", f["unidad"]] for f in mezcla.to_dicts()]))
+
+
 def ejecutar_reporte() -> None:
     """Escribe todos los fragmentos para los que ya hay resultados."""
     seccion("Tablas del reporte de E3")
@@ -214,6 +249,8 @@ def ejecutar_reporte() -> None:
         reporte_alternativa_tipo()
     if (RUTA_RESULTADOS_E3 / "metrics_chart.json").exists():
         reporte_chart()
+    if (RUTA_RESULTADOS_E3 / "metrics_correlacion.json").exists():
+        reporte_correlacion()
 
 
 if __name__ == "__main__":

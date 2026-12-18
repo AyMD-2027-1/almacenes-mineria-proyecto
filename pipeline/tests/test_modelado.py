@@ -15,7 +15,7 @@ import pytest
 
 from config.parametros import REGLAS
 from config.rutas import RUTA_ESTRELLA
-from src.modeling import alternativa_texto, chart, clasificacion, corpus, particion, reglas, tipo
+from src.modeling import alternativa_texto, chart, clasificacion, corpus, correlacion, particion, reglas, tipo
 
 GRANO_DW = {
     "dim_cancion": ["spotify_id"],
@@ -220,3 +220,17 @@ def test_indice_del_chart_ponderado_por_streams():
     assert fila["indice_S"] + fila["indice_V"] + fila["indice_H"] == pytest.approx(fila["indice"])
     assert fila["indice_sin_estilo"] == pytest.approx(0.375)
     assert fila["vistas_al_entrenar"] == pytest.approx(0.75)
+
+
+def test_doble_centrado_quita_entidad_y_anio():
+    """Tras quitar el promedio de entidad y de año, un panel aditivo queda en cero."""
+    panel = pl.DataFrame({"cve_ent": [1, 1, 2, 2], "anio": [2020, 2021, 2020, 2021],
+                          "x": [1.0, 3.0, 11.0, 13.0]})
+    centrado = correlacion.quitar_efectos(panel, ["x"])
+    assert np.allclose(centrado["x"].to_numpy(), 0)
+
+
+def test_correlacion_ignora_faltantes():
+    """La correlación descarta los pares con algún faltante y reporta cuántos usó."""
+    r = correlacion.correlacionar(np.array([1.0, 2.0, 3.0, np.nan]), np.array([2.0, 4.0, 6.0, 1.0]))
+    assert r["n"] == 3 and r["spearman"] == pytest.approx(1.0) and r["pearson"] == pytest.approx(1.0)
