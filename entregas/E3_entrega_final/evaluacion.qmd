@@ -35,7 +35,7 @@ por entidad con Google Trends.
 | Desagregado por periodo | Mensual y anual, 2015–2025 | Serie anual y mensual, total y por tipo; sube de 31 % en 2015 a 58 % en 2020 y baja a 41 % en 2024 | Sí | En 2015 y 2016 el inglés era más de la mitad de los streams y queda fuera; esos años describen solo el chart en español |
 | Correlación con la violencia de género (SESNSP) | Coeficiente, p-valor y tamaño de muestra | Spearman y Pearson con p-valor y n, entre entidades (n = 32), dentro de cada entidad (n = 338) y en la serie nacional (n = 120); también con la ENDIREH y con el homicidio como control ([modelado](modelado.qmd#relación-con-la-violencia-registrada)) | Sí | No hay relación fuerte; la única señal es débil y está en los delitos sexuales |
 | Monitoreo continuo | Que se pueda volver a correr con datos nuevos | Pipeline por etapas, parámetros en `config.yaml`, pruebas y registro de cada corrida | Sí | Para un chart nuevo basta con descargar sus letras y correr la clasificación |
-| Éxito técnico: precisión y recall por periodo, contra una muestra etiquetada a mano | Reportarlos sin umbral mínimo | Sin resultado todavía | Pendiente | Muestra de unas 100 canciones del chart, etiquetadas por el equipo con la guía de MiSonGyny |
+| Éxito técnico: precisión y recall por periodo, contra una muestra etiquetada a mano | Reportarlos sin umbral mínimo | Sin resultado todavía | Pendiente | Muestra de 108 canciones del chart, etiquetadas por el equipo con la [guía de etiquetado](guia_etiquetado.qmd) |
 | Clasificador mejor que la línea base | Superarla con margen | PR-AUC de 0.77 contra 0.31 y F1 macro de 0.78 contra 0.50 | Sí | Tres familias comparadas: regresión logística, CART y bosque aleatorio |
 
 ## Limitaciones
@@ -100,7 +100,7 @@ el panel con la violencia registrada, y evitar titulares sobre "las entidades qu
 
 ## Siguientes pasos
 
-- Etiquetar a mano unas 100 canciones del chart, estratificadas por año y género, para medir precisión y recall por
+- Etiquetar a mano 108 canciones del chart, estratificadas por periodo y género ([guía](guia_etiquetado.qmd)), para medir precisión y recall por
   periodo y recalibrar si hace falta. En esa muestra se agregará la violencia económica y patrimonial, el único tipo
   de la ENDIREH que hoy no podemos estimar en la música.
 - Mejorar violencia y odio, que hoy se confunden con sexualización, con más canciones etiquetadas de esos tipos o con

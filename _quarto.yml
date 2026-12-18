@@ -97,6 +97,8 @@ website:
             text: "Modelado"
           - href: entregas/E3_entrega_final/evaluacion.qmd
             text: "Evaluación"
+          - href: entregas/E3_entrega_final/guia_etiquetado.qmd
+            text: "Guía de etiquetado"
           - href: entregas/E3_entrega_final/investigacion.qmd
             text: "Investigación reciente"
           - href: entregas/E3_entrega_final/stakeholder.qmd

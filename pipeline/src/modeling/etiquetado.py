@@ -1,0 +1,361 @@
+"""
+Muestra del chart etiquetada a mano: el criterio de éxito técnico de E0
+(precisión y recall por periodo) y la violencia económica y patrimonial, que
+MiSonGyny no etiqueta.
+
+Hay dos pasos, con el etiquetado humano en medio:
+
+1. `--crear-muestra` elige canciones del chart por periodo y grupo de género y
+   escribe, para cada persona que etiqueta, una página HTML local con las letras
+   y los botones para marcar. La página guarda lo marcado en el navegador y lo
+   descarga como CSV. No muestra la probabilidad del modelo, para que la
+   etiqueta no se contagie de ella.
+2. `--evaluar` lee los CSV, mide el acuerdo entre las dos personas en las
+   canciones compartidas y calcula precisión, recall e índice por periodo.
+
+La muestra, las páginas y las etiquetas tienen letras o se derivan de ellas, así
+que se quedan en `data/descargas/etiquetado/`, fuera de Git. Al repositorio solo
+suben las métricas.
+
+Este script se ejecuta desde pipeline/ con:
+    python -m src.modeling.etiquetado --crear-muestra
+    python -m src.modeling.etiquetado --evaluar
+"""
+
+import argparse
+import html
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import polars as pl
+from sklearn.metrics import cohen_kappa_score
+
+sys.path.append(str(Path(__file__).resolve().parents[2]))
+
+from config.parametros import ETIQUETADO, SEMILLA  # noqa: E402
+from config.rutas import (  # noqa: E402
+    RUTA_DESCARGAS,
+    RUTA_LIMPIO_CANCIONES,
+    RUTA_LIMPIO_CONSUMO,
+    RUTA_MODELADO,
+    RUTA_RESULTADOS_E3,
+    ruta_letras,
+)
+from src.registro import registrar_etapa, seccion  # noqa: E402
+
+RUTA_ETIQUETADO = RUTA_DESCARGAS / "etiquetado"
+COMPARTIDA = "las dos"
+SI, NO, DUDA = "sí", "no", "no se puede decidir"
+
+
+def periodo(anio: pl.Expr) -> pl.Expr:
+    """Asigna el periodo de la muestra según los cortes de config.yaml."""
+    primero, segundo = ETIQUETADO["cortes_periodo"]
+    return (pl.when(anio <= primero).then(pl.lit(f"2015–{primero}"))
+            .when(anio <= segundo).then(pl.lit(f"{primero + 1}–{segundo}"))
+            .otherwise(pl.lit(f"{segundo + 1}–2025")))
+
+
+def candidatas() -> pl.DataFrame:
+    """Lista las canciones que pueden entrar a la muestra.
+
+    Quedan las que el modelo clasificó (en español y con letra), que no tienen
+    etiqueta de MiSonGyny y cuya letra no estaba en el entrenamiento. Cada una
+    se asigna al año en que tuvo más streams.
+
+    Returns:
+        pl.DataFrame: `track_id`, `titulo`, `artista`, `anio`, `periodo` y `grupo`.
+    """
+    probabilidades = pl.read_parquet(RUTA_MODELADO / "chart_probabilidades.parquet").filter(
+        pl.col("p_misogina").is_not_null() & ~pl.col("vista_al_entrenar") & ~pl.col("en_corpus_misongyny"))
+    pico = (pl.read_parquet(RUTA_LIMPIO_CONSUMO).with_columns(pl.col("fecha").dt.year().alias("anio"))
+            .group_by("track_id", "anio").agg(pl.col("streams").sum())
+            .sort("streams", "track_id", descending=[True, False]).unique("track_id", keep="first"))
+    canciones = pl.read_parquet(RUTA_LIMPIO_CANCIONES).select("track_id", "titulo", "artista")
+    return (probabilidades.select("track_id", "macrogenero").join(pico.select("track_id", "anio"), on="track_id")
+            .join(canciones, on="track_id")
+            .with_columns(periodo(pl.col("anio")).alias("periodo"),
+                          pl.when(pl.col("macrogenero").is_in(ETIQUETADO["generos_propios"]))
+                          .then(pl.col("macrogenero")).otherwise(pl.lit("otros")).alias("grupo"))
+            .sort("track_id"))
+
+
+def elegir(canciones: pl.DataFrame) -> pl.DataFrame:
+    """Elige el mismo número de canciones en cada periodo y grupo, y reparte el trabajo.
+
+    Cada estrato aporta sus primeras canciones a las compartidas, que etiquetan
+    las dos personas para medir el acuerdo. El resto se reparte en partes
+    iguales. El orden de cada página es aleatorio, para no etiquetar por bloques
+    de género o año.
+
+    Args:
+        canciones (pl.DataFrame): resultado de `candidatas`.
+
+    Returns:
+        pl.DataFrame: las canciones elegidas con `asignada_a` y `orden`.
+    """
+    generador = np.random.default_rng(SEMILLA)
+    por_estrato = ETIQUETADO["canciones_por_estrato"]
+    estratos = canciones.partition_by("periodo", "grupo", maintain_order=True)
+    compartidas_por_estrato = -(-ETIQUETADO["compartidas"] // len(estratos))
+    personas = ETIQUETADO["personas"]
+    elegidas = []
+    for i, estrato in enumerate(sorted(estratos, key=lambda e: (e["periodo"][0], e["grupo"][0]))):
+        indices = generador.choice(estrato.height, size=min(por_estrato, estrato.height), replace=False)
+        muestra = estrato[indices.tolist()]
+        asignadas = [COMPARTIDA] * compartidas_por_estrato
+        asignadas += [personas[(i + j) % len(personas)] for j in range(muestra.height - compartidas_por_estrato)]
+        elegidas.append(muestra.with_columns(pl.Series("asignada_a", asignadas[:muestra.height])))
+    muestra = pl.concat(elegidas)
+    return muestra.with_columns(pl.Series("orden", generador.permutation(muestra.height) + 1)).sort("orden")
+
+
+def pagina(persona: str, canciones: pl.DataFrame) -> str:
+    """Escribe la página HTML de etiquetado de una persona.
+
+    Args:
+        persona (str): nombre de quien etiqueta.
+        canciones (pl.DataFrame): sus canciones con `track_id`, `titulo`, `artista` y `letra`.
+
+    Returns:
+        str: la página completa.
+    """
+    datos = json.dumps([{"id": f["track_id"], "titulo": f["titulo"], "artista": f["artista"], "letra": f["letra"]}
+                        for f in canciones.to_dicts()], ensure_ascii=False)
+    clave = f"etiquetado-{persona}"
+    archivo = f"etiquetas_{persona.lower().replace(' ', '_')}.csv"
+    return f"""<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Etiquetado: {html.escape(persona)}</title>
+<style>
+body {{ font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #222; }}
+.letra {{ white-space: pre-wrap; background: #f6f5f2; padding: 1rem; border-radius: 6px; max-height: 55vh;
+  overflow-y: auto; line-height: 1.45; }}
+fieldset {{ border: 1px solid #ccc; border-radius: 6px; margin: .8rem 0; }}
+label {{ display: inline-block; margin: .2rem .9rem .2rem 0; }}
+.barra {{ display: flex; gap: .5rem; align-items: center; margin: 1rem 0; }}
+button {{ padding: .45rem .9rem; }}
+small {{ color: #666; }}
+</style></head><body>
+<h1>Etiquetado de {html.escape(persona)}</h1>
+<p><small>Lo marcado se guarda solo en este navegador. Al terminar, o antes de cerrar, usa "Descargar CSV" y mueve el
+archivo a <code>pipeline/data/descargas/etiquetado/</code>. Consulta la guía antes de empezar.</small></p>
+<div class="barra"><button id="ant">← Anterior</button><span id="pos"></span><button id="sig">Siguiente →</button>
+<button id="pend">Ir a la primera sin marcar</button><button id="csv">Descargar CSV</button></div>
+<h2 id="titulo"></h2>
+<div class="letra" id="letra"></div>
+<form id="f">
+<fieldset><legend>¿La letra es misógina?</legend>
+<label><input type="radio" name="misogina" value="{SI}"> Sí</label>
+<label><input type="radio" name="misogina" value="{NO}"> No</label>
+<label><input type="radio" name="misogina" value="{DUDA}"> No se puede decidir</label></fieldset>
+<fieldset><legend>Si es misógina, tipo principal (uno)</legend>
+<label><input type="radio" name="tipo" value="S"> Sexualización</label>
+<label><input type="radio" name="tipo" value="V"> Violencia</label>
+<label><input type="radio" name="tipo" value="H"> Odio</label></fieldset>
+<fieldset><legend>Tipos presentes (todos los que haya)</legend>
+<label><input type="checkbox" name="presentes" value="S"> Sexualización</label>
+<label><input type="checkbox" name="presentes" value="V"> Violencia</label>
+<label><input type="checkbox" name="presentes" value="H"> Odio</label>
+<label><input type="checkbox" name="presentes" value="E"> Económica o patrimonial</label></fieldset>
+<fieldset><legend>Comentario (opcional)</legend><textarea name="comentario" rows="2" style="width:100%"></textarea>
+</fieldset></form>
+<script>
+const canciones = {datos};
+const clave = {json.dumps(clave)};
+const marcas = JSON.parse(localStorage.getItem(clave) || "{{}}");
+let i = 0;
+const f = document.getElementById("f");
+function guardar() {{
+  const d = new FormData(f);
+  marcas[canciones[i].id] = {{misogina: d.get("misogina") || "", tipo: d.get("tipo") || "",
+    presentes: d.getAll("presentes").join("|"), comentario: d.get("comentario") || ""}};
+  localStorage.setItem(clave, JSON.stringify(marcas));
+  mostrarPosicion();
+}}
+function mostrarPosicion() {{
+  const hechas = canciones.filter(c => (marcas[c.id] || {{}}).misogina).length;
+  document.getElementById("pos").textContent = `${{i + 1}} de ${{canciones.length}} · marcadas: ${{hechas}}`;
+}}
+function mostrar() {{
+  const c = canciones[i], m = marcas[c.id] || {{}};
+  document.getElementById("titulo").textContent = `${{c.titulo}} · ${{c.artista}}`;
+  document.getElementById("letra").textContent = c.letra;
+  document.getElementById("letra").scrollTop = 0;
+  f.reset();
+  for (const el of f.elements) {{
+    if (el.name === "misogina" || el.name === "tipo") el.checked = el.value === m[el.name];
+    if (el.name === "presentes") el.checked = (m.presentes || "").split("|").includes(el.value);
+    if (el.name === "comentario") el.value = m.comentario || "";
+  }}
+  mostrarPosicion();
+}}
+f.addEventListener("change", guardar);
+f.addEventListener("input", guardar);
+document.getElementById("ant").onclick = () => {{ if (i > 0) {{ i--; mostrar(); }} }};
+document.getElementById("sig").onclick = () => {{ if (i < canciones.length - 1) {{ i++; mostrar(); }} }};
+document.getElementById("pend").onclick = () => {{
+  const j = canciones.findIndex(c => !(marcas[c.id] || {{}}).misogina); if (j >= 0) {{ i = j; mostrar(); }} }};
+document.getElementById("csv").onclick = () => {{
+  const q = v => '"' + String(v).replaceAll('"', '""') + '"';
+  const filas = [["track_id", "persona", "misogina", "tipo", "presentes", "comentario"].join(",")];
+  for (const c of canciones) {{ const m = marcas[c.id] || {{}};
+    filas.push([c.id, {json.dumps(persona)}, m.misogina || "", m.tipo || "", m.presentes || "", m.comentario || ""]
+      .map(q).join(",")); }}
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\\ufeff" + filas.join("\\n")], {{type: "text/csv"}}));
+  a.download = {json.dumps(archivo)}; a.click();
+}};
+mostrar();
+</script></body></html>
+"""
+
+
+def crear_muestra() -> pl.DataFrame:
+    """Elige la muestra y escribe una página de etiquetado por persona.
+
+    Returns:
+        pl.DataFrame: la muestra, sin letras.
+    """
+    seccion("Muestra del chart para etiquetar a mano")
+    RUTA_ETIQUETADO.mkdir(parents=True, exist_ok=True)
+    destino = RUTA_ETIQUETADO / "muestra.csv"
+    if destino.exists():
+        raise RuntimeError(f"{destino} ya existe. La muestra se elige una sola vez; bórrala solo si nadie ha empezado.")
+    muestra = elegir(candidatas())
+    muestra.write_csv(destino)
+    letras = pl.read_parquet(ruta_letras("chart")).select(pl.col("id_cancion").alias("track_id"), "letra")
+    for persona in ETIQUETADO["personas"]:
+        suyas = muestra.filter(pl.col("asignada_a").is_in([persona, COMPARTIDA])).join(letras, on="track_id")
+        ruta = RUTA_ETIQUETADO / f"etiquetar_{persona.lower().replace(' ', '_')}.html"
+        ruta.write_text(pagina(persona, suyas), encoding="utf-8")
+        print(f"{ruta.name}: {suyas.height} canciones")
+    with pl.Config(tbl_rows=20):
+        print(muestra.group_by("periodo", "grupo").len().sort("periodo", "grupo"))
+    registrar_etapa("etiquetado", "muestra", None, muestra.height, "canciones del chart elegidas para etiquetar a mano")
+    return muestra
+
+
+def wilson(aciertos: int, total: int) -> tuple[float, float]:
+    """Intervalo de Wilson al 95 % para una proporción.
+
+    Args:
+        aciertos (int): casos favorables.
+        total (int): casos totales.
+
+    Returns:
+        tuple[float, float]: límites inferior y superior, o (nan, nan) sin casos.
+    """
+    if total == 0:
+        return float("nan"), float("nan")
+    z, p = 1.96, aciertos / total
+    centro = (p + z**2 / (2 * total)) / (1 + z**2 / total)
+    margen = z * np.sqrt(p * (1 - p) / total + z**2 / (4 * total**2)) / (1 + z**2 / total)
+    return float(centro - margen), float(centro + margen)
+
+
+def etiquetas_finales(etiquetas: pl.DataFrame, muestra: pl.DataFrame) -> tuple[pl.DataFrame, dict]:
+    """Une las etiquetas de las dos personas y mide su acuerdo.
+
+    En las compartidas vale la etiqueta en la que coinciden. Los desacuerdos se
+    escriben en `desacuerdos.csv` para resolverlos juntas en la columna
+    `misogina_final`; mientras no se resuelvan, quedan fuera.
+
+    Args:
+        etiquetas (pl.DataFrame): todas las filas de los CSV descargados.
+        muestra (pl.DataFrame): la muestra.
+
+    Returns:
+        tuple[pl.DataFrame, dict]: una etiqueta por canción y el acuerdo.
+    """
+    marcadas = etiquetas.filter(pl.col("misogina").is_in([SI, NO, DUDA]))
+    compartidas = muestra.filter(pl.col("asignada_a") == COMPARTIDA).select("track_id")
+    pares = (marcadas.join(compartidas, on="track_id").pivot("persona", index="track_id", values="misogina")
+             .drop_nulls())
+    personas = ETIQUETADO["personas"]
+    acuerdo = {"compartidas_marcadas": pares.height}
+    if pares.height and all(p in pares.columns for p in personas):
+        a, b = pares[personas[0]].to_list(), pares[personas[1]].to_list()
+        acuerdo |= {"acuerdo_simple": float(np.mean([x == y for x, y in zip(a, b)])),
+                    "kappa_cohen": float(cohen_kappa_score(a, b))}
+        desacuerdos = pares.filter(pl.col(personas[0]) != pl.col(personas[1]))
+        resueltas = RUTA_ETIQUETADO / "desacuerdos.csv"
+        if resueltas.exists():
+            desacuerdos = desacuerdos.join(pl.read_csv(resueltas).select("track_id", "misogina_final"),
+                                           on="track_id", how="left")
+        else:
+            desacuerdos.with_columns(pl.lit("").alias("misogina_final")).write_csv(resueltas)
+        acuerdo["desacuerdos"] = desacuerdos.height
+    unica = marcadas.join(compartidas, on="track_id", how="anti").select("track_id", "misogina", "tipo", "presentes")
+    coinciden = (marcadas.join(compartidas, on="track_id").group_by("track_id")
+                 .agg(pl.col("misogina").n_unique().alias("distintas"), pl.col("misogina").first(),
+                      pl.col("tipo").first(), pl.col("presentes").first(), pl.len().alias("personas")))
+    acordadas = coinciden.filter((pl.col("distintas") == 1) & (pl.col("personas") == len(personas))).drop(
+        "distintas", "personas")
+    finales = [unica, acordadas]
+    resueltas = RUTA_ETIQUETADO / "desacuerdos.csv"
+    if resueltas.exists():
+        hechas = pl.read_csv(resueltas).filter(pl.col("misogina_final").is_in([SI, NO, DUDA]))
+        finales.append(hechas.select("track_id", pl.col("misogina_final").alias("misogina"),
+                                     pl.lit(None, pl.String).alias("tipo"), pl.lit(None, pl.String).alias("presentes")))
+    return pl.concat(finales, how="vertical_relaxed"), acuerdo
+
+
+def evaluar() -> dict:
+    """Calcula el acuerdo, la precisión, el recall y el índice por periodo contra las etiquetas.
+
+    Returns:
+        dict: las métricas guardadas en `metrics_etiquetado.json`.
+    """
+    seccion("Evaluación contra la muestra etiquetada a mano")
+    muestra = pl.read_csv(RUTA_ETIQUETADO / "muestra.csv")
+    archivos = sorted(RUTA_ETIQUETADO.glob("etiquetas_*.csv"))
+    if not archivos:
+        raise FileNotFoundError(f"No hay etiquetas en {RUTA_ETIQUETADO}. Descarga el CSV desde cada página.")
+    etiquetas = pl.concat([pl.read_csv(a, infer_schema=False) for a in archivos])
+    finales, acuerdo = etiquetas_finales(etiquetas, muestra)
+    umbral = json.loads((RUTA_RESULTADOS_E3 / "metrics_validacion.json").read_text(encoding="utf-8"))["umbral"]
+    datos = (finales.filter(pl.col("misogina").is_in([SI, NO]))
+             .join(muestra.select("track_id", "periodo", "grupo"), on="track_id")
+             .join(pl.read_parquet(RUTA_MODELADO / "chart_probabilidades.parquet").select("track_id", "p_misogina"),
+                   on="track_id")
+             .with_columns((pl.col("misogina") == SI).alias("real"), (pl.col("p_misogina") >= umbral).alias("marcada")))
+    filas = []
+    for nombre, parte in [("total", datos)] + [(p, datos.filter(pl.col("periodo") == p))
+                                                for p in sorted(datos["periodo"].unique())]:
+        vp = int((parte["real"] & parte["marcada"]).sum())
+        marcadas, reales = int(parte["marcada"].sum()), int(parte["real"].sum())
+        filas.append({"periodo": nombre, "canciones": parte.height, "misoginas": reales,
+                      "precision": vp / marcadas if marcadas else None, "precision_ic": wilson(vp, marcadas),
+                      "recall": vp / reales if reales else None, "recall_ic": wilson(vp, reales),
+                      "indice_real": reales / parte.height if parte.height else None,
+                      "indice_modelo": float(parte["p_misogina"].mean()) if parte.height else None})
+    tabla = pl.DataFrame(filas).with_columns(
+        pl.col("precision_ic").list.get(0).alias("precision_ic_inf"), pl.col("precision_ic").list.get(1)
+        .alias("precision_ic_sup"), pl.col("recall_ic").list.get(0).alias("recall_ic_inf"),
+        pl.col("recall_ic").list.get(1).alias("recall_ic_sup")).drop("precision_ic", "recall_ic")
+    tabla.write_csv(RUTA_RESULTADOS_E3 / "etiquetado_por_periodo.csv")
+    presentes = finales.filter(pl.col("misogina") == SI)["presentes"].fill_null("")
+    resumen = {"umbral": umbral, "canciones_muestra": muestra.height, "etiquetadas": finales.height,
+               "no_se_puede_decidir": int((finales["misogina"] == DUDA).sum()), **acuerdo,
+               "con_violencia_economica_o_patrimonial": int(presentes.str.contains("E").sum()),
+               "misoginas": int((finales["misogina"] == SI).sum())}
+    (RUTA_RESULTADOS_E3 / "metrics_etiquetado.json").write_text(json.dumps(resumen, ensure_ascii=False, indent=2),
+                                                                encoding="utf-8")
+    with pl.Config(tbl_cols=12, tbl_width_chars=200, float_precision=2):
+        print(tabla)
+    print(resumen)
+    registrar_etapa("etiquetado", "evaluacion", muestra.height, finales.height, "canciones del chart etiquetadas")
+    return resumen
+
+
+if __name__ == "__main__":
+    argumentos = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    accion = argumentos.add_mutually_exclusive_group(required=True)
+    accion.add_argument("--crear-muestra", action="store_true", help="elige la muestra y escribe las páginas")
+    accion.add_argument("--evaluar", action="store_true", help="mide el modelo contra las etiquetas")
+    if argumentos.parse_args().crear_muestra:
+        crear_muestra()
+    else:
+        evaluar()

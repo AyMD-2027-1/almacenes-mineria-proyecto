@@ -15,7 +15,7 @@ import pytest
 
 from config.parametros import REGLAS
 from config.rutas import RUTA_ESTRELLA
-from src.modeling import alternativa_texto, chart, clasificacion, corpus, correlacion, particion, reglas, tipo
+from src.modeling import alternativa_texto, chart, clasificacion, corpus, correlacion, etiquetado, particion, reglas, tipo
 
 GRANO_DW = {
     "dim_cancion": ["spotify_id"],
@@ -234,3 +234,25 @@ def test_correlacion_ignora_faltantes():
     """La correlación descarta los pares con algún faltante y reporta cuántos usó."""
     r = correlacion.correlacionar(np.array([1.0, 2.0, 3.0, np.nan]), np.array([2.0, 4.0, 6.0, 1.0]))
     assert r["n"] == 3 and r["spearman"] == pytest.approx(1.0) and r["pearson"] == pytest.approx(1.0)
+
+
+def test_intervalo_de_wilson():
+    """El intervalo de Wilson contiene la proporción y queda dentro de [0, 1]."""
+    inferior, superior = etiquetado.wilson(8, 10)
+    assert 0 <= inferior < 0.8 < superior <= 1
+    assert all(np.isnan(etiquetado.wilson(0, 0)))
+
+
+def test_muestra_estratificada_y_compartida():
+    """Cada estrato aporta las mismas canciones y las compartidas salen de todos."""
+    canciones = pl.DataFrame({
+        "track_id": [f"t{i}" for i in range(80)], "titulo": ["x"] * 80, "artista": ["y"] * 80,
+        "anio": [2016] * 40 + [2024] * 40, "periodo": ["a"] * 40 + ["b"] * 40,
+        "grupo": (["g1"] * 20 + ["g2"] * 20) * 2, "macrogenero": ["m"] * 80,
+    })
+    muestra = etiquetado.elegir(canciones)
+    por_estrato = etiquetado.ETIQUETADO["canciones_por_estrato"]
+    assert muestra.group_by("periodo", "grupo").len()["len"].to_list() == [por_estrato] * 4
+    compartidas = muestra.filter(pl.col("asignada_a") == etiquetado.COMPARTIDA)
+    assert compartidas.group_by("periodo", "grupo").len().height == 4
+    assert muestra["track_id"].n_unique() == muestra.height

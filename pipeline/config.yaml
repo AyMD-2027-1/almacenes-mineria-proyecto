@@ -347,6 +347,18 @@ correlacion:
   # y Yucatán. Las correlaciones entre entidades se repiten sin ellas.
   entidades_registro_dudoso: [7, 16, 29, 31]
 
+etiquetado:
+  # Muestra del chart para etiquetar a mano (criterio de éxito técnico de E0).
+  personas: [Julieta, José Antonio]
+  # Periodos: 2015–2018, 2019–2022 y 2023–2025 (años de corte incluidos en el primero).
+  cortes_periodo: [2018, 2022]
+  # Géneros con estrato propio; el resto se junta en "otros".
+  generos_propios: [urbano latino, regional mexicano, sin etiqueta]
+  # 3 periodos × 4 grupos × 9 = 108 canciones. Las compartidas, que etiquetan las
+  # dos personas para medir el acuerdo, se toman parejas de cada estrato.
+  canciones_por_estrato: 9
+  compartidas: 24
+
 alternativa_texto:
   # Modelos preentrenados que convierten cada letra en un vector (embeddings).
   # Solo los usa src/modeling/alternativa_texto.py, que no corre por omisión.
