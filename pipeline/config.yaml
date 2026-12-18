@@ -358,6 +358,23 @@ etiquetado:
   # dos personas para medir el acuerdo, se toman parejas de cada estrato.
   canciones_por_estrato: 9
   compartidas: 24
+  # Grupo aparte con violencia económica o patrimonial, elegido a propósito. No
+  # entra en precisión ni recall; sirve de ejemplo y para ver qué hace el modelo.
+  ejemplos_economica:
+    # Canciones que un estudio clasifica con violencia económica: Araiza Díaz y
+    # González Escalona (2016), Ánfora 23(41), https://doi.org/10.30854/anf.v23.n41.2016.144
+    con_fuente: [{titulo: "Y Ahora Resulta", artista: "Voz De Mando"}]
+    # Candidatas del chart por palabras sobre dinero, regalos o bienes. Hacen
+    # falta coincidencias de al menos dos frases para entrar.
+    patrones:
+      - "te (compré|regalé|pagué|cumplí)"
+      - "lo que (te )?(gasté|gastaste|invertí)"
+      - "inversión|cirugía|operaci[óo]n|tarjeta"
+      - "te (mantengo|mantenía|mantuve)|mantenida|interesada"
+      - "me debes|tu sueldo|tu cheque|sin un peso"
+      - "te (quito|quité|voy a quitar) (todo|la casa|el carro|lo que)|te dejo sin nada|lo que es mío"
+    coincidencias_minimas: 2
+    candidatas_maximas: 20
 
 alternativa_texto:
   # Modelos preentrenados que convierten cada letra en un vector (embeddings).

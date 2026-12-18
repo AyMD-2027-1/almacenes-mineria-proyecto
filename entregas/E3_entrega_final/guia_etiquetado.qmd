@@ -19,9 +19,22 @@ y se hace una sola vez.
 Las dos personas etiquetan por separado las mismas 24 canciones, 2 de cada combinación, para medir qué tanto
 coinciden. Las otras 84 se reparten, 42 para cada una, así que cada persona etiqueta 66.
 
+## Grupo aparte de violencia económica o patrimonial
+
+En las canciones al azar casi no aparecerá este tipo, así que armamos además un grupo elegido a propósito, con su propia
+página (`etiquetar_ejemplos.html`). Trae la única canción que encontramos clasificada con violencia económica en un
+estudio, "Y ahora resulta" de Voz de Mando [3], y 20 canciones del chart cuyas letras tienen más frases sobre dinero,
+regalos o bienes ("te compré", "me debes", "te mantengo"). Las frases solo sirven para encontrar candidatas, y muchas
+no tendrán violencia económica, así que cada una se etiqueta con las mismas reglas.
+
+Este grupo se etiqueta en pareja, discutiendo cada canción, porque sirve para ponerse de acuerdo antes de la muestra
+al azar. No entra en la precisión ni en el recall, porque no se eligió al azar. Lo que se reporta es cuántas tienen
+violencia económica o patrimonial y qué probabilidad y tipo les da el modelo, que nunca vio ese tipo. Se compara con
+`python -m src.modeling.etiquetado --evaluar-ejemplos`.
+
 ## Cómo etiquetar
 
-1. Lee esta guía completa antes de empezar.
+1. Lee esta guía completa y etiqueten juntos el grupo aparte de violencia económica o patrimonial.
 2. Abre tu página de etiquetado en el navegador. Está en `pipeline/data/descargas/etiquetado/` y funciona sin
    internet. Las letras se quedan en tu computadora, así que no subas la página ni el CSV a ningún servicio.
 3. Lee la letra completa y marca si es misógina. Si lo es, marca el tipo principal y todos los tipos presentes.
@@ -101,3 +114,5 @@ y no alcanzan para distinguir diferencias pequeñas.
    La sección 3.2 describe las categorías de la tarea 2.
 2. Ley General de Acceso de las Mujeres a una Vida Libre de Violencia, artículo 6. Cámara de Diputados.
    <https://www.diputados.gob.mx/LeyesBiblio/pdf/LGAMVLV.pdf>
+3. Araiza Díaz, A. y González Escalona, A. D. (2016). Género y violencia simbólica. Análisis crítico del discurso de
+   canciones de banda. *Ánfora*, 23(41), 133–155. <https://www.redalyc.org/journal/3578/357848839006/html/>

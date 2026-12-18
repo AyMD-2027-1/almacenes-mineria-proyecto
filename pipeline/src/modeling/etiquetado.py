@@ -300,6 +300,65 @@ def crear_muestra() -> pl.DataFrame:
     return muestra
 
 
+def crear_ejemplos() -> pl.DataFrame:
+    """Arma el grupo aparte de canciones candidatas a violencia económica o patrimonial.
+
+    Junta las canciones que un estudio clasifica así y las del chart con más
+    coincidencias de frases sobre dinero, regalos o bienes, fuera de la muestra
+    aleatoria. Escribe una página de etiquetado para revisarlas juntas.
+
+    Returns:
+        pl.DataFrame: las candidatas, sin letras.
+    """
+    seccion("Ejemplos de violencia económica o patrimonial")
+    config = ETIQUETADO["ejemplos_economica"]
+    muestra = pl.read_csv(RUTA_ETIQUETADO / "muestra.csv").select("track_id")
+    letras = pl.read_parquet(ruta_letras("chart")).select(pl.col("id_cancion").alias("track_id"), "letra")
+    chart = (pl.read_parquet(RUTA_LIMPIO_CANCIONES).select("track_id", "titulo", "artista")
+             .join(letras.filter(pl.col("letra").is_not_null()), on="track_id")
+             .join(muestra, on="track_id", how="anti")
+             .with_columns(pl.sum_horizontal(pl.col("letra").str.to_lowercase().str.count_matches(p)
+                                             for p in config["patrones"]).alias("coincidencias")))
+    fuente = pl.DataFrame(config["con_fuente"]).with_columns(pl.lit("estudio").alias("origen"))
+    con_fuente = chart.join(fuente, on=["titulo", "artista"]).unique("track_id")
+    por_palabras = (chart.join(con_fuente.select("track_id"), on="track_id", how="anti")
+                    .filter(pl.col("coincidencias") >= config["coincidencias_minimas"])
+                    .unique(["titulo", "artista"], keep="first")
+                    .sort("coincidencias", "track_id", descending=[True, False]).head(config["candidatas_maximas"])
+                    .with_columns(pl.lit("palabras").alias("origen")))
+    ejemplos = pl.concat([con_fuente, por_palabras], how="diagonal_relaxed").with_columns(
+        pl.int_range(1, pl.len() + 1).alias("orden"))
+    ejemplos.drop("letra").write_csv(RUTA_ETIQUETADO / "ejemplos_economica.csv")
+    ruta = RUTA_ETIQUETADO / "etiquetar_ejemplos.html"
+    ruta.write_text(pagina("ejemplos", ejemplos), encoding="utf-8")
+    print(f"{ruta.name}: {ejemplos.height} canciones ({con_fuente.height} con fuente)")
+    return ejemplos.drop("letra")
+
+
+def evaluar_ejemplos() -> pl.DataFrame:
+    """Compara las etiquetas de los ejemplos con lo que dice el modelo.
+
+    Returns:
+        pl.DataFrame: por canción etiquetada, la etiqueta y la probabilidad y el tipo más probable del modelo.
+    """
+    etiquetas = pl.read_csv(RUTA_ETIQUETADO / "etiquetas_ejemplos.csv", infer_schema=False)
+    modelo = pl.read_parquet(RUTA_MODELADO / "chart_probabilidades.parquet").with_columns(
+        pl.concat_list("p_S", "p_V", "p_H").list.arg_max().replace_strict({0: "S", 1: "V", 2: "H"}, default=None)
+        .alias("tipo_modelo"))
+    tabla = (pl.read_csv(RUTA_ETIQUETADO / "ejemplos_economica.csv").join(etiquetas, on="track_id")
+             .join(modelo.select("track_id", "p_misogina", "tipo_modelo"), on="track_id", how="left")
+             .with_columns(pl.col("presentes").fill_null("").str.contains("E").alias("economica")))
+    resumen = {"candidatas": tabla.height,
+               "con_economica_o_patrimonial": int(tabla["economica"].sum()),
+               "economica_principal": int((tabla["tipo"] == "E").sum()),
+               "probabilidad_media_con_economica": tabla.filter(pl.col("economica"))["p_misogina"].mean()}
+    (RUTA_RESULTADOS_E3 / "metrics_ejemplos_economica.json").write_text(
+        json.dumps(resumen, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(tabla.select("titulo", "artista", "origen", "misogina", "tipo", "presentes", "p_misogina", "tipo_modelo"))
+    print(resumen)
+    return tabla
+
+
 def wilson(aciertos: int, total: int) -> tuple[float, float]:
     """Intervalo de Wilson al 95 % para una proporción.
 
@@ -422,9 +481,16 @@ if __name__ == "__main__":
     accion.add_argument("--rehacer-paginas", action="store_true",
                         help="vuelve a escribir las páginas con la muestra que ya existe")
     accion.add_argument("--evaluar", action="store_true", help="mide el modelo contra las etiquetas")
+    accion.add_argument("--crear-ejemplos", action="store_true",
+                        help="arma el grupo aparte de violencia económica o patrimonial")
+    accion.add_argument("--evaluar-ejemplos", action="store_true", help="compara los ejemplos con el modelo")
     opciones = argumentos.parse_args()
     if opciones.crear_muestra:
         crear_muestra()
+    elif opciones.crear_ejemplos:
+        crear_ejemplos()
+    elif opciones.evaluar_ejemplos:
+        evaluar_ejemplos()
     elif opciones.rehacer_paginas:
         escribir_paginas(pl.read_csv(RUTA_ETIQUETADO / "muestra.csv"))
     else:
