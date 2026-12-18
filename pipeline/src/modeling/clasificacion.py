@@ -351,7 +351,7 @@ def figura_curvas(y: np.ndarray, mejores: dict[str, tuple[Pipeline, np.ndarray]]
                  label=f"{nombre} (PR-AUC {average_precision_score(y, probabilidad):.2f})")
     eje.axhline(y.mean(), color=REFERENCIA, linestyle=":", label=f"al azar ({y.mean():.2f})")
     eje.set(xlabel="Recall", ylabel="Precisión", ylim=(0, 1.02), xlim=(0, 1))
-    eje.legend(loc="upper right")
+    eje.legend(loc="lower left")
     guardar_figura(fig, carpeta, "curvas_pr_validacion")
 
 
