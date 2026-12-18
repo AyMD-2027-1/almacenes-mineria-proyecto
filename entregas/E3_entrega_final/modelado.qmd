@@ -295,6 +295,32 @@ La sexualización se reconoce por el cuerpo y los apelativos ("mami", "tu cuerpo
 urbano del modelo binario ("baby", "dale"). El odio aparece como reproche de desamor ("ingrata", "te fuiste"). La
 violencia es el tipo con menos señal: sus palabras son genéricas, lo que explica su recall bajo.
 
+### Lo que el modelo binario no ve
+
+Con los tipos se puede revisar algo que la tarea 1 no deja ver: qué misoginia detecta el modelo binario.
+
+::: {#tbl-tipo-deteccion}
+
+{{< include resultados/_tipo_deteccion.md >}}
+
+Canciones de entrenamiento, con probabilidades calibradas fuera de pliegue.
+:::
+
+El modelo binario reconoce sobre todo la sexualización, que se nombra con palabras explícitas. La violencia y el odio,
+que se expresan como reproche, celos o amenaza con palabras comunes, reciben probabilidades mucho más bajas: con el
+umbral elegido se marca solo una de cada seis canciones de odio. Esto explica por qué la lista no encuentra la
+misoginia del regional mexicano y el rock, donde estos tipos pesan más (@fig-indice-tipo). El índice compensa en el
+agregado, porque promedia probabilidades en lugar de contar canciones marcadas, pero canción por canción el modelo ve
+menos justo las formas más graves.
+
+{{< include resultados/_tipo_cuatro_clases.md >}}
+
+En esa tarea, con el mismo corpus y medida en la prueba oficial, DACKERS obtuvo 0.488 y el sexto lugar con un ensamble
+de transformers, y el equipo ganador, 0.59 con un modelo generativo ajustado ([fuentes](investigacion.qmd#el-modelo-frente-al-estado-del-arte)).
+La comparación es aproximada, porque ellos se midieron en la prueba y nosotros en validación, pero muestra que con
+dos modelos sencillos quedamos por debajo de ambos. Lo que nos baja es que, canción por canción, casi ninguna de
+violencia u odio pasa el primer paso.
+
 ### El índice por tipo
 
 Clasificar bien cada canción no es lo que pide E0: lo que importa es la proporción de cada tipo por género. La

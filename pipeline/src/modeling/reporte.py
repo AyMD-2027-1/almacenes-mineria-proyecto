@@ -147,6 +147,16 @@ def reporte_tipo() -> None:
             [[nombre.capitalize(), ", ".join(f'"{r}"' for r in parte.sort("orden")["rasgo"])]
              for (nombre,), parte in palabras.group_by("nombre", maintain_order=True)]))
     metricas = json.loads((RUTA_RESULTADOS_E3 / "metrics_tipo_validacion.json").read_text(encoding="utf-8"))
+    deteccion = pl.read_csv(RUTA_RESULTADOS_E3 / "tipo_deteccion.csv")
+    guardar("tipo_deteccion", tabla_markdown(
+        ["Tipo", "Canciones", f"Marcadas por el modelo binario (umbral {metricas['umbral_binario']:.2f})",
+         "Probabilidad media de ser misógina"],
+        [[f["nombre"].capitalize(), f"{f['canciones']:,}", f"{f['marcadas']:.0%}", f"{f['probabilidad_media']:.2f}"]
+         for f in deteccion.to_dicts()]))
+    guardar("tipo_cuatro_clases", (
+        f"Medido como la tarea 2 de MiSonGyny 2025, con cuatro clases (no misógina y los tres tipos), el sistema de dos "
+        f"pasos obtiene un F1 macro de {metricas['f1_macro_cuatro_clases']:.2f} ± "
+        f"{metricas['f1_macro_cuatro_clases_de']:.2f} en validación.\n"))
     guardar("tipo_error", (
         f"El modelo sí ayuda. Por género, su error medio es de {metricas['error_indice_por_genero'] * 100:.1f} puntos "
         f"(máximo {metricas['error_indice_por_genero_maximo'] * 100:.1f}), contra "

@@ -70,6 +70,11 @@ probabilidades calibradas.
 - **Riesgo de invisibilizar otro.** El regional mexicano no aparece en la lista con un solo umbral, aunque el 15 %
   de sus canciones es misógina. Concluir que "no tiene misoginia" sería falso. Dentro del género el modelo sí ordena
   bien (12 de sus 20 canciones con mayor probabilidad son misóginas), así que la revisión debe hacerse por género.
+- **Riesgo de ver menos la misoginia más grave.** El modelo binario marca el 59 % de las canciones de
+  sexualización, pero solo el 27 % de las de violencia y el 16 % de las de odio
+  ([modelado](modelado.qmd#lo-que-el-modelo-binario-no-ve)). Una lista que se lea como "las canciones misóginas"
+  subrepresentaría justo la violencia y el odio. El índice por tipo lo compensa en el agregado, pero hay que decirlo
+  junto a cualquier lista.
 - **Riesgo de señalar personas.** El modelo califica canciones, no artistas, y no recomendamos publicar rankings de
   artistas.
 - **Por qué no hay métricas por sexo ni por región.** El corpus no registra el sexo de quien canta ni de quien

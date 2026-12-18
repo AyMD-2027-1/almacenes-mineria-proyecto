@@ -30,7 +30,10 @@ MiSonGyny se usó como competencia en IberLEF 2025 y 2026, y ahí hay con qué c
 | Línea base oficial [7] | 2025 | 0.743 |
 | INFOTEC, México: BETO por fragmentos [7] | 2025 | 0.788 |
 | DACKERS, tercer lugar: ensamble de transformers [8] | 2025 | 0.828 |
-| Equipo ganador [9] | 2025 | 0.881 |
+| HULAT_UC3M, ganador: stacking de tres transformers con regresión logística [9] | 2025 | 0.881 |
+
+En la tarea 2 de 2025, que pide el tipo de misoginia con cuatro clases (no misógina, sexualización, violencia y odio),
+el ganador obtuvo 0.59 con un modelo generativo ajustado [9] y DACKERS, 0.488 y el sexto lugar [8].
 
 La edición de 2026 usa otro conjunto de datos, con 56 % de canciones misóginas, así que sus cifras no se comparan con
 las nuestras. Uno de sus equipos reporta que palabras como "baby" y "yeah" se asocian con las canciones misóginas [10],
@@ -64,7 +67,7 @@ con 2 a 1 es 0.68 y con 3 a 1, 0.72. La decisión se toma en el [checkpoint](sta
 6. Calderón-Suarez, R., Ortega-Mendoza, R. M., Márquez-Vera, M. A. y Castro-Espinoza, F. A. (2024). Identificación automática de contenido misógino en redes sociales: un enfoque basado en transferencia de conocimiento proveniente de canciones. *Computación y Sistemas*, 28(1). <https://scielo.org.mx/pdf/cys/v28n1/2007-9737-cys-28-01-283.pdf>
 7. Carmona, D., Graff, M., Paredes, M. y Tellez, E. S. (2025). INFOTEC-NLP at MiSonGyny 2025. <https://ceur-ws.org/Vol-4098/MiSonGyny2025_paper2.pdf>
 8. Díez-Fenoy, C., López-González, A. y Valle-Díaz, J. D. (2025). DACKERS at MiSonGyny 2025. <https://ceur-ws.org/Vol-4098/MiSonGyny2025_paper1.pdf>
-9. Urios Alacreu, E., Aloy Mayo, M. y Rosso, P. (2025). PRHLT-UPV at MiSonGyny 2025. <https://ceur-ws.org/Vol-4098/MiSonGyny2025_paper4.pdf>
+9. Toledo, J.-S. y Segura-Bedmar, I. (2025). HULAT_UC3M at MiSonGyny 2025: Detecting misogyny in song lyrics with transformer ensembles and instruction-tuned generative models. <https://ceur-ws.org/Vol-4098/MiSonGyny2025_paper6.pdf>
 10. Ahuir, V., Marín Muñoz, S. y Castro-Bleda, M. J. (2026). ELiRF-UPV at MiSonGyny-IberLEF 2026. <https://ceur-ws.org/Vol-4273/MiSonGyny2026_paper5.pdf>
 11. Sap et al. (2019). The risk of racial bias in hate speech detection. <https://par.nsf.gov/biblio/10107991-risk-racial-bias-hate-speech-detection>
 12. Billboard. Narcocorridos bans in Mexico: a timeline. <https://www.billboard.com/lists/narcocorridos-bans-mexico-timeline/>

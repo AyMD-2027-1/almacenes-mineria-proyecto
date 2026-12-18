@@ -280,6 +280,48 @@ def palabras_por_tipo(ajustado: Pipeline) -> pl.DataFrame:
     return pl.DataFrame(filas)
 
 
+def deteccion_por_tipo(misogina_estimada: np.ndarray, tipo: np.ndarray, umbral: float) -> pl.DataFrame:
+    """Mide qué tanto detecta el modelo binario cada tipo de misoginia.
+
+    Args:
+        misogina_estimada (np.ndarray): P(misógina) calibrada fuera de pliegue.
+        tipo (np.ndarray): etiqueta de tipo ("NR" si no es misógina).
+        umbral (float): umbral elegido del modelo binario.
+
+    Returns:
+        pl.DataFrame: por tipo, canciones, proporción marcada con el umbral y
+            probabilidad media de ser misógina.
+    """
+    filas = []
+    for t in [*TIPOS, "NR"]:
+        dentro = tipo == t
+        filas.append({"tipo": t, "nombre": NOMBRES.get(t, "no misógina"), "canciones": int(dentro.sum()),
+                      "marcadas": float((misogina_estimada[dentro] >= umbral).mean()),
+                      "probabilidad_media": float(misogina_estimada[dentro].mean())})
+    return pl.DataFrame(filas)
+
+
+def f1_cuatro_clases(misogina_estimada: np.ndarray, probabilidad: np.ndarray, tipo: np.ndarray, umbral: float,
+                     pliegues: list[tuple[np.ndarray, np.ndarray]]) -> list[float]:
+    """Mide el sistema de dos pasos como la tarea 2 de MiSonGyny 2025, con cuatro clases.
+
+    Una canción es "NR" si su probabilidad de ser misógina queda bajo el umbral;
+    si no, toma el tipo más probable.
+
+    Args:
+        misogina_estimada (np.ndarray): P(misógina) calibrada fuera de pliegue.
+        probabilidad (np.ndarray): probabilidad de tipo sin calibrar.
+        tipo (np.ndarray): etiqueta de tipo.
+        umbral (float): umbral elegido del modelo binario.
+        pliegues (list): resultado de `pliegues_validacion`.
+
+    Returns:
+        list[float]: F1 macro de cada pliegue.
+    """
+    prediccion = np.where(misogina_estimada >= umbral, np.array(TIPOS)[probabilidad.argmax(axis=1)], "NR")
+    return [float(f1_score(tipo[v], prediccion[v], labels=["NR", *TIPOS], average="macro")) for _, v in pliegues]
+
+
 def figura_confusion(tipo: np.ndarray, probabilidad: np.ndarray, misogina: np.ndarray, carpeta: Path) -> None:
     """Dibuja la matriz de confusión de los tipos, en proporción de cada fila.
 
@@ -372,6 +414,8 @@ def ejecutar_tipo(corpus: pl.DataFrame | None = None, salida: Path = RUTA_RESULT
     misogina_estimada = probabilidad_calibrada(modelo_binario, x_e, y_e, grupos_e, pliegues)
     indice = tabla_indice_tipo(misogina_estimada, calibrada, tipo_e, corpus["macrogenero"].to_numpy()[~prueba])
     clases = tabla_clases(tipo_e, probabilidad, y_e)
+    deteccion = deteccion_por_tipo(misogina_estimada, tipo_e, binario["umbral"])
+    cuatro = f1_cuatro_clases(misogina_estimada, probabilidad, tipo_e, binario["umbral"], pliegues)
 
     final = clone(modelo).fit(x_e[y_e == 1], tipo_e[y_e == 1])
     calibrador = LogisticRegression(max_iter=3000, random_state=SEMILLA).fit(
@@ -387,12 +431,16 @@ def ejecutar_tipo(corpus: pl.DataFrame | None = None, salida: Path = RUTA_RESULT
         "error_indice_por_genero_maximo": float(generos["error"].max()),
         "error_mezcla_fija_por_genero": float(generos["error_mezcla_fija"].mean()),
         "error_mezcla_fija_por_genero_maximo": float(generos["error_mezcla_fija"].max()),
+        "f1_macro_cuatro_clases": float(np.mean(cuatro)),
+        "f1_macro_cuatro_clases_de": float(np.std(cuatro, ddof=1)),
+        "umbral_binario": binario["umbral"],
     }
     for carpeta in (salida, modelos):
         carpeta.mkdir(parents=True, exist_ok=True)
     tabla.write_csv(salida / "tipo_modelos_validacion.csv")
     palabras_por_tipo(final).write_csv(salida / "tipo_palabras.csv")
     clases.write_csv(salida / "tipo_clases.csv")
+    deteccion.write_csv(salida / "tipo_deteccion.csv")
     indice.write_csv(salida / "indice_tipo_por_genero.csv")
     (salida / "metrics_tipo_validacion.json").write_text(json.dumps(metricas, ensure_ascii=False, indent=2),
                                                          encoding="utf-8")

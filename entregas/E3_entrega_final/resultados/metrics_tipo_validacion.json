@@ -11,5 +11,8 @@
   "error_indice_por_genero": 0.01760251346266822,
   "error_indice_por_genero_maximo": 0.05326733432939412,
   "error_mezcla_fija_por_genero": 0.03463874419578075,
-  "error_mezcla_fija_por_genero_maximo": 0.13360215469310366
+  "error_mezcla_fija_por_genero_maximo": 0.13360215469310366,
+  "f1_macro_cuatro_clases": 0.3967998620118846,
+  "f1_macro_cuatro_clases_de": 0.022925231723536606,
+  "umbral_binario": 0.68
 }
