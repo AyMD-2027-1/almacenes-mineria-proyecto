@@ -19,7 +19,7 @@ Regional mexicano en 2025
 
 41%
 
-11% en 2017
+12% en 2016
 :::
 
 ::: {.valuebox icon="geo-alt" color="light"}

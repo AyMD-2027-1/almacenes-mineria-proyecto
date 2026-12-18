@@ -261,7 +261,7 @@ def reporte_dashboard() -> None:
     urbano = generos.filter(pl.col("macrogenero") == "urbano latino").row(0, named=True)
     por_anio = pl.read_csv(RUTA_RESULTADOS_E3 / "chart_indice_genero_anio.csv").filter(
         (pl.col("macrogenero") == "regional mexicano") & (pl.col("canciones") >= CHART["canciones_minimas_anio"]))
-    regional_min = por_anio.sort("indice").row(0, named=True)
+    regional_min = por_anio.filter(pl.col("anio") == CHART["anio_base_regional"]).row(0, named=True)
     regional_fin = por_anio.sort("anio").row(-1, named=True)
     entre = pl.read_csv(RUTA_RESULTADOS_E3 / "correlacion_entre_entidades.csv").filter(
         (pl.col("indice") == "indice") & (pl.col("muestra") != "sin registro dudoso"))

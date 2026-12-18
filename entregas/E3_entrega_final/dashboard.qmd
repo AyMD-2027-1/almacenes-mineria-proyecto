@@ -7,7 +7,7 @@ format:
     css: dashboard.css
     nav-buttons:
       - icon: file-text
-        href: modelado.qmd
+        href: modelado.html
         aria-label: Reporte de modelado
 ---
 

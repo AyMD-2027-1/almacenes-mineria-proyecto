@@ -108,7 +108,7 @@ el panel con la violencia registrada, y evitar titulares sobre "las entidades qu
 - Repetir la correlación con los delitos sexuales cada vez que se agregue un año, para confirmar o descartar la única
   señal que encontramos.
 - Completar el género de los artistas nuevos, que en 2025 son casi la mitad de los streams sin macrogénero.
-- Con más tiempo y GPU, probar en el conjunto de prueba la combinación de TF-IDF y embeddings, que mejoró el PR-AUC de
+- Con más tiempo y GPU, volver a comparar con canciones nuevas del chart la combinación de TF-IDF y embeddings, que mejoró el PR-AUC de
   0.774 a 0.797 y el error del índice por tipo de 1.8 a 1.4 puntos en validación
   ([modelado](modelado.qmd#alternativa-de-minería-de-textos)), y las técnicas para reducir el sesgo por dialecto que
   ya probó la literatura, como entrenar con letras en las que se normaliza la ortografía o penalizar que el modelo
