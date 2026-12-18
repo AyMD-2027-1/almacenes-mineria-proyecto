@@ -117,7 +117,7 @@ las vuelve a llenar, y las vistas se crean con
 python run_pipeline.py --sample
 ```
 
-Tarda unos 15 segundos y deja todo en `data/data-processed/modelado_muestra/`, sin tocar los
+Tarda unos 20 segundos (40 contando el arranque de Python) y deja todo en `data/data-processed/modelado_muestra/`, sin tocar los
 resultados del reporte. Sirve para ver el efecto de cambiar un parámetro de `config.yaml`, como `soporte_minimo` o
 `costo_falso_positivo`. Sus cifras no son las del proyecto, porque entrena con menos canciones.
 
@@ -152,6 +152,19 @@ python -m src.modeling.reporte
 
 **Pruebas automáticas.** `python -m pytest -v`. También corren en cada pull request con GitHub Actions, junto con el
 modo de muestra.
+
+**Prueba desde un clon limpio (E3).** Se clonó la rama `e3-clasificador` de GitHub en una carpeta nueva y se siguió
+este README sin pasos adicionales. Se hizo con un asistente de IA, como se declara en el uso de IA de E3; falta que la
+repita una persona del equipo que no escribió el modelado.
+
+| Dato | Resultado |
+|---|---|
+| Fecha | 18 de diciembre de 2026 |
+| Commit probado | `747d22f` |
+| Máquina | MacBook con macOS y Python 3.12, sin credenciales de BigQuery |
+| Instalación | `python3.12 -m venv .venv` y `pip install -r requirements.txt`, sin errores |
+| Comandos | `python run_pipeline.py --sample` y `python -m pytest -q` |
+| Resultado | El modo de muestra termina en 21.6 s (38 s con el arranque). 27 pruebas pasan y 4 se omiten: son las de grano del DW completo, que necesitan la etapa `estrella`, y en el clon las cubre la prueba con un DW de ejemplo |
 
 ## Salidas
 
