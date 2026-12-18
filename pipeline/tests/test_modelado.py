@@ -8,6 +8,7 @@ Este script se ejecuta desde pipeline/ con:
 """
 
 import json
+from datetime import date
 
 import numpy as np
 import polars as pl
@@ -15,6 +16,7 @@ import pytest
 
 from config.parametros import REGLAS
 from config.rutas import RUTA_ESTRELLA
+from src.loading import estrella
 from src.modeling import alternativa_texto, chart, clasificacion, corpus, correlacion, etiquetado, particion, reglas, tipo
 
 GRANO_DW = {
@@ -188,8 +190,50 @@ def test_grano_unico_en_el_dw(tabla: str) -> None:
     """Ninguna tabla del esquema estrella repite su grano."""
     ruta = RUTA_ESTRELLA / f"{tabla}.parquet"
     if not ruta.exists():
-        pytest.skip("requiere la etapa estrella del pipeline")
+        pytest.skip("requiere la etapa estrella; en un clon limpio la cubre test_grano_unico_del_hecho_de_consumo")
     assert not pl.read_parquet(ruta, columns=GRANO_DW[tabla]).is_duplicated().any()
+
+
+def dw_de_ejemplo(pesos_repetidos: bool = False) -> dict[str, pl.DataFrame]:
+    """Arma con datos hechos a mano las entradas del hecho de consumo: 3 canciones, 2 meses y 32 entidades."""
+    entidades = pl.DataFrame({"entidad_key": range(1, 33), "cve_ent": range(1, 33)})
+    canciones = pl.DataFrame({"cancion_key": [1, 2, 3], "spotify_id": ["a", "b", "c"],
+                              "artista_principal": ["X", "X", "Y"], "es_misogina": [True, False, None],
+                              "categoria_misoginia": ["sexualización", None, None]})
+    tipos = pl.DataFrame({"tipo_violencia_key": [-1, 7], "origen": ["no aplica", "clasificador"],
+                          "categoria_origen": [None, "sexualización"]})
+    contexto = pl.DataFrame({"contexto_key": range(1, 33), "cve_ent": range(1, 33), "anio": [2020] * 32,
+                             "es_nacional": [False] * 32})
+    consumo = pl.DataFrame({"track_id": ["a", "a", "b", "c"], "fecha": [date(2020, 1, 1), date(2020, 2, 1)] * 2,
+                            "streams": [100.0, 50.0, 30.0, 20.0], "semanas_en_chart": [4, 3, 2, 1],
+                            "mejor_posicion": [1, 5, 9, 200]})
+    pesos = pl.DataFrame({"artista": ["X"] * 32 + ["Y"] * 32, "anio": [2020] * 64, "cve_ent": list(range(1, 33)) * 2,
+                          "origen_peso": ["trends_artista"] * 64, "interes_busqueda": [50] * 64,
+                          "peso": [1 / 32] * 64})
+    if pesos_repetidos:
+        pesos = pl.concat([pesos, pesos.head(1)])
+    return {"entidades": entidades, "canciones": canciones, "tipos": tipos, "contexto": contexto,
+            "slv_charts_mes": consumo, "slv_pesos_trends": pesos}
+
+
+def test_grano_unico_del_hecho_de_consumo(monkeypatch: pytest.MonkeyPatch) -> None:
+    """El reparto entre entidades deja una fila por canción, entidad y mes y conserva los streams."""
+    datos = dw_de_ejemplo()
+    monkeypatch.setattr(estrella, "leer_silver", lambda tabla: datos[tabla])
+    hechos = estrella.fact_consumo_musical(datos["canciones"], datos["tipos"], datos["entidades"], datos["contexto"])
+    assert not hechos.select(GRANO_DW["fact_consumo_musical"]).is_duplicated().any()
+    assert hechos.height == 4 * 32
+    assert hechos["streams_estimados"].sum() == pytest.approx(200.0)
+    assert set(hechos.filter(pl.col("cancion_key") == 1)["tipo_violencia_key"]) == {7}
+    assert set(hechos.filter(pl.col("cancion_key") != 1)["tipo_violencia_key"]) == {estrella.NO_APLICA}
+
+
+def test_pesos_repetidos_rompen_el_grano(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Si un artista tuviera dos pesos para la misma entidad y año, el pipeline se detiene."""
+    datos = dw_de_ejemplo(pesos_repetidos=True)
+    monkeypatch.setattr(estrella, "leer_silver", lambda tabla: datos[tabla])
+    with pytest.raises(AssertionError):
+        estrella.fact_consumo_musical(datos["canciones"], datos["tipos"], datos["entidades"], datos["contexto"])
 
 
 def test_prueba_se_evalua_una_vez(tmp_path, monkeypatch: pytest.MonkeyPatch) -> None:
