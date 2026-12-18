@@ -1,0 +1,28 @@
+---
+title: "Trazabilidad a E0"
+subtitle: "Estado final de cada pregunta"
+---
+
+Esta matriz cierra la de [E1](../E1_arquitectura_dw/trazabilidad.qmd) y la de [E2](../E2_eda_preparacion/trazabilidad.qmd).
+Las preguntas son las de [E0](../E0_comprension_negocio/preguntas.qmd), con el alcance de la
+[versión 2](../E0_comprension_negocio/e0_v2.qmd), que mide el consumo en el Top 200 de Spotify México y estima la
+variación por entidad con Google Trends. Las cifras son de validación; el conjunto de prueba se evalúa una sola vez
+para la entrega final.
+
+| Pregunta | Técnica y resultado | Evaluación | Vista del dashboard | Recomendación | Estado final |
+|---|---|---|---|---|---|
+| **P1.** Proporción de música misógina consumida, por género y por entidad | Clasificador de letras (regresión logística sobre TF-IDF) aplicado a las 3,513 canciones en español del chart, índice ponderado por streams. 46.6 % en 2015–2025; urbano latino 74 %, regional mexicano 31 %; por entidad, de 43 % a 51 % | En validación, el índice estimado queda a una décima del real (30.8 % contra 30.7 %). El índice por género se desvía con umbral y queda cerca con probabilidades | [Portada](dashboard.qmd#portada) y [Hallazgos](dashboard.qmd#hallazgos) | Reportar cada año el índice total y por género, con su cobertura | **Respondida** en total y por género. **Parcial** por entidad, porque el reparto con Google Trends sigue casi por completo a cuánto urbano latino se busca en cada estado |
+| **P2.** Correlación con la violencia de género registrada | Spearman y Pearson entre entidades (n = 32), dentro de cada entidad con efectos fijos de entidad y año (n = 338) y en la serie mensual nacional, con el homicidio como control y corrección de Bonferroni | Ninguna correlación positiva entre entidades. Dentro de cada entidad, solo los delitos sexuales (Spearman 0.21, p < 0.001). En la serie nacional, el control se correlaciona más que los delitos de género | [Violencia registrada](dashboard.qmd#violencia-registrada) | No usar el índice como indicador de violencia en una entidad; seguir la señal de delitos sexuales cada vez que se agregue un año | **Respondida**: no hay una relación fuerte. La señal de los delitos sexuales es débil y necesita más años |
+| **P3.** Evolución 2015–2025 y si fue pareja entre tipos | Índice anual dividido en sexualización, violencia y odio, con un clasificador de tipo (F1 macro 0.54 contra 0.32 de la línea base) | Sube de 31 % (2015) a 58 % (2020) y baja a 41 % (2024), casi todo por sexualización. Violencia y odio suben todo el periodo, de 7.7 % a 15.3 % | [Portada](dashboard.qmd#portada) | Mirar el regional mexicano de 2023 en adelante, donde la sexualización crece sin depender del vocabulario urbano | **Respondida** en la dirección. 2015 y 2016 solo describen la parte en español, menos de la mitad del chart |
+| **P4.** Tipos que predominan y si coinciden con los registrados | Composición por tipo en la música, en el SESNSP y en la ENDIREH, con la correspondencia aproximada a la LGAMVLV | En la música domina la sexualización (73 % de lo misógino); en el SESNSP, la violencia familiar (64 %); en la ENDIREH, la psicológica (30 %). No coinciden | [Modelo](dashboard.qmd#modelo) | Usar el índice para seguir qué tipo de misoginia se escucha, sin compararlo con lo que se denuncia como si fueran lo mismo | **Parcial**. Violencia y odio llevan más error, y la violencia económica y patrimonial no se puede medir porque el corpus no la etiqueta |
+
+: Estado final de las preguntas de E0 {#tbl-trazabilidad}
+
+## Qué falta para cerrar las parciales
+
+La muestra del chart etiquetada a mano por el equipo ([guía](guia_etiquetado.qmd)) medirá la precisión y el recall por
+periodo y si aparece violencia económica o patrimonial. Con ella se actualizan P1 y P4 en la
+[evaluación](evaluacion.qmd). El dato por entidad de P1 depende de tener consumo real por estado, que Spotify no
+publica para México.
+
+Los criterios de éxito de E0, con su meta y su resultado, están en la [evaluación](evaluacion.qmd#criterios-de-éxito).

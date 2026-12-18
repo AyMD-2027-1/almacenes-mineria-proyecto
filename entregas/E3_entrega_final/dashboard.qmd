@@ -133,13 +133,13 @@ incluido el homicidio que usamos como control, así que esa correlación no dice
 
 **Quién.** El equipo de monitoreo de medios, con este pipeline.
 
-**Cómo se monitorea.** La proporción misógina de los streams de cada macrogénero y el Top 200 completo, no solo el top
-10.
+**Cómo se monitorea.** La proporción misógina de los streams de cada macrogénero, calculada sobre todo el Top
+200.
 :::
 
 ::: {.card title="Para quien diseña campañas de prevención"}
 **Qué hacer.** Mirar el regional mexicano de 2023 en adelante, donde la sexualización crece aunque se quite el
-vocabulario urbano, y dirigir los materiales según el contenido de cada canción y no según el género.
+vocabulario urbano, y dirigir los materiales según lo que dice cada letra.
 
 **Quién.** Las áreas de prevención y comunicación.
 
@@ -179,7 +179,7 @@ prueba se evalúa una sola vez para la entrega final.
 :::
 
 ::: {.card title="Límites que hay que tener presentes"}
-- El índice mide exposición estimada, no efectos sobre quien escucha.
+- El índice mide exposición estimada y no dice qué efecto tiene en quien escucha.
 - La correspondencia de los tipos con la Ley General de Acceso es aproximada.
 - Spotify no representa a toda la población de México.
 - El modelo de tipo es más débil que el de misoginia, sobre todo en violencia y odio, que tienen pocos ejemplos.
