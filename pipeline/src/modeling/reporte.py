@@ -106,6 +106,18 @@ def reporte_indice() -> None:
           f"{f['con_umbral']:.0%}", f"{f['recall']:.0%}", f"{f['falsos_positivos']:.1%}"] for f in tabla.to_dicts()]))
 
 
+def reporte_alternativa_texto() -> None:
+    """Escribe la comparación del TF-IDF con los embeddings y su combinación."""
+    tabla = pl.read_csv(RUTA_RESULTADOS_E3 / "alternativa_texto.csv")
+    guardar("alternativa_texto", tabla_markdown(
+        ["Variante", "PR-AUC", "ROC-AUC", "F1 macro (0.50)", "Umbral", "Precisión", "Recall",
+         "Limpias de urbano latino marcadas", "Error medio del índice"],
+        [[f["variante"][:1].upper() + f["variante"][1:], f"{f['pr_auc']:.3f} ± {f['pr_auc_de']:.3f}",
+          f"{f['roc_auc']:.3f}", f"{f['f1_macro_omision']:.3f}", f"{f['umbral']:.2f}", f"{f['precision']:.2f}",
+          f"{f['recall']:.2f}", f"{f['falsos_positivos_urbano']:.0%}", f"{f['error_indice'] * 100:.1f} puntos"]
+         for f in tabla.to_dicts()]))
+
+
 def ejecutar_reporte() -> None:
     """Escribe todos los fragmentos para los que ya hay resultados."""
     seccion("Tablas del reporte de E3")
@@ -113,6 +125,8 @@ def ejecutar_reporte() -> None:
     if (RUTA_RESULTADOS_E3 / "metrics_validacion.json").exists():
         reporte_clasificacion()
         reporte_indice()
+    if (RUTA_RESULTADOS_E3 / "alternativa_texto.csv").exists():
+        reporte_alternativa_texto()
 
 
 if __name__ == "__main__":

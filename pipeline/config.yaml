@@ -313,3 +313,19 @@ clasificacion:
   costo_falso_negativo: 1
   # Canciones de la muestra del repositorio (solo huellas de palabras, sin letra).
   canciones_muestra: 500
+
+alternativa_texto:
+  # Modelos preentrenados que convierten cada letra en un vector (embeddings).
+  # Solo los usa src/modeling/alternativa_texto.py, que no corre por omisión.
+  modelos_embeddings:
+    multilingual-e5-base:
+      nombre: intfloat/multilingual-e5-base
+      prefijo: "passage: "
+      largo_maximo: 512
+      lote: 16
+    qwen3-embedding-0.6b:
+      nombre: Qwen/Qwen3-Embedding-0.6B
+      prefijo: "Instruct: Clasifica si la letra de esta canción es misógina (cosifica, controla, degrada o violenta a las mujeres)\nQuery:"
+      largo_maximo: 1024
+      lote: 4
+  regresion_logistica_c: 10

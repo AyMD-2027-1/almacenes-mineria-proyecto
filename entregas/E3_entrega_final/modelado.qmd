@@ -212,23 +212,71 @@ lo son el 15 %.
 
 ### Lo que probamos para mejorarlo
 
-Cambiar la ortografía urbana por la estándar ("pa" por "para"), agregar fragmentos de palabras y combinar modelos sobre
-TF-IDF no mejoró el PR-AUC de validación (entre 0.76 y 0.77 en todas las variantes). Los mejores sistemas de MiSonGyny
-usan modelos de lenguaje preentrenados que leen el contexto ([fuentes](investigacion.qmd#el-modelo-frente-al-estado-del-arte)),
-así que probamos lo mismo en pequeño, con los mismos pliegues y sin tocar la prueba:
+Primero intentamos mejorar el mismo modelo de palabras: cambiar la ortografía urbana por la estándar ("pa" por "para"),
+agregar fragmentos de palabras (n-gramas de caracteres), un SVM lineal calibrado, Naive Bayes y votación entre
+regresión logística y bosque. Ninguna variante mejoró el PR-AUC de validación: todas quedaron entre 0.76 y 0.77. El
+límite está en contar palabras y no en el ajuste.
 
-- **Embeddings más regresión logística.** Es la segunda representación del capítulo de minería de textos del curso:
-  cada letra se convierte en un vector denso con un modelo preentrenado multilingüe y sobre él se ajusta la misma
-  regresión. Solo, no supera al TF-IDF (PR-AUC de 0.77).
-- **Combinación.** Una regresión logística que combina las probabilidades del TF-IDF y de dos modelos de embeddings
-  sube el PR-AUC de 0.774 a 0.796.
-- **Ajuste fino de BETO**, un BERT en español. En los dos pliegues que alcanzó a completar en una laptop no superó al
-  TF-IDF.
+#### Alternativa de minería de textos: embeddings
 
-No adoptamos la combinación. La mejora es poco mayor que la variación entre pliegues, señala sin razón a más
-canciones limpias de urbano latino (34 % contra 26 %), necesita descargar unos 2 GB de modelos y es más difícil de
-auditar. Es lo que anticipa el propio curso: con vocabulario estable, un TF-IDF con regresión logística es una línea
-base rápida, interpretable y difícil de superar por mucho margen.
+Los mejores sistemas de MiSonGyny usan modelos de lenguaje preentrenados, que leen cada palabra en su contexto
+([fuentes](investigacion.qmd#el-modelo-frente-al-estado-del-arte)). Probamos esa idea a pequeña escala, siguiendo el
+capítulo de minería de textos del curso: misma validación cruzada, otra representación.
+
+1. **Representación.** Cada letra se convierte en un vector denso (un *embedding*) con un modelo preentrenado y
+   congelado, es decir, sin reentrenarlo. Usamos dos modelos multilingües que incluyen español:
+   [multilingual-e5-base](https://huggingface.co/intfloat/multilingual-e5-base), que produce 768 dimensiones y lee
+   hasta 512 tokens, y [Qwen3-Embedding-0.6B](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B), que produce 1,024
+   dimensiones, lee hasta 1,024 tokens y recibe una instrucción que describe la tarea. La mediana de una letra es de
+   259 palabras: e5 lee completa la mayoría y Qwen casi todas; de las más largas se recorta el final.
+2. **Clasificador.** Sobre cada vector se ajusta una regresión logística con pesos balanceados, con los mismos 5
+   pliegues por artista que el modelo elegido.
+3. **Combinación (stacking).** Una segunda regresión logística recibe las tres probabilidades (TF-IDF y los dos
+   embeddings) y aprende cuánto pesa cada una. Así ganó el sistema que obtuvo el primer lugar en 2025. Para que no
+   haya fuga, la combinación de cada pliegue se ajusta solo con los otros cuatro, y una prueba automática del
+   repositorio lo verifica.
+4. **Misma evaluación.** Todas las variantes se calibran igual, eligen umbral con el mismo costo (un falso positivo
+   pesa el doble) y se miden sin tocar el conjunto de prueba.
+
+El código está en `pipeline/src/modeling/alternativa_texto.py`. No corre por omisión porque necesita PyTorch y
+descargar unos 2 GB de modelos (`requirements-texto.txt`). Con una GPU de Apple, calcular los vectores tomó unos 8
+minutos; después se guardan y la comparación corre en segundos.
+
+::: {#tbl-alternativa}
+
+{{< include resultados/_alternativa_texto.md >}}
+
+Validación con 5 pliegues por artista, con probabilidades calibradas. El umbral es el de menor costo. "Limpias de
+urbano latino marcadas" es la proporción de canciones no misóginas de ese género que la lista señala. El error del
+índice es la diferencia media, en puntos porcentuales, entre la proporción real y la estimada en cada macrogénero con
+40 canciones o más.
+:::
+
+Solos, los embeddings no superan al TF-IDF: captan el tono general de la letra, pero no las palabras concretas que
+distinguen a una canción misógina. La combinación sí mejora todas las métricas de conjunto y estima mejor el índice,
+porque cada representación se equivoca en canciones distintas.
+
+También ajustamos BETO, un BERT entrenado en español, reentrenando todo el modelo por ventanas de 512 tokens. En los
+dos pliegues que completó en una laptop (unos 12 minutos por pliegue) obtuvo un PR-AUC de 0.78 y 0.77, igual que el
+TF-IDF, y en el tercero se quedó sin memoria. No lo seguimos: para que valiera la pena habría que combinar varios
+modelos así, como los equipos que llegaron a 0.88, y eso requiere GPU dedicada.
+
+#### Por qué no la elegimos
+
+| Criterio | TF-IDF + regresión logística | Combinación |
+|---|---|---|
+| Métricas de conjunto | PR-AUC 0.774 | PR-AUC 0.797, una mejora apenas mayor que la variación entre pliegues |
+| Índice por género, el uso principal | Error medio de 2.5 puntos | Error medio de 1.6 puntos |
+| Canciones limpias de urbano latino marcadas | 26 % | 31 % |
+| Explicación | Cada peso es una palabra (@fig-importancia) | Los vectores no se pueden leer; el sesgo del modelo preentrenado es difícil de auditar |
+| Reproducibilidad | Segundos, sin descargas; corre en `--sample` y en GitHub Actions | PyTorch, unos 2 GB de modelos y GPU para que sea práctico |
+
+Elegimos el TF-IDF con regresión logística. La combinación mejora un poco el índice, pero la diferencia (menos de un
+punto) es menor que la incertidumbre de estimar cada género con unas cuantas decenas de canciones, y a cambio marca
+más canciones limpias de urbano latino, justo el sesgo que más preocupa. Es lo que anticipa el curso: con vocabulario
+estable, un TF-IDF con regresión logística es una línea base rápida, barata, interpretable y difícil de superar por
+mucho margen. Si el proyecto siguiera, el siguiente paso sería la combinación, medida en el conjunto de prueba y con
+revisión del sesgo por género.
 
 Para quien monitorea medios, esto significa que el modelo sirve para estimar proporciones por género, pero no para
 dictaminar sobre una canción. Cualquier lista que se publique debe llevar su error y pasar por revisión humana, y lo

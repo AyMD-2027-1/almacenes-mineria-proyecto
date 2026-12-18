@@ -129,6 +129,17 @@ Sin ellas, la etapa `clasificacion` se omite con un aviso y se conservan los res
 python -m src.modeling.clasificacion --evaluar-prueba
 ```
 
+**Alternativa de minería de textos.** Compara el modelo elegido con embeddings de modelos preentrenados y su
+combinación. No es parte del pipeline por omisión porque necesita PyTorch y descarga unos 2 GB de modelos; también
+requiere las letras. Los vectores se guardan en `data/data-processed/modelado/` y la tabla, en
+`entregas/E3_entrega_final/resultados/alternativa_texto.csv`:
+
+```bash
+pip install -r requirements-texto.txt
+python -m src.modeling.alternativa_texto
+python -m src.modeling.reporte
+```
+
 **Pruebas automáticas.** `python -m pytest -v`. También corren en cada pull request con GitHub Actions, junto con el
 modo de muestra.
 
@@ -183,7 +194,8 @@ pipeline/
 ├── config.yaml          parámetros
 ├── config/              rutas, lectura y validación de parámetros
 ├── requirements.txt     versiones fijadas
-├── tests/               pruebas de las validaciones (`python -m unittest -v`)
+├── requirements-texto.txt  PyTorch y embeddings, solo para la alternativa de minería de textos
+├── tests/               pruebas automáticas (`python -m pytest -v`)
 ├── src/
 │   ├── registro.py      registro de etapas
 │   ├── ingestion/       copia de staging, entidades, géneros y ensamblado
@@ -193,7 +205,8 @@ pipeline/
 │   ├── reduction/       χ², correlación, PCA
 │   ├── sampling/        muestreo
 │   ├── verification/    antes contra después
-│   └── loading/         pesos, capa silver, esquema estrella y carga al DW
+│   ├── loading/         pesos, capa silver, esquema estrella y carga al DW
+│   └── modeling/        reglas de asociación, clasificador de letras, alternativa de texto y reporte (E3)
 ├── data/
 │   ├── descargas/       fuentes descargadas de un sitio, una carpeta por fuente (no se sube)
 │   └── sample/          muestra que se sube al repositorio
