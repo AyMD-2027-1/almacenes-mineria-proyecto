@@ -246,7 +246,9 @@ minutos; después se guardan y la comparación corre en segundos.
 
 {{< include resultados/_alternativa_texto.md >}}
 
-Validación con 5 pliegues por artista, con probabilidades calibradas. El umbral es el de menor costo. "Limpias de
+Validación con 5 pliegues por artista. Todas las variantes se calibran con el mismo método (una regresión logística
+sobre la probabilidad de cada pliegue), por eso el umbral del modelo elegido difiere por unas centésimas del de la
+sección anterior. El umbral es el de menor costo. "Limpias de
 urbano latino marcadas" es la proporción de canciones no misóginas de ese género que la lista señala. El error del
 índice es la diferencia media, en puntos porcentuales, entre la proporción real y la estimada en cada macrogénero con
 40 canciones o más.
