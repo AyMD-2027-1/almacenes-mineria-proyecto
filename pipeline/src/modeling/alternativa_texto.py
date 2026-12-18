@@ -1,6 +1,7 @@
 """
-Alternativa de minería de textos (P1): embeddings de modelos preentrenados y su
-combinación con el TF-IDF, comparados contra el modelo elegido.
+Alternativa de minería de textos (P1 y P3): embeddings de modelos preentrenados y
+su combinación con el TF-IDF, comparados contra los modelos elegidos de
+misoginia y de tipo.
 
 Sigue el capítulo de minería de textos del curso: misma validación cruzada, otra
 representación. Cada letra se convierte en un vector denso con un modelo
@@ -22,15 +23,17 @@ import json
 import sys
 from pathlib import Path
 
+import matplotlib.pyplot as plt
 import numpy as np
 import polars as pl
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import average_precision_score
+from sklearn.metrics import average_precision_score, f1_score, precision_recall_curve
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
 
 from config.parametros import ALTERNATIVA_TEXTO, SEMILLA  # noqa: E402
-from config.rutas import RUTA_MODELADO, RUTA_RESULTADOS_E3  # noqa: E402
+from config.rutas import RUTA_GRAPHS_E3, RUTA_MODELADO, RUTA_RESULTADOS_E3  # noqa: E402
+from src.eda.estilo import REFERENCIA, aplicar_estilo, estilo_serie  # noqa: E402
 from src.modeling.clasificacion import (  # noqa: E402
     CANCIONES_MINIMAS_GENERO,
     UMBRAL_OMISION,
@@ -41,7 +44,9 @@ from src.modeling.clasificacion import (  # noqa: E402
     validar,
 )
 from src.modeling.corpus import arreglos, leer_corpus  # noqa: E402
+from src.modeling.figuras import guardar_figura  # noqa: E402
 from src.modeling.particion import pliegues_validacion, separar_prueba  # noqa: E402
+from src.modeling.tipo import TIPOS, en_orden, modelos_tipo, rasgos_calibracion, tabla_indice_tipo, validar_tipo  # noqa: E402
 from src.registro import registrar_etapa, seccion  # noqa: E402
 
 GENERO_VIGILADO = "urbano latino"
@@ -179,11 +184,116 @@ def resumir(nombre: str, y: np.ndarray, probabilidad: np.ndarray, generos: np.nd
     }
 
 
-def ejecutar_alternativa_texto() -> pl.DataFrame:
-    """Compara TF-IDF, embeddings y su combinación en validación y guarda la tabla.
+def tipo_embeddings(vectores: np.ndarray, tipo: np.ndarray, misogina: np.ndarray,
+                    pliegues: list[tuple[np.ndarray, np.ndarray]]) -> np.ndarray:
+    """Ajusta la regresión multinomial de tipo sobre los vectores, pliegue por pliegue.
+
+    Igual que el modelo de tipo: se entrena con las canciones misóginas de cada
+    pliegue de ajuste y predice todas las de validación.
+
+    Args:
+        vectores (np.ndarray): resultado de `embeddings`.
+        tipo (np.ndarray): etiqueta de tipo.
+        misogina (np.ndarray): 1 si la canción es misógina.
+        pliegues (list): resultado de `pliegues_validacion`.
 
     Returns:
-        pl.DataFrame: una fila por variante, la misma de alternativa_texto.csv.
+        np.ndarray: probabilidad de cada tipo fuera de pliegue, sin calibrar.
+    """
+    probabilidad = np.zeros((len(tipo), len(TIPOS)))
+    for ajuste, validacion in pliegues:
+        ajuste = ajuste[misogina[ajuste] == 1]
+        modelo = LogisticRegression(C=ALTERNATIVA_TEXTO["tipo_regresion_logistica_c"], class_weight="balanced",
+                                    max_iter=5000, random_state=SEMILLA).fit(vectores[ajuste], tipo[ajuste])
+        probabilidad[validacion] = en_orden(modelo, vectores[validacion])
+    return probabilidad
+
+
+def apilar_tipo(probabilidades: list[np.ndarray], tipo: np.ndarray, misogina: np.ndarray,
+                pliegues: list[tuple[np.ndarray, np.ndarray]]) -> np.ndarray:
+    """Combina y calibra probabilidades de tipo con una regresión multinomial.
+
+    Con una sola entrada es la misma calibración del modelo de tipo. En cada
+    pliegue se ajusta solo con los otros.
+
+    Args:
+        probabilidades (list[np.ndarray]): probabilidad de tipo de cada modelo base.
+        tipo (np.ndarray): etiqueta de tipo.
+        misogina (np.ndarray): 1 si la canción es misógina.
+        pliegues (list): resultado de `pliegues_validacion`.
+
+    Returns:
+        np.ndarray: probabilidad combinada y calibrada de cada tipo.
+    """
+    rasgos = np.hstack([rasgos_calibracion(p) for p in probabilidades])
+    salida = np.zeros((len(tipo), len(TIPOS)))
+    for ajuste, validacion in pliegues:
+        ajuste = ajuste[misogina[ajuste] == 1]
+        meta = LogisticRegression(max_iter=3000, random_state=SEMILLA).fit(rasgos[ajuste], tipo[ajuste])
+        salida[validacion] = en_orden(meta, rasgos[validacion])
+    return salida
+
+
+def resumir_tipo(nombre: str, tipo: np.ndarray, misogina: np.ndarray, sin_calibrar: np.ndarray,
+                 calibrada: np.ndarray, misogina_estimada: np.ndarray, generos: np.ndarray,
+                 pliegues: list[tuple[np.ndarray, np.ndarray]]) -> dict:
+    """Mide una variante del modelo de tipo con las reglas del modelo elegido.
+
+    Args:
+        nombre (str): nombre de la variante.
+        tipo (np.ndarray): etiqueta de tipo.
+        misogina (np.ndarray): 1 si la canción es misógina.
+        sin_calibrar (np.ndarray): probabilidad balanceada, para el tipo más probable.
+        calibrada (np.ndarray): probabilidad calibrada, para el índice.
+        misogina_estimada (np.ndarray): P(misógina) calibrada del modelo binario elegido.
+        generos (np.ndarray): macrogénero de cada canción.
+        pliegues (list): resultado de `pliegues_validacion`.
+
+    Returns:
+        dict: F1 macro por pliegue (media y desviación) y error del índice por tipo
+            y macrogénero (medio y máximo).
+    """
+    f1 = []
+    for _, validacion in pliegues:
+        medidas = validacion[misogina[validacion] == 1]
+        f1.append(f1_score(tipo[medidas], np.array(TIPOS)[sin_calibrar[medidas].argmax(axis=1)], labels=TIPOS,
+                           average="macro"))
+    indice = tabla_indice_tipo(misogina_estimada, calibrada, tipo, generos).filter(pl.col("grupo") != "total")
+    return {"variante": nombre, "f1_macro": float(np.mean(f1)), "f1_macro_de": float(np.std(f1, ddof=1)),
+            "error_indice": float(indice["error"].mean()), "error_indice_maximo": float(indice["error"].max())}
+
+
+def figura_curvas(y: np.ndarray, probabilidades: dict[str, np.ndarray], carpeta: Path) -> None:
+    """Dibuja la curva de precisión y recall de cada variante.
+
+    Args:
+        y (np.ndarray): etiquetas.
+        probabilidades (dict[str, np.ndarray]): probabilidad calibrada de cada variante.
+        carpeta (Path): carpeta de destino.
+    """
+    aplicar_estilo()
+    fig, eje = plt.subplots(figsize=(7, 4.6))
+    for i, (nombre, probabilidad) in enumerate(probabilidades.items()):
+        precision, recall, _ = precision_recall_curve(y, probabilidad)
+        estilo = {k: v for k, v in estilo_serie(i).items() if k != "marker"}
+        eje.plot(recall, precision, label=f"{nombre} (PR-AUC {average_precision_score(y, probabilidad):.3f})",
+                 linewidth=1.8, **estilo)
+    eje.axhline(y.mean(), color=REFERENCIA, linestyle=":", label=f"al azar ({y.mean():.2f})")
+    eje.set(xlabel="Recall", ylabel="Precisión", xlim=(0, 1), ylim=(0, 1.02))
+    eje.legend(loc="lower left", fontsize=8.5)
+    guardar_figura(fig, carpeta, "curvas_pr_alternativa_texto")
+
+
+def ejecutar_alternativa_texto() -> pl.DataFrame:
+    """Compara TF-IDF, embeddings y su combinación en validación y guarda las tablas.
+
+    Necesita los resultados de `clasificacion` y de `tipo`, porque parte de los
+    modelos elegidos.
+
+    Returns:
+        pl.DataFrame: una fila por variante del modelo de misoginia, la misma de
+            alternativa_texto.csv; las del modelo de tipo quedan en
+            alternativa_texto_tipo.csv.
     """
     seccion("Alternativa de minería de textos")
     corpus = leer_corpus()
@@ -201,14 +311,32 @@ def ejecutar_alternativa_texto() -> pl.DataFrame:
         base[f"embeddings {clave} + regresión logística"] = probabilidad_embeddings(
             embeddings(clave, x_e, ids), y_e, pliegues)
 
-    filas = [resumir(n, y_e, apilar([p], y_e, pliegues), generos, pliegues) for n, p in base.items()]
-    filas.append(resumir("combinación de las anteriores", y_e, apilar(list(base.values()), y_e, pliegues), generos,
-                         pliegues))
-    tabla = pl.DataFrame(filas)
+    calibradas = {n: apilar([p], y_e, pliegues) for n, p in base.items()}
+    calibradas["combinación de las anteriores"] = apilar(list(base.values()), y_e, pliegues)
+    tabla = pl.DataFrame([resumir(n, y_e, p, generos, pliegues) for n, p in calibradas.items()])
+
+    tipo_e = corpus["tipo"].to_numpy()[~prueba]
+    elegido_tipo = json.loads((RUTA_RESULTADOS_E3 / "metrics_tipo_validacion.json").read_text(encoding="utf-8"))
+    modelo_tipo = dict(modelos_tipo()[elegido_tipo["modelo"]])[elegido_tipo["hiperparametros"]]
+    misogina_estimada = calibradas[next(iter(base))]
+    tipos = {f"TF-IDF + {elegido_tipo['modelo']} ({elegido_tipo['hiperparametros']}), el elegido":
+             validar_tipo(modelo_tipo, x_e, tipo_e, y_e, pliegues)[1]}
+    for clave in ALTERNATIVA_TEXTO["modelos_embeddings"]:
+        tipos[f"embeddings {clave} + regresión logística"] = tipo_embeddings(
+            embeddings(clave, x_e, ids), tipo_e, y_e, pliegues)
+    filas_tipo = [resumir_tipo(n, tipo_e, y_e, p, apilar_tipo([p], tipo_e, y_e, pliegues), misogina_estimada, generos,
+                               pliegues) for n, p in tipos.items()]
+    filas_tipo.append(resumir_tipo("combinación de las anteriores", tipo_e, y_e, np.mean(list(tipos.values()), axis=0),
+                                   apilar_tipo(list(tipos.values()), tipo_e, y_e, pliegues), misogina_estimada,
+                                   generos, pliegues))
+    tabla_tipo = pl.DataFrame(filas_tipo)
+
     RUTA_RESULTADOS_E3.mkdir(parents=True, exist_ok=True)
     tabla.write_csv(RUTA_RESULTADOS_E3 / "alternativa_texto.csv")
+    tabla_tipo.write_csv(RUTA_RESULTADOS_E3 / "alternativa_texto_tipo.csv")
+    figura_curvas(y_e, calibradas, RUTA_GRAPHS_E3)
     with pl.Config(tbl_rows=10, tbl_cols=12, tbl_width_chars=220, float_precision=3):
-        print(tabla)
+        print(tabla, tabla_tipo)
     registrar_etapa("alternativa_texto", "comparación", len(y), len(y_e), "embeddings y combinación; prueba sin usar")
     return tabla
 

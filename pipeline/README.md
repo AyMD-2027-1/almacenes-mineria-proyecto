@@ -131,10 +131,10 @@ python -m src.modeling.clasificacion --evaluar-prueba
 python -m src.modeling.tipo --evaluar-prueba
 ```
 
-**Alternativa de minería de textos.** Compara el modelo elegido con embeddings de modelos preentrenados y su
-combinación. No es parte del pipeline por omisión porque necesita PyTorch y descarga unos 2 GB de modelos; también
+**Alternativa de minería de textos.** Compara los modelos elegidos de misoginia y de tipo con embeddings de modelos
+preentrenados y su combinación; corre después de `clasificacion` y `tipo`. No es parte del pipeline por omisión porque necesita PyTorch y descarga unos 2 GB de modelos; también
 requiere las letras. Los vectores se guardan en `data/data-processed/modelado/` y la tabla, en
-`entregas/E3_entrega_final/resultados/alternativa_texto.csv`:
+`entregas/E3_entrega_final/resultados/alternativa_texto.csv` y `alternativa_texto_tipo.csv`:
 
 ```bash
 pip install -r requirements-texto.txt

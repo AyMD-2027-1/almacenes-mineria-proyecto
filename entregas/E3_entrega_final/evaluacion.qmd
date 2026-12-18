@@ -85,7 +85,7 @@ probabilidades calibradas.
 - **Mejorar violencia y odio**, que hoy se confunden con sexualización: más canciones etiquetadas de esos tipos o
   una etiqueta que permita varios tipos por canción.
 - **Correr la correlación con el SESNSP** con el índice final, reportando coeficiente, p-valor y tamaño de muestra.
-- **Con más tiempo y GPU:** la combinación de TF-IDF y embeddings, que mejoró el PR-AUC de 0.774 a 0.797 en
-  validación ([modelado](modelado.qmd#lo-que-probamos-para-mejorarlo)), y técnicas para reducir el sesgo por
+- **Con más tiempo y GPU:** la combinación de TF-IDF y embeddings, que mejoró el PR-AUC de 0.774 a 0.797 y el
+  error del índice por tipo de 1.8 a 1.4 puntos en validación ([modelado](modelado.qmd#alternativa-de-minería-de-textos)), y técnicas para reducir el sesgo por
   dialecto que ya probó la literatura, como entrenar con letras en las que se normaliza la ortografía o penalizar
   que el modelo reconozca el género musical.

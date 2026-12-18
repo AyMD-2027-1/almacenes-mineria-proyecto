@@ -118,6 +118,16 @@ def reporte_alternativa_texto() -> None:
          for f in tabla.to_dicts()]))
 
 
+def reporte_alternativa_tipo() -> None:
+    """Escribe la comparación de TF-IDF y embeddings para el tipo de misoginia."""
+    tabla = pl.read_csv(RUTA_RESULTADOS_E3 / "alternativa_texto_tipo.csv")
+    guardar("alternativa_texto_tipo", tabla_markdown(
+        ["Variante", "F1 macro de los tipos", "Error medio del índice por tipo", "Error máximo"],
+        [[f["variante"][:1].upper() + f["variante"][1:], f"{f['f1_macro']:.2f} ± {f['f1_macro_de']:.2f}",
+          f"{f['error_indice'] * 100:.1f} puntos", f"{f['error_indice_maximo'] * 100:.1f} puntos"]
+         for f in tabla.to_dicts()]))
+
+
 def reporte_tipo() -> None:
     """Escribe las tablas del modelo de tipo: comparación, clases e índice por género."""
     modelos = pl.read_csv(RUTA_RESULTADOS_E3 / "tipo_modelos_validacion.csv").filter(pl.col("mejor_del_modelo"))
@@ -160,6 +170,8 @@ def ejecutar_reporte() -> None:
         reporte_tipo()
     if (RUTA_RESULTADOS_E3 / "alternativa_texto.csv").exists():
         reporte_alternativa_texto()
+    if (RUTA_RESULTADOS_E3 / "alternativa_texto_tipo.csv").exists():
+        reporte_alternativa_tipo()
 
 
 if __name__ == "__main__":

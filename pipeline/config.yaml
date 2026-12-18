@@ -339,3 +339,4 @@ alternativa_texto:
       largo_maximo: 1024
       lote: 4
   regresion_logistica_c: 10
+  tipo_regresion_logistica_c: 1
