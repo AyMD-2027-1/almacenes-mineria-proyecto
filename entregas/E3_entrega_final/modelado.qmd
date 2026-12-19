@@ -36,8 +36,8 @@ Usamos FP-Growth con cuatro combinaciones de soporte y confianza, como se ve en 
 Reglas que produce cada combinación de umbrales. "Útiles" son las que quedan después de filtrar.
 :::
 
-Elegimos soporte de 5 % y confianza de 60 %. Con 5 %, cada regla se apoya en al menos 19 canciones; con 3 % bastarían
-12, muy pocas para sostener una recomendación, y con 10 % quedan 11 reglas útiles de 28. La confianza de 60 % queda por encima de las dos proporciones base (46 % misóginas y 54 % no
+Elegimos soporte de 5 % y confianza de 60 %. Con 5 %, cada regla se apoya en al menos 18 canciones; con 3 % bastarían
+11, muy pocas para sostener una recomendación, y con 10 % quedan 11 reglas útiles de 26. La confianza de 60 % queda por encima de las dos proporciones base (46 % misóginas y 54 % no
 misóginas), así que toda regla dice más que suponer la clase más común.
 
 De las reglas que pasan los umbrales quitamos las que no concluyen nada sobre la letra (que una canción de regional
@@ -55,27 +55,28 @@ Las 10 reglas con mayor lift.
 
 ![Reglas útiles según soporte y confianza; el color es el lift.](img/reglas_dispersion.png){#fig-reglas}
 
-El género aparece en ocho de las diez reglas de la @tbl-reglas. En la @fig-reglas, la regla de urbano latino es la
-que más canciones cubre entre las que concluyen que la letra es misógina, con 28 % de las canciones y un lift de 1.70.
-Las de lift más alto cubren menos de 12 %.
+El género aparece en ocho de las diez reglas de la @tbl-reglas. En la @fig-reglas, la regla de urbano latino cubre el
+29 % de las canciones con un lift de 1.72. Entre las que concluyen que la letra es misógina, solo la de artista de
+otro país cubre más (32 %), y su lift es mucho menor (1.33). Las de lift más alto cubren 9 % o menos.
 
 ### Tres reglas para actuar
 
-**1. Si la canción es de urbano latino, la letra es misógina** (confianza 79 %, lift 1.70, 104 canciones).
+**1. Si la canción es de urbano latino, la letra es misógina** (confianza 79 %, lift 1.72, 102 canciones).
 
 Casi 8 de cada 10 canciones etiquetadas de este género son misóginas, 1.7 veces la proporción general. *Para* quien
 monitorea medios, *esto significa* que el nivel de misoginia del consumo depende de cuánto urbano latino se escuche
 ese año. *Recomendamos* reportar siempre el índice por género además del total, *y lo monitorearíamos con* la
 proporción misógina de los streams de cada macrogénero.
 
-**2. Si es de urbano latino y no pasó del top 51–200, la letra es misógina** (confianza 84 %, lift 1.82, 43 canciones).
+**2. Si es de urbano latino, entró entre 2015 y 2018 y no pasó del top 51–200, la letra es misógina** (confianza 89 %,
+lift 1.94, 25 canciones).
 
 Dentro del urbano latino, las canciones menos visibles son misóginas más seguido (84 %) que las que llegaron al top
 10 (71 %). *Para* quien monitorea medios, *esto significa* que revisar solo los éxitos deja fuera parte del problema.
 *Recomendamos* monitorear el Top 200 completo, *y lo monitorearíamos con* la proporción misógina por tramo de
 posición.
 
-**3. Si es de regional mexicano y duró hasta 4 semanas, la letra no es misógina** (confianza 92 %, lift 1.71, 23
+**3. Si es de regional mexicano y duró hasta 4 semanas, la letra no es misógina** (confianza 95 %, lift 1.75, 18
 canciones).
 
 El género que más creció desde 2019 tiene pocas letras misóginas entre las etiquetadas (83 % no lo son), y menos

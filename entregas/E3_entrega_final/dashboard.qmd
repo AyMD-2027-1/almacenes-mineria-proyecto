@@ -70,7 +70,7 @@ vocabulario urbano.
 
 ## Reglas {height=45%}
 
-::: {.card title="Las diez reglas con más lift: urbano latino aparece en la mitad"}
+::: {.card title="Las diez reglas con más lift: el género aparece en ocho"}
 {{< include resultados/_reglas_principales.md >}}
 :::
 
