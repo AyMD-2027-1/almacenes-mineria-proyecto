@@ -135,7 +135,10 @@ fuera de las variables, porque el modelo servirá para comparar géneros y no de
 ### Comparación de modelos
 
 Todos los modelos leen la letra como TF-IDF de palabras y pares de palabras. La línea base predice al azar según la
-frecuencia de las clases.
+frecuencia de las clases. Comparamos seis modelos del curso. Cuatro son las familias que pide la guía (regresión
+logística, árbol CART, bosque aleatorio y boosting) y dos son los que el capítulo de minería de textos recomienda para
+TF-IDF (Naive Bayes multinomial y SVM lineal). La SVM lineal no da probabilidades, así que la calibramos con Platt
+dentro de cada ajuste.
 
 ::: {#tbl-modelos}
 
@@ -147,11 +150,18 @@ misógina. De cada modelo se muestra su mejor combinación de hiperparámetros.
 
 ![Precisión y recall en validación.](img/curvas_pr_validacion.png){#fig-curvas}
 
-Elegimos la regresión logística. Su PR-AUC es apenas mayor que la del bosque (@fig-curvas), una diferencia dentro de la
-variación entre pliegues, pero detecta más canciones misóginas con el umbral por omisión y se puede explicar palabra
-por palabra.
+Elegimos la regresión logística. Empata con la SVM lineal (0.77 de PR-AUC) y queda apenas arriba del bosque, con
+diferencias dentro de la variación entre pliegues (@fig-curvas). Frente a la SVM, que es otro modelo lineal sobre las
+mismas palabras, da probabilidades sin un paso extra de calibración y detecta un poco más de canciones misóginas con el
+umbral por omisión. Frente al bosque detecta bastante más, y las dos ventajas se suman a que se explica palabra por
+palabra.
 
-El árbol CART, podado por costo-complejidad, queda por debajo de los otros dos. Con la poda más fuerte se reduce a unas
+Naive Bayes y el boosting quedan un poco por debajo (0.74 y 0.75). Una explicación probable para Naive Bayes es que
+trata cada palabra como independiente de las demás, y en una letra que repite el coro la misma evidencia se cuenta
+muchas veces. El boosting no supera al bosque, y con unas 1,900 canciones y 20,000 palabras los dos modelos de árboles
+quedan un poco abajo de los lineales.
+
+El árbol CART, podado por costo-complejidad, queda por debajo de todos. Con la poda más fuerte se reduce a unas
 seis hojas que se leen como reglas del tipo "si aparece tal palabra, entonces…". Una letra misógina se reconoce por
 muchas palabras a la vez, y sumar el peso de muchas palabras es lo que hace la regresión logística.
 
@@ -217,8 +227,8 @@ misóginas, cuando en todo el género lo son el 15 %.
 ### Lo que probamos para mejorarlo
 
 Primero intentamos mejorar el mismo modelo de palabras: cambiar la ortografía urbana por la estándar ("pa" por "para"),
-agregar fragmentos de palabras (n-gramas de caracteres), un SVM lineal calibrado, Naive Bayes y votación entre
-regresión logística y bosque. Todas quedaron con un PR-AUC de validación entre 0.76 y 0.77, así que ninguna mejoró.
+agregar fragmentos de palabras (n-gramas de caracteres) y votación entre regresión logística y bosque. Ninguna
+mejoró, igual que los otros modelos de la [comparación](#comparación-de-modelos).
 El límite está en representar la letra contando palabras.
 
 Los mejores sistemas de MiSonGyny usan modelos de lenguaje preentrenados. Los probamos como alternativa de minería de
