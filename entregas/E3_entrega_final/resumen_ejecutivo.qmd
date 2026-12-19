@@ -1,0 +1,60 @@
+---
+title: "Resumen ejecutivo"
+subtitle: "Misoginia en la música que se escucha en México, 2015–2025"
+---
+
+## El problema
+
+La violencia contra las mujeres en México se mide con denuncias y encuestas, pero casi nadie mide lo que la gente
+escucha todos los días. Quisimos saber cuánta de la música más escuchada en México tiene letras misóginas, cómo cambió
+en diez años, en qué géneros se concentra y si tiene que ver con la violencia que se registra en cada estado.
+
+## Qué hicimos
+
+Tomamos las 5,089 canciones que estuvieron en el Top 200 semanal de Spotify México entre 2015 y 2025 y conseguimos sus
+letras. Entrenamos un programa que lee una letra en español y estima qué tan probable es que una persona la considere
+misógina, y de qué tipo: sexualización, violencia u odio. Aprendió de más de 2,000 canciones que un grupo de personas ya
+había revisado a mano para una competencia académica (MiSonGyny 2025). Después lo aplicamos a todo el chart y pesamos
+cada canción por cuántas veces se escuchó.
+
+## Qué encontramos
+
+**Casi la mitad de lo que se escucha en español tiene letra misógina.** De 2015 a 2025, el 46.6 % de las
+reproducciones en español del Top 200 fueron de canciones con letra misógina. Subió de 31 % en 2015 a 58 % en 2020 y
+en 2025 estaba en 46 %.
+
+**Se concentra en un género, y otro va en aumento.** En el urbano latino (reguetón y trap), tres de cada cuatro
+reproducciones son de letras misóginas. El regional mexicano, que hoy es lo más escuchado, pasó de 12 % en 2016 a 41 %
+en 2025.
+
+**Casi todo es sexualización, pero la violencia y el odio crecen.** La mayor parte de lo misógino reduce a la mujer a
+su cuerpo. Las letras con violencia u odio pasaron de 8 % a 15 % de lo escuchado.
+
+**No se relaciona con la violencia registrada en cada estado.** Los estados donde se escucha más misoginia no son los
+que registran más feminicidios, delitos sexuales o violencia familiar, ni los que reportan más violencia en la encuesta
+nacional (ENDIREH). Lo que más se parece entre estados es cuánto reguetón se busca en cada uno.
+
+## Qué tan confiable es
+
+Para estimar cuánto se escucha en total, el programa funciona bien. En canciones que no vio al aprender, su estimación
+quedó a una décima del valor real. Para juzgar una canción en particular es mucho menos confiable. Se equivoca más
+con el urbano latino, al que marca de más por su vocabulario, y con el regional mexicano, donde se le escapa la
+misoginia. Por eso no publicamos listas de canciones ni de artistas.
+
+## Qué recomendamos
+
+| Para quién | Qué hacer | Cómo darle seguimiento |
+|---|---|---|
+| Quien monitorea medios | Reportar cada año el índice total y por género, con la parte del consumo que cubre | El índice de cada género, calculado sobre todo el Top 200 |
+| Quien diseña campañas de prevención | Poner atención al regional mexicano reciente y elegir las canciones según lo que dice cada letra | El índice anual y una muestra de canciones revisada a mano cada año |
+| Quien diseña políticas públicas | No usar este índice para medir la violencia de un estado ni para hacer rankings | La relación con los delitos sexuales dentro de cada estado, cada vez que haya un año más de datos |
+
+## Límites
+
+El índice mide lo que se escucha y no dice qué efecto tiene en quien escucha. Spotify no representa a toda la población, y en
+2015 y 2016 la mayoría de lo escuchado no estaba en español, así que esos años cuentan menos. El dato por estado es una
+estimación hecha con búsquedas de Google. Las categorías del programa corresponden solo de forma aproximada a los tipos de violencia
+de la ley.
+
+El detalle está en el [dashboard](dashboard.qmd), el [reporte de modelado](modelado.qmd) y la
+[evaluación](evaluacion.qmd).

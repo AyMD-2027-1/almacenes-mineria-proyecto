@@ -1,0 +1,188 @@
+---
+title: "Misoginia en lo que México escucha"
+subtitle: "Top 200 de Spotify México, 2015–2025"
+format:
+  dashboard:
+    orientation: rows
+    css: dashboard.css
+    nav-buttons:
+      - icon: file-text
+        href: modelado.html
+        aria-label: Reporte de modelado
+---
+
+<!--
+Todas las cifras de las cajas salen de resultados/_dash_*.md, que escribe
+`python -m src.modeling.reporte` desde pipeline/. Las figuras son las del pipeline.
+-->
+
+# Portada
+
+## Idea central {height=15%}
+
+::: {.card}
+**Idea central.** Casi la mitad de lo que se escucha en español en el Top 200 de Spotify México tiene letra misógina, sobre todo por el
+urbano latino y cada vez más por el regional mexicano. Recomendamos medirlo cada año por género, con revisión humana de
+una muestra, y no usarlo como indicador de la violencia de una entidad.
+:::
+
+## Indicadores {height=27%}
+
+{{< include resultados/_dash_portada.md >}}
+
+## Evolución
+
+::: {.card title="El índice subió hasta 2020 y en 2025 sigue cerca de la mitad de lo escuchado"}
+![](img/chart_indice_anual.png){fig-alt="Índice de misoginia por año, dividido en sexualización, violencia y odio."}
+:::
+
+::: {.card title="Cómo leer el índice"}
+El índice es la parte estimada de los streams en español cuyas letras son misóginas. Un clasificador entrenado con
+canciones etiquetadas por personas (corpus MiSonGyny 2025) califica cada letra, y el índice promedia esas
+calificaciones ponderadas por reproducciones. No necesita marcar ninguna canción.
+
+La mayor parte es sexualización. La violencia y el odio juntos pasan de cerca de 8 % a 15 % de lo escuchado.
+
+En 2015 casi dos tercios de lo escuchado estaba en inglés y en 2016 más de la mitad no estaba en español, así que
+esos dos años describen una parte menor del consumo.
+:::
+
+# Hallazgos
+
+## Por género {height=55%}
+
+::: {.card title="Urbano latino concentra la misoginia; el regional mexicano sube desde 2017"}
+![](img/chart_indice_genero.png){fig-alt="Índice de misoginia por año en los cuatro géneros con más streams."}
+:::
+
+::: {.card title="Lo que dicen las reglas de asociación"}
+Las reglas se buscaron sobre las canciones del chart que tienen etiqueta humana en MiSonGyny. La más clara dice que casi 8 de cada 10
+canciones de urbano latino son misóginas, 1.7 veces la proporción general. Dentro del urbano latino, las menos
+visibles (top 51–200) son misóginas más seguido que las del top 10, así que revisar solo los éxitos deja fuera parte
+del problema.
+
+En las canciones etiquetadas, el regional mexicano tiene pocas letras misóginas. El clasificador aplicado al chart
+completo muestra que el regional de los últimos años sí sube, y buena parte es sexualización que no depende del
+vocabulario urbano.
+
+[Reglas completas](modelado.qmd#reglas-principales) · [EDA de E2](../E2_eda_preparacion/hallazgos.qmd)
+:::
+
+## Reglas {height=45%}
+
+::: {.card title="Las diez reglas con más lift: el género aparece en ocho"}
+{{< include resultados/_reglas_principales.md >}}
+:::
+
+# Modelo
+
+## Indicadores {height=27%}
+
+{{< include resultados/_dash_modelo.md >}}
+
+## Explicación
+
+::: {.card title="Qué predice y qué tan confiable es"}
+**Qué predice.** Para cada letra en español, la probabilidad de que una persona la etiquete como misógina, y de qué
+tipo: sexualización, violencia u odio. Es una regresión logística sobre las palabras de la letra.
+
+**Qué tan confiable es.** Para estimar cuánto se escucha en total funciona bien, porque los errores en un sentido y en
+otro se compensan y el índice queda a décimas del real en canciones que no vio. Para decidir canción por canción es
+mucho menos confiable.
+
+**Qué casos prioriza.** Si se marcan solo las canciones con probabilidad alta, casi todas las marcadas lo son, pero se
+escapa más de la mitad de las misóginas. Además el error no se reparte igual: el urbano latino queda sobremarcado por
+su vocabulario y la misoginia del regional mexicano casi no se detecta.
+
+Por eso el índice usa probabilidades y no un umbral, y no publicamos listas de canciones ni de artistas.
+:::
+
+::: {.card title="Con umbral el índice se desvía por género; con probabilidades queda cerca del real"}
+![](img/indice_por_genero.png){fig-alt="Índice real, con umbral y con probabilidades por género en validación."}
+:::
+
+# Violencia registrada
+
+## Figuras
+
+::: {.card title="Entre entidades, escuchar más misoginia no va con más violencia registrada"}
+![](img/correlacion_entidades.png){fig-alt="Dispersión del índice por entidad contra tasas de delitos y prevalencia de violencia."}
+:::
+
+::: {.card title="Año con año, la música y los delitos no se mueven juntos"}
+![](img/correlacion_serie_nacional.png){fig-alt="Serie mensual nacional del índice y de las tasas de delitos."}
+:::
+
+## Lectura {height=28%}
+
+::: {.card title="Qué significa"}
+El índice por entidad reparte el consumo nacional con el interés de búsqueda de Google Trends, así que sigue casi
+por completo a cuánto urbano latino se busca en cada estado. Ninguna correlación positiva con los delitos del SESNSP ni
+con la ENDIREH pasa la prueba. La única señal es pequeña: dentro de una misma entidad, los años con más misoginia en lo
+escuchado tienen algo más de delitos sexuales registrados. En los niveles nacionales todo sube junto con el tiempo,
+incluido el homicidio que usamos como control, así que esa correlación no dice nada por sí sola.
+[Detalle](modelado.qmd#relación-con-la-violencia-registrada)
+:::
+
+# Recomendaciones
+
+## Acciones {height=62%}
+
+::: {.card title="Para quien monitorea medios"}
+**Qué hacer.** Reportar cada año el índice total y por género, con su cobertura, en lugar de una sola cifra.
+
+**Quién.** El equipo de monitoreo de medios, con este pipeline.
+
+**Cómo se monitorea.** La proporción misógina de los streams de cada macrogénero, calculada sobre todo el Top
+200.
+:::
+
+::: {.card title="Para quien diseña campañas de prevención"}
+**Qué hacer.** Mirar el regional mexicano de 2023 en adelante, donde la sexualización crece aunque se quite el
+vocabulario urbano, y dirigir los materiales según lo que dice cada letra.
+
+**Quién.** Las áreas de prevención y comunicación.
+
+**Cómo se monitorea.** Este índice cada año y una muestra del chart etiquetada a mano, separada por género y periodo.
+:::
+
+::: {.card title="Para quien diseña políticas públicas"}
+**Qué hacer.** No usar el índice como indicador de la violencia en una entidad ni publicar rankings de estados,
+canciones o artistas. Sí sirve para seguir qué tipo de misoginia se escucha.
+
+**Quién.** Quien arme reportes o políticas con estos datos.
+
+**Cómo se monitorea.** La correlación dentro de cada entidad con los delitos sexuales, cada vez que se agregue un año.
+:::
+
+## Antes de usarlo {height=38%}
+
+::: {.card title="Lo que falta para confiar más en el índice"}
+Una muestra de canciones recientes del chart etiquetada a mano por el equipo, para medir si el clasificador acierta
+igual en todos los periodos ([guía](guia_etiquetado.qmd)). La evaluación final en canciones que el modelo nunca vio,
+que se hace una sola vez. Y una banda de incertidumbre en cada cifra, para que el índice se cite como estimación.
+:::
+
+# Datos y método
+
+## Notas
+
+::: {.card title="De dónde salen los datos"}
+- **Consumo:** Top 200 semanal de Spotify México, 2015–2025 (kworb), 5,089 canciones distintas (5,177 identificadores de Spotify).
+- **Letras:** LRCLIB, solo para uso local; al repositorio suben únicamente índices agregados.
+- **Etiquetas humanas:** MiSonGyny 2025 (IberLEF), con las que se entrenó y validó el clasificador.
+- **Género musical:** MusicBrainz. **Reparto por entidad:** Google Trends.
+- **Violencia:** SESNSP (delitos con víctima mujer) y ENDIREH 2016 y 2021.
+
+Todo sale del pipeline de E2 y E3 sin ediciones a mano. Las cifras del modelo son de validación cruzada; el conjunto de
+prueba se evalúa una sola vez para la entrega final.
+:::
+
+::: {.card title="Límites que hay que tener presentes"}
+- El índice mide exposición estimada y no dice qué efecto tiene en quien escucha.
+- La correspondencia de los tipos con la Ley General de Acceso es aproximada.
+- Spotify no representa a toda la población de México.
+- El modelo de tipo es más débil que el de misoginia, sobre todo en violencia y odio, que tienen pocos ejemplos.
+
+[Limitaciones completas](evaluacion.qmd) · [Reporte de modelado](modelado.qmd)
+:::

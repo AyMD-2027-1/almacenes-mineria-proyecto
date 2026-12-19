@@ -339,6 +339,8 @@ chart:
   generos_en_figura: 4
   generos_fuera_de_figura: [sin etiqueta, otro]
   canciones_minimas_anio: 15
+  # Año contra el que el dashboard compara al regional mexicano, el mismo que usa modelado.qmd.
+  anio_base_regional: 2016
 
 correlacion:
   # Años que se comparan (los del chart y del SESNSP).

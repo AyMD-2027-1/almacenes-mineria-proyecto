@@ -34,6 +34,7 @@ from sklearn.calibration import CalibratedClassifierCV  # noqa: E402
 from sklearn.feature_extraction.text import TfidfVectorizer  # noqa: E402
 from config.rutas import (  # noqa: E402
     RUTA_CATALOGO_ENTIDADES,
+    RUTA_ESTRELLA,
     RUTA_GRAPHS_E3,
     RUTA_LIMPIO_CANCIONES,
     RUTA_LIMPIO_CONSUMO,
@@ -163,7 +164,8 @@ def indice_ponderado(consumo: pl.DataFrame, por: list[str], peso: str = "streams
 
     Args:
         consumo (pl.DataFrame): una fila por canción y periodo con la columna de
-            peso, `p_misogina` (nula si no se clasificó) y las de tipo.
+            peso, `p_misogina` (nula si no se clasificó) y las de tipo. Si trae
+            `clave_cancion`, las versiones de una misma canción cuentan una vez.
         por (list[str]): columnas por las que se agrupa.
         peso (str): columna que pondera, streams o streams repartidos a una entidad.
 
@@ -173,10 +175,12 @@ def indice_ponderado(consumo: pl.DataFrame, por: list[str], peso: str = "streams
     """
     clasificada = pl.col("p_misogina").is_not_null()
     con_peso = pl.col(peso).filter(clasificada)
+    cancion = (pl.coalesce("clave_cancion", "track_id") if "clave_cancion" in consumo.columns
+               else pl.col("track_id"))
     return consumo.group_by(por).agg(
         pl.col(peso).sum().alias("streams"),
         (con_peso.sum() / pl.col(peso).sum()).alias("cobertura"),
-        pl.col("track_id").filter(clasificada).n_unique().alias("canciones"),
+        cancion.filter(clasificada).n_unique().alias("canciones"),
         ((pl.col("p_misogina") * pl.col(peso)).filter(clasificada).sum() / con_peso.sum()).alias("indice"),
         *[((pl.col(c) * pl.col(peso)).filter(clasificada).sum() / con_peso.sum()).alias(f"indice_{c[2:]}")
           for c in COLUMNAS_TIPO],
@@ -270,8 +274,14 @@ def ejecutar_chart(salida: Path = RUTA_RESULTADOS_E3, imagenes: Path = RUTA_GRAP
     chart.select("track_id", "macrogenero", "idioma", "en_corpus_misongyny").join(
         probabilidades, on="track_id", how="left").write_parquet(RUTA_MODELADO / "chart_probabilidades.parquet")
 
+    # Una canción puede tener varios identificadores de Spotify (sencillo, álbum,
+    # reedición). El índice pondera por streams y no cambia, pero las canciones se
+    # cuentan con la clave de canción del DW.
+    claves = pl.read_parquet(RUTA_ESTRELLA / "dim_cancion.parquet", columns=["spotify_id", "clave_cancion"]).rename(
+        {"spotify_id": "track_id"})
     consumo = (
         pl.read_parquet(RUTA_LIMPIO_CONSUMO).filter(pl.col("streams") > 0)
+        .join(claves, on="track_id", how="left")
         .join(chart.select("track_id", "artista", "macrogenero", "idioma"), on="track_id", how="left")
         .join(probabilidades, on="track_id", how="left")
         .with_columns(pl.col("fecha").dt.year().alias("anio"))
@@ -302,8 +312,12 @@ def ejecutar_chart(salida: Path = RUTA_RESULTADOS_E3, imagenes: Path = RUTA_GRAP
     nacional = indice_ponderado(consumo.with_columns(pl.lit(1).alias("todo")), ["todo"])
     figura_entidades(entidad, nacional["indice"][0], imagenes)
 
+    distintas = chart.join(claves, on="track_id", how="left")
     resumen = {
-        "canciones": chart.height, "con_letra": int((chart["palabras"] >= CLASIFICACION["palabras_minimas"]).sum()),
+        "canciones": chart.height,
+        "canciones_distintas": distintas["clave_cancion"].n_unique(),
+        "clasificadas_distintas": distintas.filter(pl.col("track_id").is_in(probabilidades["track_id"].implode()))[
+            "clave_cancion"].n_unique(), "con_letra": int((chart["palabras"] >= CLASIFICACION["palabras_minimas"]).sum()),
         "clasificadas": probabilidades.height,
         "cobertura_streams": float(consumo.filter(pl.col("p_misogina").is_not_null())["streams"].sum()
                                    / consumo["streams"].sum()),

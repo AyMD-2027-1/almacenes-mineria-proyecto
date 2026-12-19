@@ -1,0 +1,9 @@
+/* Cajas de valor compactas: título, cifra y contexto caben sin cortarse. */
+.bslib-value-box .value-box-title { font-size: 0.9rem; line-height: 1.25; margin-bottom: 0.1rem; }
+.bslib-value-box .value-box-value { font-size: 2.1rem; line-height: 1.1; margin-bottom: 0.2rem; }
+.bslib-value-box p { font-size: 0.85rem; margin-bottom: 0; }
+.bslib-value-box .value-box-showcase .bi { font-size: 2.2rem; }
+/* Las figuras se ajustan a su tarjeta sin recortarse. */
+.card-body img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.card-body .quarto-figure, .card-body figure { height: 100%; margin: 0; }
+.card-body table { font-size: 0.85rem; }
