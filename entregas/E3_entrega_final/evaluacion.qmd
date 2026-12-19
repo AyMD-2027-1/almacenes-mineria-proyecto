@@ -36,7 +36,7 @@ por entidad con Google Trends.
 | Correlación con la violencia de género (SESNSP) | Coeficiente, p-valor y tamaño de muestra | Spearman y Pearson con p-valor y n, entre entidades (n = 32), dentro de cada entidad (n = 338) y en la serie nacional (n = 120); también con la ENDIREH y con el homicidio como control ([modelado](modelado.qmd#relación-con-la-violencia-registrada)) | Sí | No hay relación fuerte; la única señal es débil y está en los delitos sexuales |
 | Monitoreo continuo | Que se pueda volver a correr con datos nuevos | Pipeline por etapas, parámetros en `config.yaml`, pruebas y registro de cada corrida | Sí | Para un chart nuevo basta con descargar sus letras y correr la clasificación |
 | Éxito técnico: precisión y recall por periodo, contra una muestra etiquetada a mano | Reportarlos sin umbral mínimo | Sin resultado todavía | Pendiente | Muestra de 108 canciones del chart, etiquetadas por el equipo con la [guía de etiquetado](guia_etiquetado.qmd) |
-| Clasificador mejor que la línea base | Superarla con margen | PR-AUC de 0.77 contra 0.31 y F1 macro de 0.78 contra 0.50 | Sí | Tres familias comparadas: regresión logística, CART y bosque aleatorio |
+| Clasificador mejor que la línea base | Superarla con margen | PR-AUC de 0.77 contra 0.31 y F1 macro de 0.78 contra 0.50 | Sí | Seis modelos comparados: regresión logística, SVM lineal, CART, bosque aleatorio, boosting y Naive Bayes multinomial |
 
 ## Limitaciones
 

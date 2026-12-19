@@ -117,7 +117,7 @@ las vuelve a llenar, y las vistas se crean con
 python run_pipeline.py --sample
 ```
 
-Tarda unos 20 segundos (40 contando el arranque de Python) y deja todo en `data/data-processed/modelado_muestra/`, sin tocar los
+Tarda alrededor de 1 minuto, casi todo en el boosting, y deja todo en `data/data-processed/modelado_muestra/`, sin tocar los
 resultados del reporte. Sirve para ver el efecto de cambiar un parámetro de `config.yaml`, como `soporte_minimo` o
 `costo_falso_positivo`. Sus cifras no son las del proyecto, porque entrena con menos canciones.
 

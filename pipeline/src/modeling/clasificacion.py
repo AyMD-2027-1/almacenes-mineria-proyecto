@@ -1,7 +1,7 @@
 """
 Clasificador de misoginia en letras (P1 y P3): línea base, regresión logística,
-árbol CART podado y bosque aleatorio sobre TF-IDF, comparados con validación
-cruzada por artista.
+árbol CART podado, bosque aleatorio, Naive Bayes multinomial, SVM lineal y
+boosting sobre TF-IDF, comparados con validación cruzada por artista.
 
 El conjunto de prueba se aparta antes de entrenar. `ejecutar_clasificacion` no lo
 usa; solo lo toca `evaluar_prueba`, que se corre una vez, cuando el modelo y el
@@ -24,7 +24,7 @@ import polars as pl
 from sklearn.base import clone
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.dummy import DummyClassifier
-from sklearn.ensemble import RandomForestClassifier
+from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
@@ -36,7 +36,10 @@ from sklearn.metrics import (
     recall_score,
     roc_auc_score,
 )
+from sklearn.naive_bayes import MultinomialNB
 from sklearn.pipeline import Pipeline, make_pipeline
+from sklearn.preprocessing import FunctionTransformer
+from sklearn.svm import LinearSVC
 from sklearn.tree import DecisionTreeClassifier
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
@@ -54,6 +57,18 @@ UMBRALES = np.round(np.arange(0.05, 0.96, 0.01), 2)
 PALABRAS_FIGURA = 15
 # Canciones mínimas para reportar un macrogénero por separado.
 CANCIONES_MINIMAS_GENERO = 40
+
+
+def a_denso(matriz: object) -> np.ndarray:
+    """Convierte la matriz dispersa del TF-IDF en una densa, que es lo que acepta el boosting.
+
+    Args:
+        matriz (object): matriz dispersa de scipy.
+
+    Returns:
+        np.ndarray: la misma matriz, densa.
+    """
+    return matriz.toarray()
 
 
 def con_texto(estimador: object) -> Pipeline:
@@ -94,6 +109,20 @@ def modelos_candidatos() -> dict[str, list[tuple[str, Pipeline]]]:
                 CLASIFICACION["bosque_arboles"], min_samples_leaf=h, class_weight="balanced_subsample",
                 n_jobs=-1, random_state=SEMILLA)))
             for h in CLASIFICACION["bosque_hojas_minimas"]],
+        # El modelo de texto que recomienda el capítulo de minería de textos del curso.
+        "Naive Bayes multinomial": [
+            (f"α={a}", con_texto(MultinomialNB(alpha=a))) for a in CLASIFICACION["naive_bayes_alfa"]],
+        # LinearSVC no da probabilidades; la calibración de Platt se aprende dentro del ajuste.
+        "SVM lineal": [
+            (f"C={c}", con_texto(CalibratedClassifierCV(
+                LinearSVC(C=c, class_weight="balanced", random_state=SEMILLA), method="sigmoid", cv=3, ensemble=False)))
+            for c in CLASIFICACION["svm_lineal_c"]],
+        "boosting": [
+            (f"tasa={t}, iteraciones={n}", con_texto(make_pipeline(
+                FunctionTransformer(a_denso, accept_sparse=True),
+                HistGradientBoostingClassifier(learning_rate=t, max_iter=n, class_weight="balanced",
+                                               random_state=SEMILLA))))
+            for t, n in CLASIFICACION["boosting_tasa_iteraciones"]],
     }
 
 
