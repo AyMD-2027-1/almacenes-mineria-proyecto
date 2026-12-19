@@ -15,7 +15,7 @@ Las tablas y figuras salen de `pipeline/src/modeling/`.
 
 Una **transacción** es una canción del chart de Spotify México (2015–2025) que tiene etiqueta humana en MiSonGyny. Sus
 **ítems** son el macrogénero y el país del artista, la época en la que entró al chart, su mejor posición, las semanas
-que permaneció y si la letra es misógina. Son 374 transacciones y 20 ítems distintos, y el 46 % de las
+que permaneció y si la letra es misógina. Son 357 transacciones y 20 ítems distintos, y el 46 % de las
 canciones es misógina. Esta definición sirve para P1 y P3 porque una regla que concluye "misógina" dice en qué parte
 del consumo se concentra ese contenido.
 
