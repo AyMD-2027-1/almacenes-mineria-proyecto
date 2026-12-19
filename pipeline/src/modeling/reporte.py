@@ -193,8 +193,11 @@ def reporte_chart() -> None:
         [[f["entidad"], f"{f['indice']:.1%}", f"{f['indice_S']:.1%}", f"{f['indice_V']:.1%}", f"{f['indice_H']:.1%}"]
          for f in entidad.to_dicts()]))
     guardar("chart_resumen", (
-        f"De las {metricas['canciones']:,} canciones del chart, {metricas['con_letra']:,} tienen letra en LRCLIB y "
-        f"{metricas['clasificadas']:,} están en español; esas suman el {metricas['cobertura_streams']:.0%} de los "
+        f"El chart tiene {metricas['canciones_distintas']:,} canciones distintas con {metricas['canciones']:,} "
+        f"identificadores de Spotify, porque algunas aparecen en varias versiones. De esos identificadores, "
+        f"{metricas['con_letra']:,} tienen letra en LRCLIB y {metricas['clasificadas']:,} están en español "
+        f"({metricas['clasificadas_distintas']:,} canciones distintas); esas suman el "
+        f"{metricas['cobertura_streams']:.0%} de los "
         f"streams de 2015 a 2025. En todo el periodo, el índice nacional es de "
         f"{metricas['indice_2015_2025']:.1%}, que es la parte estimada de lo que se escuchó en español que es "
         f"misógino. Sin las palabras de estilo baja a {metricas['indice_sin_estilo_2015_2025']:.1%}.\n"))

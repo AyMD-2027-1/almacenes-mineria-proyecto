@@ -11,7 +11,7 @@ en diez años, en qué géneros se concentra y si tiene que ver con la violencia
 
 ## Qué hicimos
 
-Tomamos las 5,177 canciones que estuvieron en el Top 200 semanal de Spotify México entre 2015 y 2025 y conseguimos sus
+Tomamos las 5,089 canciones que estuvieron en el Top 200 semanal de Spotify México entre 2015 y 2025 y conseguimos sus
 letras. Entrenamos un programa que lee una letra en español y estima qué tan probable es que una persona la considere
 misógina, y de qué tipo: sexualización, violencia u odio. Aprendió de más de 2,000 canciones que un grupo de personas ya
 había revisado a mano para una competencia académica (MiSonGyny 2025). Después lo aplicamos a todo el chart y pesamos

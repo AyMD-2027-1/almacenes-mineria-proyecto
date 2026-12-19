@@ -168,7 +168,7 @@ que se hace una sola vez. Y una banda de incertidumbre en cada cifra, para que e
 ## Notas
 
 ::: {.card title="De dónde salen los datos"}
-- **Consumo:** Top 200 semanal de Spotify México, 2015–2025 (kworb), 5,177 canciones.
+- **Consumo:** Top 200 semanal de Spotify México, 2015–2025 (kworb), 5,089 canciones distintas (5,177 identificadores de Spotify).
 - **Letras:** LRCLIB, solo para uso local; al repositorio suben únicamente índices agregados.
 - **Etiquetas humanas:** MiSonGyny 2025 (IberLEF), con las que se entrenó y validó el clasificador.
 - **Género musical:** MusicBrainz. **Reparto por entidad:** Google Trends.
