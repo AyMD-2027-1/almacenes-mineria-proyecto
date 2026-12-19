@@ -1,0 +1,52 @@
+---
+title: "Checkpoint con el stakeholder"
+subtitle: "Bitácora de la sesión y ajustes"
+---
+
+::: {.callout-important}
+**Borrador.** Los campos marcados con PENDIENTE se llenan con lo que ocurra en la sesión.
+:::
+
+## Sesión
+
+| Campo | Detalle |
+|---|---|
+| Fecha y hora | PENDIENTE |
+| Duración | PENDIENTE (15 a 20 minutos) |
+| Participantes | PENDIENTE |
+| Quién actuó como stakeholder | Julieta Melina Flores Morán. La reacción es **simulada**: un integrante asumió el rol |
+| Perfil | A., investigadora simulada de monitoreo de medios y violencia de género, la misma de la [bitácora de E0](../E0_comprension_negocio/bitacora.qmd) |
+
+## Qué se presentó
+
+1. Las reglas principales ([figura y tres fichas](modelado.qmd#reglas-principales)).
+2. La comparación de los modelos contra la línea base ([tabla](modelado.qmd#comparación-de-modelos)).
+3. El efecto de mover el umbral ([figura](modelado.qmd#métrica-y-umbral)).
+4. El índice por género, con y sin umbral ([figura](modelado.qmd#índice-sin-umbral)).
+5. Las palabras que más pesan en el modelo ([figura](modelado.qmd#qué-palabras-pesan)).
+
+## Guía de la sesión
+
+Preguntas que se llevaron preparadas, a partir de lo que A. pidió en E0.
+
+- **¿Qué es peor:** señalar como misógina una canción que no lo es, o dejar pasar una que sí? ¿Cuántas veces peor?
+- El índice se puede calcular sin señalar ninguna canción. ¿Le basta, o también necesita una lista de canciones?
+- Si quiere la lista: la nuestra señala sin razón al 26 % de las canciones limpias de urbano latino y no encuentra las
+  misóginas del regional mexicano. ¿La usaría con revisión humana, o es mejor no publicarla?
+- ¿Sirve un índice por género, o se leería como un ataque a un género?
+- ¿Qué tan seguro tendría que ser el modelo para citarlo en el reporte de la asamblea de 2027?
+- ¿Qué haría usted distinto el lunes con estos resultados?
+
+## Reacción
+
+PENDIENTE: resumen fiel de preguntas, objeciones y expectativas.
+
+## Brechas detectadas
+
+PENDIENTE
+
+## Ajustes realizados
+
+| Qué cambió | Antes | Después | Evidencia |
+|---|---|---|---|
+| PENDIENTE | | | |

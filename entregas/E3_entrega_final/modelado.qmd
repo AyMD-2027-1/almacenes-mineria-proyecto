@@ -1,0 +1,224 @@
+---
+title: "Modelado"
+subtitle: "Reglas de asociación y clasificación"
+---
+
+Esta página responde con modelos dos partes de E0: qué características tienen las canciones misóginas del chart (P1 y
+P3) y si una letra se puede clasificar de forma automática, para medir también las canciones que nadie ha etiquetado.
+Las tablas y figuras salen de `pipeline/src/modeling/`.
+
+## Reglas de asociación
+
+### Transacciones e ítems
+
+Una **transacción** es una canción del chart de Spotify México (2015–2025) que tiene etiqueta humana en MiSonGyny. Sus
+**ítems** son sus características: macrogénero y país del artista, época en la que entró al chart, mejor posición,
+semanas que permaneció y si la letra es misógina. Son 374 transacciones y 20 ítems distintos, y el 46 % de las
+canciones es misógina. Esta definición sirve para P1 y P3 porque una regla que concluye "misógina" dice en qué parte
+del consumo se concentra ese contenido.
+
+No hay una estructura transaccional natural, como la de un ticket de compra: la construimos a partir de los atributos
+de cada canción. Los números se discretizaron con cortes del dominio. Las épocas siguen las dos olas de género de E2
+([H8](../E2_eda_preparacion/hallazgos.qmd)); la posición separa el top 10 y el top 50, y la permanencia corta en un mes
+y en medio año. La categoría de misoginia (sexualización, violencia u odio) no es un ítem, porque implica por
+definición que la canción es misógina. Los artistas sin género conocido no generan ítem de género.
+
+### Umbrales
+
+Usamos FP-Growth con cuatro combinaciones de soporte y confianza, como se ve en la @tbl-sensibilidad.
+
+::: {#tbl-sensibilidad}
+
+{{< include resultados/_reglas_sensibilidad.md >}}
+
+Reglas que produce cada combinación de umbrales. "Útiles" son las que quedan después de filtrar.
+:::
+
+Elegimos soporte de 5 % y confianza de 60 %. Con 5 %, cada regla se apoya en al menos 19 canciones; con 3 % bastarían
+12, muy pocas para sostener una recomendación, y con 10 % quedan 11 reglas útiles de 28. La confianza de 60 % queda por encima de las dos proporciones base (46 % misóginas y 54 % no
+misóginas), así que toda regla dice más que suponer la clase más común.
+
+De las reglas que pasan los umbrales quitamos las que no concluyen nada sobre la letra (que una canción de regional
+mexicano tenga artista mexicano es cierto, pero trivial), las de lift menor o igual a 1 y las redundantes: una regla
+más larga solo se queda si sube la confianza al menos 5 puntos frente a una más corta con la misma conclusión.
+
+### Reglas principales
+
+::: {#tbl-reglas}
+
+{{< include resultados/_reglas_principales.md >}}
+
+Las 10 reglas con mayor lift.
+:::
+
+![Reglas útiles según soporte y confianza; el color es el lift.](img/reglas_dispersion.png){#fig-reglas}
+
+El género domina: aparece en ocho de las diez reglas de la @tbl-reglas. En la @fig-reglas, la regla de urbano latino
+destaca entre las que concluyen que la letra es misógina: cubre 28 % de las canciones con un lift de 1.70, mientras que
+las de lift más alto cubren menos de 12 %.
+
+### Tres reglas para actuar
+
+**1. Si la canción es de urbano latino, la letra es misógina** (confianza 79 %, lift 1.70, 104 canciones).
+
+- *Lectura:* casi 8 de cada 10 canciones etiquetadas de este género son misóginas, 1.7 veces la proporción general.
+- *Para* quien monitorea medios, *esto significa* que el nivel de misoginia del consumo depende de cuánto urbano latino
+  se escuche ese año; *recomendamos* reportar siempre el índice por género y no solo el total, *y lo monitorearíamos con*
+  la proporción misógina de los streams de cada macrogénero.
+
+**2. Si es de urbano latino y no pasó del top 51–200, la letra es misógina** (confianza 84 %, lift 1.82, 43 canciones).
+
+- *Lectura:* dentro del urbano latino, las canciones menos visibles son misóginas más seguido (84 %) que las que
+  llegaron al top 10 (71 %).
+- *Para* quien monitorea medios, *esto significa* que revisar solo los éxitos deja fuera parte del problema;
+  *recomendamos* monitorear el Top 200 completo, *y lo monitorearíamos con* la proporción misógina por tramo de posición.
+
+**3. Si es de regional mexicano y duró hasta 4 semanas, la letra no es misógina** (confianza 92 %, lift 1.71, 23
+canciones).
+
+- *Lectura:* el género que más creció desde 2019 tiene pocas letras misóginas entre las etiquetadas (83 % no lo son), y
+  menos todavía entre las de paso breve.
+- *Para* quien diseña campañas, *esto significa* que no hay base para señalar al regional mexicano en conjunto;
+  *recomendamos* dirigir los materiales por contenido y no por género, *y lo monitorearíamos con* la misma proporción en
+  las canciones nuevas de cada año.
+
+La regla "top 10 implica misógina" (confianza 61 %) también pasa los umbrales, pero no la recomendamos: 48 de las 72
+canciones etiquetadas que llegaron al top 10 son de urbano latino, y dentro de ese género la relación se invierte. Es
+el género, no la posición, lo que explica la regla.
+
+### Qué limita a estas reglas
+
+Las canciones etiquetadas no son una muestra aleatoria del chart: son las que coinciden con MiSonGyny, que cubren el
+12 % de los streams y pocas canciones recientes. Las reglas describen asociaciones dentro de ese grupo y no causas.
+
+## Clasificación
+
+### Variable objetivo
+
+El modelo predice si la letra de una canción es misógina (P1). La etiqueta es la de la tarea 1 de MiSonGyny, puesta
+por personas, así que no hubo que discretizar nada. El corpus no trae las letras; las buscamos en LRCLIB y encontramos
+las de 9 de cada 10 canciones, en la misma proporción en las dos clases (@tbl-cobertura), de modo que las que faltan
+no cambian el balance.
+
+::: {#tbl-cobertura}
+
+{{< include resultados/_corpus_cobertura.md >}}
+
+Canciones etiquetadas con una letra de al menos 20 palabras.
+:::
+
+![Distribución de clases entre las canciones con letra.](img/clases.png){#fig-clases}
+
+Las clases están desbalanceadas (@fig-clases): un modelo que siempre dijera "no misógina" acertaría el 69 % de las
+veces sin detectar nada. Por eso no usamos la exactitud para decidir.
+
+### Partición
+
+::: {#tbl-particion}
+
+{{< include resultados/_particion.md >}}
+
+Conjuntos del modelado.
+:::
+
+La partición se hizo antes de entrenar y es estratificada por grupos. Dos canciones quedan siempre del mismo lado si
+comparten al artista principal o si su letra es casi la misma (similitud coseno de 0.80 o más), como en los covers. Así
+el modelo no puede acertar por reconocer a un artista o una letra que ya vio. El vocabulario se ajusta dentro de cada
+pliegue, solo con las canciones de entrenamiento, y el conjunto de prueba no se ha usado: se evalúa una sola vez,
+cuando el modelo y el umbral queden decididos después del [checkpoint](stakeholder.qmd). No usamos el género musical
+como variable, porque el modelo servirá para comparar géneros y no debe darlos por sabidos.
+
+### Comparación de modelos
+
+Todos los modelos leen la letra como TF-IDF de palabras y pares de palabras. La línea base predice al azar según la
+frecuencia de las clases.
+
+::: {#tbl-modelos}
+
+{{< include resultados/_modelos.md >}}
+
+Media ± desviación estándar en 5 pliegues de validación, con umbral de 0.50 y antes de calibrar. Precisión, recall y F1 son de la clase
+misógina. De cada modelo se muestra su mejor combinación de hiperparámetros.
+:::
+
+![Precisión y recall en validación.](img/curvas_pr_validacion.png){#fig-curvas}
+
+Elegimos la regresión logística. Su PR-AUC es apenas mayor que la del bosque (@fig-curvas), una diferencia dentro de la
+variación entre pliegues, pero detecta más canciones misóginas con el umbral por omisión y se puede explicar palabra
+por palabra.
+
+Como referencia externa, la línea base oficial de MiSonGyny 2025 obtuvo un F1 macro de 0.743 y el equipo ganador,
+0.881 ([fuentes](investigacion.qmd#el-modelo-frente-al-estado-del-arte)). Nuestro 0.78 queda entre los dos, con un
+modelo mucho más sencillo. La comparación es aproximada: ellos se midieron en la prueba oficial y nosotros en
+validación, con artistas separados y solo con las canciones que tienen letra en LRCLIB.
+
+### Métrica y umbral
+
+La métrica para comparar modelos es el PR-AUC, que resume precisión y recall de la clase misógina sin depender de un
+umbral. Para decidir desde qué probabilidad se marca una canción partimos del costo de cada error. Un falso positivo
+señala sin razón a una canción y a su artista; un falso negativo deja fuera contenido que sí importa. Como propuesta
+para el checkpoint, el primero cuesta el doble ([por qué](investigacion.qmd#qué-error-es-peor)).
+
+![Efecto de mover el umbral en validación.](img/umbral.png){#fig-umbral}
+
+::: {#tbl-umbrales}
+
+{{< include resultados/_umbrales.md >}}
+
+Errores y costo según el umbral, en validación. Hay 579 canciones misóginas en total.
+:::
+
+El umbral de menor costo es 0.68 (@fig-umbral). Marca con 85 % de precisión, pero solo detecta el 47 % de las canciones
+misóginas: sirve para una lista de canciones por revisar, no para calcular una proporción.
+
+### Índice sin umbral
+
+Para el índice no hace falta decidir canción por canción. Calibramos las probabilidades del modelo (método de Platt,
+ajustado solo con entrenamiento) para que se lean como proporciones, y el índice es su promedio. Comparamos las dos
+formas de calcularlo con la etiqueta humana, en total y por género.
+
+![Índice real y estimado por macrogénero, en validación. Entre paréntesis, las canciones.](img/indice_por_genero.png){#fig-indice}
+
+::: {#tbl-indice}
+
+{{< include resultados/_indice_por_genero.md >}}
+
+Índice y errores de la lista por macrogénero, en validación. "Sin dato" son artistas que no están en el chart.
+:::
+
+Contar las canciones marcadas da un índice equivocado y, peor, sesgado por género (@fig-indice): en regional mexicano y
+rock no marca ninguna canción, cuando cerca del 15 % es misógina. El promedio de probabilidades acierta en el total
+(31 %) y queda a 2 puntos o menos en urbano latino, regional mexicano y rock. Falla más en pop, donde estima 17 % y lo
+real es 11 %, y en cumbia y tropical, con solo 43 canciones. El índice del proyecto se calculará así.
+
+### Qué palabras pesan
+
+![Palabras con mayor peso hacia cada clase.](img/importancia.png){#fig-importancia}
+
+Hacia "misógina" empujan el cuerpo ("cuerpo", "tu cuerpo"), la posesión ("mía") y formas de nombrar a una mujer
+("nena", "mami"); hacia "no misógina", el vocabulario del desamor ("sin ti", "corazón", "alma"). Es coherente con el
+EDA, donde la sexualización es la categoría más frecuente.
+
+La @fig-importancia también muestra un problema. "Pa", "to" y "baby" no tienen nada de misógino: son habla urbana y
+caribeña. El modelo aprendió en parte a reconocer el **estilo** del urbano latino y no solo el contenido. La
+@tbl-indice lo confirma: la lista señala sin razón al 26 % de las canciones limpias de ese género y a casi ninguna de
+los demás, y no encuentra las misóginas del regional mexicano, que usan otro vocabulario. Cambiar la ortografía urbana
+por la estándar ("pa" por "para"), agregar fragmentos de palabras y combinar modelos no mejoró el PR-AUC de validación
+(entre 0.76 y 0.77 en todas las variantes), así que el límite está en contar palabras y no en el ajuste.
+
+Para quien monitorea medios, esto significa que el modelo sirve para estimar proporciones por género, pero no para
+dictaminar sobre una canción; recomendamos publicar solo el índice, que una persona confirme cualquier lista, y lo
+monitorearíamos con los falsos positivos y el recall de cada género.
+
+### Ficha del modelo
+
+| | |
+|---|---|
+| Objetivo | Estimar la probabilidad de que una letra en español sea misógina, para calcular un índice por género y periodo |
+| Datos | 2,354 canciones de MiSonGyny con letra de LRCLIB; el corpus no trae la fecha de cada canción |
+| Partición | 1,885 de entrenamiento con 5 pliegues y 469 de prueba, separadas por artista y letra |
+| Modelo | Regresión logística (C = 3) sobre TF-IDF de palabras y pares, con probabilidades calibradas |
+| Métricas en prueba | Pendientes: se evalúan una sola vez después del checkpoint |
+| Variables principales | Vocabulario sobre el cuerpo, la posesión y apelativos; también rasgos del habla urbana |
+| Limitaciones | Cuenta palabras y no entiende ironía, cita ni contexto; la lista marca de más al urbano latino y no detecta al regional mexicano; solo español |
+| Usos no recomendados | Censurar o sancionar canciones, señalar artistas, o decidir sin revisión humana |

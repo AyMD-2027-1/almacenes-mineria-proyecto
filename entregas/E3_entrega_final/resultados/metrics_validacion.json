@@ -1,0 +1,36 @@
+{
+  "semilla": 42,
+  "particion": {
+    "canciones": 2354,
+    "grupos": 972,
+    "grupo_mayor": 89,
+    "entrenamiento": 1885,
+    "entrenamiento_misoginas": 579,
+    "prueba": 469,
+    "prueba_misoginas": 144
+  },
+  "modelo": "regresión logística",
+  "hiperparametros": "C=3",
+  "umbral": 0.68,
+  "indice": {
+    "real": 0.30716180371352786,
+    "con_umbral": 0.17082228116710876,
+    "con_probabilidades": 0.3084843821800762
+  },
+  "validacion_umbral_omision": {
+    "precision": 0.751101321585903,
+    "recall": 0.5889464594127807,
+    "f1": 0.6602129719264279,
+    "f1_macro": 0.7659851852690233,
+    "roc_auc": 0.8609612337901066,
+    "pr_auc": 0.7696512224548393
+  },
+  "validacion_umbral_elegido": {
+    "precision": 0.8509316770186336,
+    "recall": 0.47322970639032813,
+    "f1": 0.6082130965593785,
+    "f1_macro": 0.7425868550067718,
+    "roc_auc": 0.8609612337901066,
+    "pr_auc": 0.7696512224548393
+  }
+}

@@ -1,0 +1,154 @@
+"""
+Pruebas del modelado de E3: partición sin fuga, resultados reproducibles con la
+semilla, rangos válidos y grano único del DW. Usan data/sample/ o datos hechos a
+mano, así que corren en un clon limpio sin BigQuery.
+
+Este script se ejecuta desde pipeline/ con:
+    python -m pytest -v
+"""
+
+import json
+
+import numpy as np
+import polars as pl
+import pytest
+
+from config.parametros import REGLAS
+from config.rutas import RUTA_ESTRELLA
+from src.modeling import clasificacion, corpus, particion, reglas
+
+GRANO_DW = {
+    "dim_cancion": ["spotify_id"],
+    "dim_entidad": ["cve_ent"],
+    "fact_consumo_musical": ["cancion_key", "entidad_key", "fecha_key"],
+    "fact_violencia": ["entidad_key", "fecha_key", "tipo_violencia_key"],
+}
+
+
+@pytest.fixture(scope="module")
+def muestra() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Letras en huellas, etiquetas y grupos de la muestra del repositorio."""
+    return corpus.arreglos(pl.read_csv(corpus.RUTA_MUESTRA_LETRAS))
+
+
+@pytest.fixture(scope="module")
+def transacciones() -> pl.DataFrame:
+    """Tabla transaccional del repositorio."""
+    return pl.read_csv(reglas.RUTA_MUESTRA_TRANSACCIONES)
+
+
+def test_grupos_unen_artista_y_covers() -> None:
+    """Mismo artista principal o misma letra quedan en un grupo; lo demás, aparte."""
+    cover = "una letra cualquiera que se repite igual en dos versiones"
+    grupos = particion.asignar_grupos(
+        ["Anuel AA & Travis Barker", "Anuel AA", "Luis Miguel", "José José", "Juan Gabriel"],
+        ["primera canción del artista", "otra distinta sin relación", cover, cover, "nada que ver con el resto"])
+    assert grupos[0] == grupos[1]
+    assert grupos[2] == grupos[3]
+    assert len(set(grupos)) == 3
+
+
+def test_particion_sin_fuga(muestra: tuple) -> None:
+    """Ningún grupo aparece en dos lados, ni en la prueba ni en los pliegues."""
+    _, y, grupos = muestra
+    prueba = particion.separar_prueba(y, grupos)
+    assert 0 < prueba.sum() < len(y)
+    assert not set(grupos[prueba]) & set(grupos[~prueba])
+    y_e, grupos_e = y[~prueba], grupos[~prueba]
+    for ajuste, validacion in particion.pliegues_validacion(y_e, grupos_e):
+        assert not set(grupos_e[ajuste]) & set(grupos_e[validacion])
+
+
+def test_vocabulario_solo_de_entrenamiento() -> None:
+    """Una palabra que solo está en validación no entra al vocabulario del modelo."""
+    modelo = clasificacion.modelos_candidatos()["regresión logística"][0][1]
+    modelo.fit(np.array(["amor cielo", "amor cielo", "amor cielo", "amor noche"], dtype=object), [0, 1, 0, 1])
+    assert "secreta" not in modelo[0].vocabulary_
+    assert "amor" in modelo[0].vocabulary_
+
+
+def test_reproducible_con_semilla(muestra: tuple) -> None:
+    """Dos corridas dan la misma partición y las mismas probabilidades."""
+    x, y, grupos = muestra
+    assert (particion.separar_prueba(y, grupos) == particion.separar_prueba(y, grupos)).all()
+    pliegues = particion.pliegues_validacion(y, grupos)
+    for nombre in ("regresión logística", "bosque aleatorio"):
+        modelo = clasificacion.modelos_candidatos()[nombre][0][1]
+        _, primera = clasificacion.validar(modelo, x, y, pliegues)
+        _, segunda = clasificacion.validar(modelo, x, y, pliegues)
+        np.testing.assert_allclose(primera, segunda)
+
+
+def test_rangos_del_clasificador(muestra: tuple) -> None:
+    """Probabilidades, métricas y umbral quedan entre 0 y 1."""
+    x, y, grupos = muestra
+    modelo = clasificacion.modelos_candidatos()["regresión logística"][0][1]
+    metricas, probabilidad = clasificacion.validar(modelo, x, y, particion.pliegues_validacion(y, grupos))
+    assert ((probabilidad >= 0) & (probabilidad <= 1)).all()
+    assert all(0 <= v <= 1 for m in metricas for v in m.values())
+    assert 0 < clasificacion.elegir_umbral(clasificacion.tabla_umbrales(y, probabilidad)) < 1
+
+
+def test_indice_calibrado(muestra: tuple) -> None:
+    """El promedio de probabilidades calibradas estima la proporción real con menos de 5 puntos de error."""
+    x, y, grupos = muestra
+    modelo = clasificacion.modelos_candidatos()["regresión logística"][0][1]
+    probabilidad = clasificacion.probabilidad_calibrada(modelo, x, y, grupos, particion.pliegues_validacion(y, grupos))
+    assert abs(probabilidad.mean() - y.mean()) < 0.05
+
+
+def test_umbral_sube_con_el_costo_del_falso_positivo(monkeypatch: pytest.MonkeyPatch, muestra: tuple) -> None:
+    """Si señalar sin razón cuesta más, el umbral elegido no baja."""
+    x, y, grupos = muestra
+    modelo = clasificacion.modelos_candidatos()["regresión logística"][0][1]
+    _, probabilidad = clasificacion.validar(modelo, x, y, particion.pliegues_validacion(y, grupos))
+    umbrales = []
+    for costo in (1, 2, 5):
+        monkeypatch.setitem(clasificacion.CLASIFICACION, "costo_falso_positivo", costo)
+        umbrales.append(clasificacion.elegir_umbral(clasificacion.tabla_umbrales(y, probabilidad)))
+    assert umbrales == sorted(umbrales)
+
+
+def test_muestra_sin_letras() -> None:
+    """La muestra del repositorio solo trae huellas en orden alfabético."""
+    muestra = pl.read_csv(corpus.RUTA_MUESTRA_LETRAS)
+    assert set(muestra.columns) == {"id", "misogina", "grupo", "macrogenero", "letra"}
+    for texto in muestra["letra"]:
+        palabras = texto.split(" ")
+        assert palabras == sorted(palabras)
+        assert all(len(p) == corpus.LARGO_HUELLA + 1 and p.startswith("h") for p in palabras)
+
+
+def test_reglas_validas(transacciones: pl.DataFrame) -> None:
+    """Las reglas respetan los umbrales, y soporte, confianza y lift son coherentes."""
+    matriz = reglas.matriz_de_items(transacciones)
+    utiles = reglas.filtrar(reglas.minar(matriz, REGLAS["soporte_minimo"], REGLAS["confianza_minima"]))
+    assert utiles.height >= 10
+    assert utiles["soporte"].is_between(REGLAS["soporte_minimo"], 1).all()
+    assert utiles["confianza"].is_between(REGLAS["confianza_minima"], 1).all()
+    assert (utiles["lift"] > 1).all()
+    for regla in utiles.to_dicts():
+        cumplen = matriz[regla["antecedente"].split(" + ")].all(axis=1)
+        assert regla["confianza"] == pytest.approx(matriz.loc[cumplen, regla["consecuente"]].mean())
+
+
+def test_transacciones_unicas(transacciones: pl.DataFrame) -> None:
+    """Cada canción es una sola transacción."""
+    assert transacciones["track_id"].is_unique().all()
+
+
+@pytest.mark.parametrize("tabla", GRANO_DW)
+def test_grano_unico_en_el_dw(tabla: str) -> None:
+    """Ninguna tabla del esquema estrella repite su grano."""
+    ruta = RUTA_ESTRELLA / f"{tabla}.parquet"
+    if not ruta.exists():
+        pytest.skip("requiere la etapa estrella del pipeline")
+    assert not pl.read_parquet(ruta, columns=GRANO_DW[tabla]).is_duplicated().any()
+
+
+def test_prueba_se_evalua_una_vez(tmp_path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Si ya hay métricas de prueba, no se vuelve a evaluar."""
+    (tmp_path / "metrics_prueba.json").write_text(json.dumps({}), encoding="utf-8")
+    monkeypatch.setattr(clasificacion, "RUTA_RESULTADOS_E3", tmp_path)
+    with pytest.raises(RuntimeError, match="una sola vez"):
+        clasificacion.evaluar_prueba()
