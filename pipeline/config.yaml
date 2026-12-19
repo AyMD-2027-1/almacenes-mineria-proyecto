@@ -307,6 +307,11 @@ clasificacion:
   arbol_alfa_poda: [0.002, 0.004, 0.008]
   bosque_hojas_minimas: [1, 3, 5]
   bosque_arboles: 300
+  # Modelos del curso agregados en E3: Naive Bayes multinomial (suavizado α),
+  # SVM lineal (C) y boosting por histogramas (tasa de aprendizaje, iteraciones).
+  naive_bayes_alfa: [0.03, 0.1, 0.3, 1]
+  svm_lineal_c: [0.03, 0.1, 0.3, 1]
+  boosting_tasa_iteraciones: [[0.1, 200], [0.05, 400]]
   # Cuánto cuesta cada error: señalar sin razón a una canción pesa el doble que
   # dejar pasar una misógina. El umbral es el que minimiza el costo total.
   costo_falso_positivo: 2
