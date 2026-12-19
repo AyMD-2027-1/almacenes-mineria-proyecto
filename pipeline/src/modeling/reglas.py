@@ -3,7 +3,8 @@ Reglas de asociación entre las características de una canción del chart y su
 etiqueta de misoginia (P1 y P3).
 
 Una transacción es una canción del chart de Spotify México con etiqueta humana de
-MiSonGyny. Sus ítems son el macrogénero y el país del artista, la época en la que
+MiSonGyny; sus versiones con distinto identificador de Spotify cuentan una sola
+vez. Sus ítems son el macrogénero y el país del artista, la época en la que
 entró al chart, su mejor posición, cuántas semanas estuvo y si es misógina. La
 categoría (sexualización, violencia, odio) no es un ítem: implica por definición
 que la canción es misógina y solo daría reglas triviales.
@@ -25,9 +26,8 @@ sys.path.append(str(Path(__file__).resolve().parents[2]))
 from config.parametros import REGLAS  # noqa: E402
 from config.rutas import (  # noqa: E402
     RUTA_DATA_SAMPLE,
+    RUTA_ESTRELLA,
     RUTA_GRAPHS_E3,
-    RUTA_LIMPIO_CANCIONES,
-    RUTA_LIMPIO_CONSUMO,
     RUTA_RESULTADOS_E3,
 )
 from src.eda.estilo import TINTA, aplicar_estilo  # noqa: E402
@@ -39,6 +39,8 @@ MISOGINA = "letra: misógina"
 NO_MISOGINA = "letra: no misógina"
 # Macrogéneros que no describen a la canción; no generan ítem.
 SIN_GENERO = ["sin etiqueta", "otro"]
+# Columnas de la tabla transaccional que identifican a la canción y no son ítems.
+IDENTIFICADORES = ["track_id", "artista"]
 
 
 def nivel(valor: pl.Expr, cortes: dict[str, int], resto: str) -> pl.Expr:
@@ -73,15 +75,61 @@ def epoca(anio: pl.Expr) -> pl.Expr:
     return expresion.otherwise(None)
 
 
+def leer_del_dw() -> tuple[pl.DataFrame, pl.DataFrame]:
+    """Lee del esquema estrella las canciones y su consumo nacional por mes.
+
+    Las versiones de una canción comparten `clave_cancion` y se juntan en una
+    sola: la de menor `track_id` entre las que tienen etiqueta de MiSonGyny, o
+    entre todas si ninguna la tiene. En cada mes se toma la mejor posición de las
+    versiones y el máximo de sus semanas, para no contar dos veces una semana en
+    que aparecieron ambas. El hecho repite los valores nacionales en cada entidad, así que se toma
+    una fila por canción y mes.
+
+    Returns:
+        tuple[pl.DataFrame, pl.DataFrame]: canciones con `track_id`, `artista`,
+            `macrogenero`, `pais_artista` y `es_misogina`, y consumo con `track_id`,
+            `fecha`, `mejor_posicion` y `semanas_en_chart`.
+    """
+    dimension = pl.read_parquet(RUTA_ESTRELLA / "dim_cancion.parquet", columns=[
+        "cancion_key", "spotify_id", "clave_cancion", "artista_principal", "macrogenero", "pais_artista",
+        "es_misogina"])
+    representante = (
+        dimension.sort(pl.col("es_misogina").is_null(), "spotify_id")
+        .group_by("clave_cancion", maintain_order=True)
+        .agg(pl.col("spotify_id").first().alias("track_id"))
+    )
+    claves = dimension.join(representante, on="clave_cancion").select("cancion_key", "track_id")
+    canciones = (
+        dimension.join(representante, on="clave_cancion")
+        .filter(pl.col("spotify_id") == pl.col("track_id"))
+        .select("track_id", pl.col("artista_principal").alias("artista"), "macrogenero", "pais_artista", "es_misogina")
+    )
+    fechas = pl.read_parquet(RUTA_ESTRELLA / "dim_fecha.parquet", columns=["fecha_key", "fecha"])
+    consumo = (
+        pl.read_parquet(RUTA_ESTRELLA / "fact_consumo_musical.parquet", columns=[
+            "cancion_key", "fecha_key", "mejor_posicion_nacional", "semanas_en_chart_nacional"])
+        .unique(["cancion_key", "fecha_key"])
+        .join(claves, on="cancion_key")
+        .join(fechas, on="fecha_key")
+        .group_by("track_id", "fecha")
+        .agg(
+            pl.col("mejor_posicion_nacional").min().alias("mejor_posicion"),
+            pl.col("semanas_en_chart_nacional").max().alias("semanas_en_chart"),
+        )
+    )
+    return canciones, consumo
+
+
 def construir_transacciones(canciones: pl.DataFrame, consumo: pl.DataFrame) -> pl.DataFrame:
     """Arma la tabla transaccional: una fila por canción y una columna por atributo.
 
     Args:
-        canciones (pl.DataFrame): canciones limpias, con `es_misogina`.
-        consumo (pl.DataFrame): consumo limpio, una fila por canción y mes.
+        canciones (pl.DataFrame): canciones del DW, con `artista` y `es_misogina`.
+        consumo (pl.DataFrame): consumo nacional, una fila por canción y mes.
 
     Returns:
-        pl.DataFrame: `track_id` y un ítem por columna; nulo si el dato no existe.
+        pl.DataFrame: `track_id`, `artista` y un ítem por columna; nulo si el
+            dato no existe.
     """
     historia = consumo.group_by("track_id").agg(
         pl.col("fecha").min().dt.year().alias("anio_entrada"),
@@ -93,6 +141,7 @@ def construir_transacciones(canciones: pl.DataFrame, consumo: pl.DataFrame) -> p
         .join(historia, on="track_id")
         .select(
             "track_id",
+            "artista",
             pl.when(~pl.col("macrogenero").is_in(SIN_GENERO))
             .then(pl.format("género: {}", "macrogenero")).alias("genero"),
             pl.when(pl.col("pais_artista").is_not_null())
@@ -116,7 +165,8 @@ def matriz_de_items(transacciones: pl.DataFrame) -> pd.DataFrame:
     Returns:
         pd.DataFrame: una fila por canción y una columna lógica por ítem.
     """
-    largo = transacciones.unpivot(index="track_id", value_name="item").drop_nulls("item")
+    identificadores = [c for c in IDENTIFICADORES if c in transacciones.columns]
+    largo = transacciones.unpivot(index=identificadores, value_name="item").drop_nulls("item")
     ancho = largo.with_columns(pl.lit(True).alias("si")).pivot(on="item", index="track_id", values="si").fill_null(False)
     ancho = ancho.sort("track_id").drop("track_id")
     return pd.DataFrame({c: ancho[c].to_numpy() for c in sorted(ancho.columns)})
@@ -155,7 +205,8 @@ def filtrar(reglas: pl.DataFrame) -> pl.DataFrame:
     Se quedan las que concluyen solo si la letra es misógina o no: las demás
     (por ejemplo, regional mexicano implica artista de México) describen el
     chart y no a P1. Después se quitan las de lift menor o igual a 1 y las que
-    agregan ítems sin subir la confianza frente a una regla más corta.
+    agregan ítems sin subir la confianza frente a cualquier regla más corta, se
+    haya conservado o no.
 
     Args:
         reglas (pl.DataFrame): resultado de `minar`.
@@ -173,15 +224,47 @@ def filtrar(reglas: pl.DataFrame) -> pl.DataFrame:
     for regla in filas:
         items = set(regla["antecedente"])
         redundante = any(
-            u["consecuente"] == regla["consecuente"] and set(u["antecedente"]) < items
-            and regla["confianza"] < u["confianza"] + REGLAS["mejora_minima"]
-            for u in utiles
+            otra["consecuente"] == regla["consecuente"] and set(otra["antecedente"]) < items
+            and regla["confianza"] < otra["confianza"] + REGLAS["mejora_minima"]
+            for otra in filas
         )
         if not redundante:
             utiles.append(regla)
     return pl.DataFrame(utiles, schema=candidatas.schema).sort(
         ["lift", "soporte"], descending=True
     ).with_columns(pl.col("antecedente").list.join(" + "))
+
+
+def agregar_artistas(reglas: pl.DataFrame, transacciones: pl.DataFrame, matriz: pd.DataFrame) -> pl.DataFrame:
+    """Agrega cuántos artistas sostienen cada regla y su confianza si cada artista cuenta una vez.
+
+    Si la confianza por artista queda muy debajo de la confianza, la regla depende
+    de unos cuantos artistas con muchas canciones.
+
+    Args:
+        reglas (pl.DataFrame): resultado de `filtrar`.
+        transacciones (pl.DataFrame): tabla transaccional, con `artista`.
+        matriz (pd.DataFrame): matriz lógica de ítems, con las canciones ordenadas
+            por `track_id`.
+
+    Returns:
+        pl.DataFrame: las mismas reglas con `artistas` y `confianza_por_artista`.
+    """
+    artistas = transacciones.sort("track_id")["artista"]
+    sostenes, confianzas = [], []
+    for antecedente, consecuente in reglas.select("antecedente", "consecuente").iter_rows():
+        cumplen = pl.DataFrame({
+            "artista": artistas,
+            "antecedente": matriz[antecedente.split(" + ")].all(axis=1).to_numpy(),
+            "consecuente": matriz[consecuente].to_numpy(),
+        }).filter(pl.col("antecedente"))
+        sostenes.append(cumplen.filter(pl.col("consecuente"))["artista"].n_unique())
+        por_artista = cumplen.group_by("artista", maintain_order=True).agg(pl.col("consecuente").mean())
+        confianzas.append(por_artista["consecuente"].mean())
+    return reglas.with_columns(
+        pl.Series("artistas", sostenes, dtype=pl.Int64),
+        pl.Series("confianza_por_artista", confianzas, dtype=pl.Float64),
+    )
 
 
 def tabla_sensibilidad(matriz: pd.DataFrame) -> pl.DataFrame:
@@ -239,7 +322,7 @@ def ejecutar_reglas(transacciones: pl.DataFrame | None = None, salida: Path = RU
 
     Args:
         transacciones (pl.DataFrame | None): tabla transaccional; None la arma con
-            los datos limpios y actualiza la copia de data/sample/.
+            el esquema estrella y actualiza la copia de data/sample/.
         salida (Path): carpeta de las tablas.
         imagenes (Path): carpeta de la figura.
 
@@ -248,7 +331,7 @@ def ejecutar_reglas(transacciones: pl.DataFrame | None = None, salida: Path = RU
     """
     seccion("Reglas de asociación")
     if transacciones is None:
-        transacciones = construir_transacciones(pl.read_parquet(RUTA_LIMPIO_CANCIONES), pl.read_parquet(RUTA_LIMPIO_CONSUMO))
+        transacciones = construir_transacciones(*leer_del_dw())
         transacciones.write_csv(RUTA_MUESTRA_TRANSACCIONES)
     matriz = matriz_de_items(transacciones)
     base = matriz[MISOGINA].mean()
@@ -257,6 +340,8 @@ def ejecutar_reglas(transacciones: pl.DataFrame | None = None, salida: Path = RU
     salida.mkdir(parents=True, exist_ok=True)
     sensibilidad = tabla_sensibilidad(matriz)
     reglas = filtrar(minar(matriz, REGLAS["soporte_minimo"], REGLAS["confianza_minima"]))
+    if "artista" in transacciones.columns:
+        reglas = agregar_artistas(reglas, transacciones, matriz)
     sensibilidad.write_csv(salida / "reglas_sensibilidad.csv")
     reglas.write_csv(salida / "reglas.csv")
     pl.DataFrame({"item": list(matriz.columns), "canciones": [int(matriz[c].sum()) for c in matriz.columns]}).sort(
