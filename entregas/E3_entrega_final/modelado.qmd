@@ -539,6 +539,11 @@ violencia en una entidad, porque no se relaciona con ella. Sí sirve para seguir
 monitorearíamos con la correlación dentro de cada entidad con los delitos sexuales, que es la única señal que
 encontramos, cada vez que se agregue un año.
 
+Que no veamos una relación tampoco demuestra que la música no tenga que ver con la violencia. Los datos son promedios
+por entidad y el consumo de cada entidad se reparte con Google Trends, así que una relación entre lo que escucha cada
+persona y lo que vive no se alcanzaría a ver con esta medición. Agregamos esta aclaración a raíz del
+[checkpoint](stakeholder.qmd).
+
 ## Alternativa de minería de textos
 
 Todos los modelos anteriores leen la letra como bolsa de palabras, es decir, cuentan qué palabras aparecen sin

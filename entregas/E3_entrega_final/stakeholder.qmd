@@ -3,31 +3,31 @@ title: "Checkpoint con el stakeholder"
 subtitle: "Bitácora de la sesión y ajustes"
 ---
 
-::: {.callout-important}
-**Borrador.** Los campos marcados con PENDIENTE se llenan con lo que ocurra en la sesión.
-:::
-
 ## Sesión
 
 | Campo | Detalle |
 |---|---|
-| Fecha y hora | PENDIENTE |
-| Duración | PENDIENTE (15 a 20 minutos) |
-| Participantes | PENDIENTE |
+| Fecha y hora | Viernes 18 de diciembre de 2026, de 22:27 a 00:01 del sábado 19 |
+| Duración | La sesión fue por mensajes de texto, en tres partes con pausas entre ellas. La presentación y las respuestas suman unos 20 minutos |
+| Participantes | Julieta Melina Flores Morán, en el papel de A. Presentó un asistente de IA (Claude) en nombre del equipo, con las cifras y figuras del proyecto, porque ningún otro integrante pudo asistir |
 | Quién actuó como stakeholder | Julieta Melina Flores Morán. La reacción es **simulada**, porque un integrante asumió el rol |
 | Perfil | A., investigadora simulada de monitoreo de medios y violencia de género, la misma de la [bitácora de E0](../E0_comprension_negocio/bitacora.qmd) |
 
 ## Qué se presentó
 
-1. Las reglas principales ([figura y tres fichas](modelado.qmd#reglas-principales)).
-2. La comparación de los modelos contra la línea base ([tabla](modelado.qmd#comparación-de-modelos)).
-3. El efecto de mover el umbral ([figura](modelado.qmd#métrica-y-umbral)).
-4. El índice por género, con y sin umbral ([figura](modelado.qmd#índice-sin-umbral)).
-5. Las palabras que más pesan en el modelo ([figura](modelado.qmd#qué-palabras-pesan)).
-6. El índice del chart por año, género y entidad ([figuras](modelado.qmd#el-índice-en-el-chart)). Cubre el 90 % de
-   los streams porque el clasificador lee toda letra en español; la etiqueta humana de MiSonGyny que usamos en E2
-   solo cubría el 12 %.
-7. La relación del índice con la violencia registrada ([sección](modelado.qmd#relación-con-la-violencia-registrada)).
+La sesión se hizo en tres partes, cada una con sus figuras y una pregunta al final.
+
+1. Cuánta misoginia hay en lo que más se escucha. El índice del chart por año y por género
+   ([figuras](modelado.qmd#el-índice-en-el-chart)), con la advertencia de que el nivel probablemente está inflado en
+   urbano latino y de que la tendencia es más confiable que la cifra de un año.
+2. Qué tienen en común las canciones misóginas y qué tan seguro es el modelo. Las reglas principales
+   ([figura y fichas](modelado.qmd#reglas-principales)), la comparación de modelos contra la línea base
+   ([tabla](modelado.qmd#comparación-de-modelos)) y el efecto de mover el umbral
+   ([figura](modelado.qmd#métrica-y-umbral)).
+3. La relación del índice con la violencia registrada
+   ([sección](modelado.qmd#relación-con-la-violencia-registrada)).
+
+No se alcanzaron a presentar las palabras que más pesan en el modelo ni el índice por entidad por separado.
 
 ## Guía de la sesión
 
@@ -44,14 +44,38 @@ Preguntas que se llevaron preparadas, a partir de lo que A. pidió en E0.
 
 ## Reacción
 
-PENDIENTE. Resumen fiel de preguntas, objeciones y expectativas.
+Resumen de lo que A. respondió en cada parte, con sus palabras donde importan.
+
+**Parte 1.** A. lo considera "un diagnóstico valioso". Le interesa usarlo como observatorio, para "saber cómo progresa
+el fenómeno" entre años, épocas y generaciones. Propuso extenderlo a artistas. Preguntó si se ha explorado restringir
+canciones en lugares públicos, como se hizo con los corridos que aluden al narcotráfico. El equipo respondió que un
+índice por artista se puede calcular, pero que el modelo falla canción por canción y señalaría artistas por errores
+suyos, y que no revisamos esas restricciones ni su efecto, así que no tenemos evidencia para opinar sobre ellas.
+
+**Parte 2.** Sobre el umbral, A. dijo que "es mejor prevenir que lamentar", es decir, que prefiere que se escapen menos
+canciones misóginas. Se le mostró qué pasa con distintos cortes. Explicó que usaría la lista "para recomendar a algunos
+medios no pasarlas", y que con un corte bajo una de cada tres canciones mal marcada "es mucho". Aceptó el ajuste que
+propuso el equipo (abajo).
+
+**Parte 3.** A. lo encontró razonable y dijo que un diagnóstico general de las tendencias de violencia en el país
+también es valioso. Concluyó que la sociedad no se vuelve más violenta, ni más o menos sensible, por la música, y que
+la cultura "no tiene tanto que ver" con la violencia o con los reportes. El equipo aclaró que eso va más allá de lo que
+muestran los datos (abajo).
 
 ## Brechas detectadas
 
-PENDIENTE
+1. **Uso de la lista de canciones.** A. quiere recomendar a medios que no pasen ciertas canciones. Ningún corte del
+   modelo sirve para eso por sí solo. Con el corte de 0.68 se escapan más de la mitad de las misóginas, y con uno bajo
+   una de cada tres canciones marcadas no lo es.
+2. **Lectura de la relación con la violencia.** A. entendió que no encontrar relación quiere decir que la cultura no
+   tiene que ver con la violencia. El texto no aclaraba que esta medición, por entidad y con el consumo repartido con
+   Trends, no alcanza para ver una relación a nivel de cada persona.
+3. **Índice por artista.** A. lo pidió. Queda fuera por ahora, por el riesgo de señalar artistas con errores del
+   modelo.
 
 ## Ajustes realizados
 
 | Qué cambió | Antes | Después | Evidencia |
 |---|---|---|---|
-| PENDIENTE | | | |
+| Uso del umbral | Un solo corte, 0.68, para cualquier uso de la lista | El corte de 0.68 se queda para reportar canciones. Para armar una lista de revisión se usa 0.35, y ninguna canción se recomienda a un medio sin revisión humana. El índice no cambia, porque usa las probabilidades | En validación, con 0.68 el 85 % de lo marcado es misógino y se encuentran 47 de cada 100 misóginas. Con 0.35, el 68 % y 72 de cada 100 ([umbrales](resultados/umbrales.csv)). La lista de revisión se agrega al pipeline para la entrega final |
+| Mensaje sobre la violencia | "Recomendamos no usar el índice de la música como indicador indirecto de violencia en una entidad, porque no se relaciona con ella" | Se agregó que no ver una relación con estos datos no demuestra que la música no tenga que ver con la violencia, y por qué | [Relación con la violencia registrada](modelado.qmd#relación-con-la-violencia-registrada) |
