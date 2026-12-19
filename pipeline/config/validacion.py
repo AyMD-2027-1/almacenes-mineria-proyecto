@@ -15,12 +15,18 @@ ENTEROS_POSITIVOS = [
     ("limpieza", "edad_maxima"),
     ("muestreo", "filas_limite"),
     ("muestreo", "canciones_muestra"),
+    ("reglas", "items_maximos"),
+    ("clasificacion", "pliegues_prueba"),
+    ("clasificacion", "pliegues_validacion"),
+    ("clasificacion", "frecuencia_minima"),
 ]
 # Parámetros que deben ser números mayores que cero, por sección.
 NUMEROS_POSITIVOS = [
     ("limpieza", "z_robusto_umbral"),
     ("limpieza", "iqr_factor"),
     ("reduccion", "esperada_minima"),
+    ("clasificacion", "costo_falso_positivo"),
+    ("clasificacion", "costo_falso_negativo"),
 ]
 # Parámetros que deben estar entre cero y uno, sin incluirlos, por sección.
 PROPORCIONES = [
@@ -29,6 +35,9 @@ PROPORCIONES = [
     ("reduccion", "rho_redundancia"),
     ("reduccion", "pca_varianza_objetivo"),
     ("verificacion", "tolerancia"),
+    ("reglas", "soporte_minimo"),
+    ("reglas", "confianza_minima"),
+    ("clasificacion", "similitud_duplicado"),
 ]
 
 

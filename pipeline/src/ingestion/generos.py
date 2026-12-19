@@ -6,6 +6,7 @@ macrogénero con las reglas de config.yaml.
 """
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -25,6 +26,21 @@ from src.ingestion.entidades import normalizar_nombre  # noqa: E402
 # Palabras iniciales que una fuente incluye y otra no ("Grupo Marca Registrada" y
 # "Marca Registrada" son el mismo artista).
 ARTICULOS_INICIALES = r"^((GRUPO|LOS|LAS|LA|EL|THE) )+"
+
+# Lo que separa al artista principal de sus colaboradores en MiSonGyny y LRCLIB.
+SEPARADORES = re.compile(r"\s*(?:,|&|;|/|\+|\bfeat\.?|\bft\.?|\bfeaturing\b|\bwith\b|\bcon\b|\sx\s).*$", re.IGNORECASE)
+
+
+def artista_principal(nombre: str) -> str:
+    """Quita del nombre de un artista a sus colaboradores y lo que va entre paréntesis.
+
+    Args:
+        nombre (str): nombre tal como viene en la fuente.
+
+    Returns:
+        str: parte anterior al primer separador; el nombre completo si queda vacía.
+    """
+    return SEPARADORES.sub("", re.sub(r"\(.*?\)|\[.*?\]", "", nombre)).strip() or nombre
 
 
 def comparable(nombre: pl.Expr) -> pl.Expr:

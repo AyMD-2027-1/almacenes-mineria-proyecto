@@ -53,8 +53,18 @@ RUTA_REGISTRO_LIMPIEZA = RUTA_LOGS / "registro_limpieza.csv"
 # donde las lee el pipeline; esta carpeta no se sube al repositorio.
 RUTA_DESCARGAS = RUTA_DATA / "descargas"
 
+# Letras de LRCLIB. Tienen derechos de autor: nunca salen de esta carpeta local.
+RUTA_LETRAS = RUTA_DESCARGAS / "letras"
+
 # Las gráficas se guardan en la carpeta de imágenes de la página de E2.
 RUTA_GRAPHS = RUTA_PROYECTO / "entregas" / "E2_eda_preparacion" / "img"
+
+# Reglas de asociación y clasificación (E3): tablas, métricas y figuras.
+RUTA_MODELADO = RUTA_DATA_PROCESSED / "modelado"
+RUTA_MODELADO_MUESTRA = RUTA_DATA_PROCESSED / "modelado_muestra"
+RUTA_GRAPHS_E3 = RUTA_PROYECTO / "entregas" / "E3_entrega_final" / "img"
+# Resultados del modelado que leen las páginas de E3; se suben al repositorio.
+RUTA_RESULTADOS_E3 = RUTA_PROYECTO / "entregas" / "E3_entrega_final" / "resultados"
 
 # DDL y consultas del DataMart.
 RUTA_SQL = RUTA_PROYECTO / "sql"
@@ -70,3 +80,15 @@ def ruta_raw(tabla: str) -> Path:
         Path: ruta del archivo dentro de data/data-raw/.
     """
     return RUTA_DATA_RAW / f"{tabla}.parquet"
+
+
+def ruta_letras(origen: str) -> Path:
+    """Construye la ruta del archivo local con las letras de una fuente.
+
+    Args:
+        origen (str): "corpus" (MiSonGyny) o "chart" (catálogo de Kworb).
+
+    Returns:
+        Path: ruta del archivo dentro de data/descargas/letras/.
+    """
+    return RUTA_LETRAS / f"letras_{origen}.parquet"
