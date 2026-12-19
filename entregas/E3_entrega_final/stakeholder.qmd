@@ -3,13 +3,18 @@ title: "Checkpoint con el stakeholder"
 subtitle: "Bitácora de la sesión y ajustes"
 ---
 
-## Sesión
+::: {.callout-note}
+**Simulación 1.** Esta es una primera sesión simulada para el checkpoint. La sesión completa con el stakeholder queda
+**pendiente** para la entrega final, y su bitácora se agregará en esta misma página.
+:::
+
+## Simulación 1
 
 | Campo | Detalle |
 |---|---|
 | Fecha y hora | Viernes 18 de diciembre de 2026, de 22:27 a 00:01 del sábado 19 |
 | Duración | La sesión fue por mensajes de texto, en tres partes con pausas entre ellas. La presentación y las respuestas suman unos 20 minutos |
-| Participantes | Julieta Melina Flores Morán, en el papel de A. Presentó un asistente de IA (Claude) en nombre del equipo, con las cifras y figuras del proyecto, porque ningún otro integrante pudo asistir |
+| Participantes | Julieta Melina Flores Morán, en el papel de A. La presentación se hizo por mensajes de texto con el material del equipo (las figuras y cifras de `modelado.qmd`), porque ningún otro integrante pudo asistir |
 | Quién actuó como stakeholder | Julieta Melina Flores Morán. La reacción es **simulada**, porque un integrante asumió el rol |
 | Perfil | A., investigadora simulada de monitoreo de medios y violencia de género, la misma de la [bitácora de E0](../E0_comprension_negocio/bitacora.qmd) |
 
@@ -79,3 +84,7 @@ muestran los datos (abajo).
 |---|---|---|---|
 | Uso del umbral | Un solo corte, 0.68, para cualquier uso de la lista | El corte de 0.68 se queda para reportar canciones. Para armar una lista de revisión se usa 0.35, y ninguna canción se recomienda a un medio sin revisión humana. El índice no cambia, porque usa las probabilidades | En validación, con 0.68 el 85 % de lo marcado es misógino y se encuentran 47 de cada 100 misóginas. Con 0.35, el 68 % y 72 de cada 100 ([umbrales](resultados/umbrales.csv)). La lista de revisión se agrega al pipeline para la entrega final |
 | Mensaje sobre la violencia | "Recomendamos no usar el índice de la música como indicador indirecto de violencia en una entidad, porque no se relaciona con ella" | Se agregó que no ver una relación con estos datos no demuestra que la música no tenga que ver con la violencia, y por qué | [Relación con la violencia registrada](modelado.qmd#relación-con-la-violencia-registrada) |
+
+## Sesión completa
+
+Pendiente para la entrega final.
